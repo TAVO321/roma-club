@@ -1,0 +1,64 @@
+<script setup>
+import { router } from '@inertiajs/vue3';
+import StoreLayout from '../../Layouts/StoreLayout.vue';
+
+const props = defineProps({
+    reviews: Object,
+});
+
+function toggle(r) {
+    router.patch(route('admin.reviews.toggle', r.id), {}, { preserveScroll: true });
+}
+
+function remove(r) {
+    if (!confirm('¿Eliminar esta reseña?')) return;
+    router.delete(route('admin.reviews.destroy', r.id), { preserveScroll: true });
+}
+
+function stars(n) {
+    return '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+}
+
+function fmt(d) {
+    return d ? new Date(d).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '';
+}
+</script>
+
+<template>
+    <StoreLayout>
+        <div class="mx-auto max-w-7xl px-4 py-8">
+        <h1 class="text-2xl font-bold">Reseñas</h1>
+        <p class="mt-1 text-sm text-stone-500">Moderá los comentarios de los clientes antes de que se publiquen en la ficha del producto.</p>
+
+        <div class="mt-6 grid gap-4 lg:grid-cols-2">
+            <div v-for="r in reviews.data" :key="r.id" class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="font-semibold">{{ r.user?.name ?? 'Usuario' }}</p>
+                        <a :href="route('products.show', r.product?.slug)" target="_blank" class="text-xs text-stone-500 hover:text-bordeaux">{{ r.product?.name }}</a>
+                        <p class="mt-1 text-amber-400">{{ stars(r.rating) }}</p>
+                    </div>
+                    <span :class="r.approved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-600/20 text-amber-400'"
+                          class="rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap">
+                        {{ r.approved ? 'Publicada' : 'Pendiente' }}
+                    </span>
+                </div>
+                <p v-if="r.comment" class="mt-3 text-sm text-stone-600">{{ r.comment }}</p>
+                <div class="mt-4 flex items-center justify-between">
+                    <p class="text-xs text-stone-600">{{ fmt(r.created_at) }}</p>
+                    <div class="flex gap-2">
+                        <button @click="toggle(r)"
+                                :class="r.approved ? 'border-stone-300 text-stone-500 hover:border-stone-400' : 'bg-emerald-600 text-ivory hover:bg-emerald-500'"
+                                class="rounded-lg border px-3 py-1.5 text-xs font-bold">
+                            {{ r.approved ? 'Ocultar' : 'Publicar' }}
+                        </button>
+                        <button @click="remove(r)" class="rounded-lg bg-bordeaux px-3 py-1.5 text-xs font-bold hover:bg-bordeaux-dark">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p v-if="!reviews.data.length" class="mt-10 text-center text-sm text-stone-500">No hay reseñas todavía.</p>
+        </div>
+    </StoreLayout>
+</template>

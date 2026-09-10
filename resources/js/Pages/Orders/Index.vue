@@ -1,0 +1,94 @@
+<script setup>
+import { Link, router } from '@inertiajs/vue3';
+import { useMoney } from '../../composables/useMoney.js';
+import StoreLayout from '../../Layouts/StoreLayout.vue';
+import { waLink } from '../../composables/useWhatsApp';
+
+const props = defineProps({ orders: Array });
+
+const { money } = useMoney();
+
+const STATUS_ES = {
+    apartado: 'Apartado',
+    confirmado: 'Confirmado',
+    enviado: 'Enviado',
+    entregado: 'Entregado',
+    cancelado: 'Cancelado',
+    expirado: 'Expirado',
+};
+
+const STATUS_CLASS = {
+    apartado: 'bg-amber-100 text-amber-700',
+    confirmado: 'bg-blue-100 text-blue-700',
+    enviado: 'bg-violet-100 text-violet-700',
+    entregado: 'bg-green-100 text-green-700',
+    cancelado: 'bg-bordeaux/10 text-bordeaux-dark',
+    expirado: 'bg-stone-100 text-stone-500',
+};
+
+function statusEs(s) { return STATUS_ES[s] ?? s; }
+function statusClass(s) { return STATUS_CLASS[s] ?? 'bg-stone-100 text-stone-600'; }
+function isActive(o) {
+    return o.status === 'apartado' && (!o.expires_at || new Date(o.expires_at) > new Date());
+}
+function cancel(o) {
+    if (confirm('¿Cancelar el apartado ' + o.code + '? Se libera el stock.')) {
+        router.delete(route('orders.cancel', o.id), { preserveScroll: true });
+    }
+}
+
+function intercambio(o) {
+    const items = o.items.map(it => `- ${it.product_name}${it.size ? ` (talla ${it.size})` : ''} x${it.qty}`).join('\n');
+    return waLink(`Hola Roma Club! Mi apartado es ${o.code}. Quiero coordinar un intercambio de:\n${items}`);
+}
+</script>
+
+<template>
+    <StoreLayout>
+        <div class="mx-auto max-w-4xl px-4 py-10">
+            <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Reservas en 48 h</p>
+            <h1 class="mb-8 text-4xl font-black tracking-tight">Mis apartados</h1>
+
+            <div v-if="orders.length === 0" class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center shadow-sm">
+                <p class="text-lg font-bold">Todavía no apartaste calzados</p>
+                <p class="mt-1 text-sm text-stone-500">Mirá el catálogo y apartá los que querés sin pagar.</p>
+                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">Ver catálogo</Link>
+            </div>
+
+            <div v-else class="space-y-4">
+                <div v-for="o in orders" :key="o.id" class="rounded-2xl border border-stone-200 bg-ivory p-5 shadow-sm transition hover:shadow-md">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="font-black">{{ o.code }}</p>
+                            <p class="text-xs text-stone-500">{{ new Date(o.created_at).toLocaleString('es-ES') }}</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="rounded-full px-3 py-1 text-xs font-bold" :class="statusClass(o.status)">{{ statusEs(o.status) }}</span>
+                            <span class="font-black">{{ money(o.total) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap gap-3">
+                        <div v-for="it in o.items" :key="it.id" class="flex items-center gap-3 rounded-xl border border-stone-200 p-2 pr-4">
+                            <img :src="it.image" :alt="it.product_name" class="h-12 w-12 rounded-lg bg-stone-100 object-cover" />
+                            <div class="text-sm">
+                                <p class="font-bold">{{ it.product_name }} <span class="text-stone-400">×{{ it.qty }}</span></p>
+                                <p class="text-xs text-stone-500">{{ it.brand }}{{ it.size ? ` · Talla ${it.size}` : '' }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="isActive(o)" class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-sm">
+                        <p class="font-semibold text-amber-800">Vence el {{ new Date(o.expires_at).toLocaleString('es-ES') }}</p>
+                        <div class="flex gap-2">
+                            <a :href="intercambio(o)" target="_blank" rel="noopener" class="rounded-full border border-green-500 px-4 py-1.5 font-semibold text-green-700 transition hover:bg-green-50">Solicitar intercambio</a>
+                            <Link :href="route('orders.show', o.id)" class="rounded-full border border-amber-500 px-4 py-1.5 font-semibold text-amber-700 transition hover:bg-amber-50">Ver detalle</Link>
+                            <button @click="cancel(o)" class="rounded-full border border-bordeaux px-4 py-1.5 font-semibold text-bordeaux transition hover:bg-bordeaux/5">Cancelar apartado</button>
+                        </div>
+                    </div>
+                    <Link v-else :href="route('orders.show', o.id)" class="mt-4 inline-block text-sm font-medium text-stone-500 hover:text-ink">Ver detalle →</Link>
+                </div>
+            </div>
+        </div>
+    </StoreLayout>
+</template>

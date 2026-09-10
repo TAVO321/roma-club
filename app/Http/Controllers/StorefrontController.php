@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Review;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class StorefrontController extends Controller
+{
+    private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel'];
+
+    public function home(Request $request): Response
+    {
+        $recent = [];
+
+        if ($request->filled('recent')) {
+            $ids = array_filter(array_map('intval', explode(',', (string) $request->input('recent'))));
+
+            $ordered = Product::available()->with(self::WITH_BRAND_CATEGORY)->whereIn('id', $ids)->get()->keyBy('id');
+            $recent = collect($ids)
+                ->map(fn ($id) => $ordered->get($id))
+                ->filter()
+                ->take(8)
+                ->values()
+                ->all();
+        }
+
+        return Inertia::render('Home', [
+            'featured' => Product::available()->with(self::WITH_BRAND_CATEGORY)->where('featured', true)
+                ->orderBy('id')->take(8)->get(),
+            'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(8)->get(),
+            'recent' => $recent,
+            'stats' => [
+                'products' => Product::available()->count(),
+                'brands' => Product::available()->distinct('brand_id')->count('brand_id'),
+            ],
+        ]);
+    }
+
+    public function index(Request $request): Response
+    {
+        $query = Product::available()->with(self::WITH_BRAND_CATEGORY);
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhereHas('brandRel', fn ($brand) => $brand->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('categoryRel', fn ($category) => $category->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($brand = $request->input('brand')) {
+            $query->whereHas('brandRel', fn ($q) => $q->where('name', $brand));
+        }
+
+        if ($category = $request->input('category')) {
+            $query->whereHas('categoryRel', fn ($q) => $q->where('name', $category));
+        }
+
+        if ($gender = $request->input('gender')) {
+            $query->where('gender', $gender);
+        }
+
+        $sort = $request->input('sort', 'latest');
+        $dir = $request->input('dir', 'desc');
+        $query->orderBy(match ($sort) {
+            'price' => 'price',
+            'name' => 'name',
+            default => 'created_at',
+        }, in_array($dir, ['asc', 'desc']) ? $dir : 'desc');
+
+        $products = $query->paginate(12)->withQueryString();
+
+        return Inertia::render('Catalog/Index', [
+            'products' => $products,
+            'filters' => $request->only(['search', 'brand', 'category', 'gender', 'sort', 'dir']),
+            'brands' => Brand::orderBy('name')->pluck('name')->all(),
+            'categories' => Category::orderBy('name')->pluck('name')->all(),
+        ]);
+    }
+
+    public function show(Product $product): Response
+    {
+        abort_unless($product->active, 404);
+
+        $product->load([...self::WITH_BRAND_CATEGORY, 'images']);
+
+        $reviews = Review::with('user:id,name')
+            ->where('product_id', $product->id)
+            ->where('approved', true)
+            ->orderByDesc('created_at')
+            ->get();
+
+        $userReview = null;
+
+        return Inertia::render('Catalog/Show', [
+            'product' => $product,
+            'reviews' => $reviews,
+            'reviewStats' => [
+                'avg' => $reviews->count() ? round($reviews->avg('rating'), 1) : 0,
+                'count' => $reviews->count(),
+            ],
+            'myReview' => auth()->check()
+                ? Review::where('product_id', $product->id)->where('user_id', auth()->id())->first()
+                : null,
+            'related' => Product::available()->with(self::WITH_BRAND_CATEGORY)
+                ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
+                ->where('id', '!=', $product->id)
+                ->orderBy('id')
+                ->take(4)
+                ->get(),
+        ]);
+    }
+}

@@ -1,0 +1,206 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\CartItem;
+use App\Models\Coupon;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
+
+class CartService
+{
+    private const TOKEN_SESSION_KEY = 'roma_cart_token';
+
+    private const COUPON_SESSION_KEY = 'roma_coupon_code';
+
+    public function __construct(private Request $request) {}
+
+    /* ------------------------------------------------------------------ */
+    /* Carrito */
+    /* ------------------------------------------------------------------ */
+
+    public function token(): ?string
+    {
+        if ($this->request->user()) {
+            return null;
+        }
+
+        $token = session()->get(self::TOKEN_SESSION_KEY);
+        if (! $token) {
+            $token = bin2hex(random_bytes(16));
+            session()->put(self::TOKEN_SESSION_KEY, $token);
+        }
+
+        return $token;
+    }
+
+    public function items(): Collection
+    {
+        $query = CartItem::with('product')->whereNotNull('product_id');
+
+        if ($user = $this->request->user()) {
+            $query->where('user_id', $user->id);
+        } else {
+            $query->where('token', $this->token());
+        }
+
+        return $query->orderBy('id')->get();
+    }
+
+    public function count(): int
+    {
+        return (int) $this->items()->sum('qty');
+    }
+
+    public function add(Product $product, ?string $size, int $qty = 1): ?CartItem
+    {
+        if ($qty <= 0) {
+            return null;
+        }
+
+        $size = $size ?: null;
+        $item = CartItem::query()
+            ->where('product_id', $product->id)
+            ->where('size', $size)
+            ->where(fn ($q) => $this->request->user()
+                ? $q->where('user_id', $this->request->user()->id)
+                : $q->where('token', $this->token()))
+            ->first();
+
+        if ($item) {
+            $item->update(['qty' => min($item->qty + $qty, max(1, $product->stockFor($size ?? '')))]);
+        } else {
+            $item = CartItem::create([
+                'user_id' => $this->request->user()?->id,
+                'token' => $this->request->user() ? null : $this->token(),
+                'product_id' => $product->id,
+                'size' => $size,
+                'qty' => $qty,
+            ]);
+        }
+
+        return $item;
+    }
+
+    public function update(CartItem $item, int $qty): void
+    {
+        $item->update(['qty' => max(1, $qty)]);
+    }
+
+    public function remove(CartItem $item): void
+    {
+        $item->delete();
+    }
+
+    public function clear(): void
+    {
+        $this->items()->each->delete();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Cupones */
+    /* ------------------------------------------------------------------ */
+
+    public function couponCode(): ?string
+    {
+        $code = session()->get(self::COUPON_SESSION_KEY);
+
+        return $code ? strtoupper(trim((string) $code)) : null;
+    }
+
+    public function coupon(): ?Coupon
+    {
+        $code = $this->couponCode();
+        if (! $code) {
+            return null;
+        }
+
+        $coupon = Coupon::where('code', $code)->first();
+
+        return $coupon?->isValid() ? $coupon : null;
+    }
+
+    /**
+     * Intenta aplicar un cupon al carrito. Devuelve [bool, string?mensaje].
+     */
+    public function applyCoupon(string $code): array
+    {
+        $code = strtoupper(trim($code));
+        $coupon = Coupon::where('code', $code)->first();
+
+        if (! $coupon) {
+            return [false, 'El cupón no existe.'];
+        }
+
+        if (! $coupon->isValid()) {
+            return [false, 'El cupón no está vigente.'];
+        }
+
+        $subtotal = $this->subtotal();
+
+        if ($coupon->min_total > 0 && $subtotal < $coupon->min_total) {
+            return [false, "El cupón requiere un mínimo de \${$coupon->min_total}."];
+        }
+
+        if ($user = $this->request->user()) {
+            $usesByUser = Order::where('user_id', $user->id)
+                ->where('coupon_id', $coupon->id)
+                ->count();
+            if ($usesByUser >= $coupon->per_user) {
+                return [false, 'Ya usaste este cupón en '.$coupon->per_user.' '.($coupon->per_user === 1 ? 'apartado' : 'apartados').'.'];
+            }
+        }
+
+        session()->put(self::COUPON_SESSION_KEY, $code);
+
+        return [true, 'Cupón aplicado.'];
+    }
+
+    public function removeCoupon(): void
+    {
+        session()->forget(self::COUPON_SESSION_KEY);
+    }
+
+    public function discount(): float
+    {
+        if (! $coupon = $this->coupon()) {
+            return 0.0;
+        }
+
+        return round((float) $coupon->discountFor($this->subtotal()), 2);
+    }
+
+    public function total(): float
+    {
+        return round($this->subtotal() - $this->discount(), 2);
+    }
+
+    public function subtotal(): float
+    {
+        return $this->items()->sum(fn (CartItem $item) => $item->qty * (float) $item->product->price);
+    }
+
+    public function mergeGuestInto(User $user, ?string $token): void
+    {
+        if (! $token) {
+            return;
+        }
+
+        $guestItems = CartItem::where('token', $token)->get();
+        foreach ($guestItems as $guestItem) {
+            $existing = CartItem::firstOrNew([
+                'user_id' => $user->id,
+                'product_id' => $guestItem->product_id,
+                'size' => $guestItem->size,
+            ]);
+            $existing->qty = ($existing->exists ? $existing->qty : 0) + $guestItem->qty;
+            $existing->user_id = $user->id;
+            $existing->token = null;
+            $existing->save();
+            $guestItem->delete();
+        }
+    }
+}

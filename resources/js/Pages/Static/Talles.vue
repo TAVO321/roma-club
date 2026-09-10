@@ -1,0 +1,64 @@
+<script setup>
+import StoreLayout from '../../Layouts/StoreLayout.vue';
+import { waLink } from '../../composables/useWhatsApp';
+
+const tabla = {
+    calzado: [
+        { us: 6, eu: 38, cm: 24.0 },
+        { us: 7, eu: 39, cm: 24.8 },
+        { us: 8, eu: 40.5, cm: 25.5 },
+        { us: 9, eu: 41.5, cm: 26.2 },
+        { us: 10, eu: 42.5, cm: 27.0 },
+        { us: 11, eu: 44, cm: 27.8 },
+    ],
+};
+
+function consultar() {
+    return waLink('Hola! Necesito ayuda para elegir mi talla en Roma Club.');
+}
+</script>
+
+<template>
+    <StoreLayout>
+        <div class="mx-auto max-w-4xl px-4 py-10">
+            <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Antes de comprar</p>
+            <h1 class="text-4xl font-black tracking-tight">Guía de tallas</h1>
+            <p class="mt-2 text-stone-500">Así elegís bien tu talla antes de apartar o encargar.</p>
+
+            <ol class="mt-6 space-y-2 rounded-2xl border border-stone-200 bg-ivory p-6 text-sm font-medium text-stone-600 shadow-sm">
+                <li><b class="text-ink">1.</b> Apoyá tu pie descalzo contra una pared.</li>
+                <li><b class="text-ink">2.</b> Marcá el punto más alejado (la punta del dedo mayor).</li>
+                <li><b class="text-ink">3.</b> Medí esa distancia en centímetros con una regla.</li>
+                <li><b class="text-ink">4.</b> Compará el resultado con la tabla de abajo.</li>
+                <li><b class="text-ink">5.</b> Si tu medida cae entre dos tallas, elegí el más grande.</li>
+            </ol>
+
+            <h2 class="mt-8 text-xl font-black">Calzados (hombres/mujeres)</h2>
+            <div class="mt-3 overflow-hidden rounded-2xl border border-stone-200 bg-ivory shadow-sm">
+                <table class="w-full text-sm">
+                    <thead class="bg-bone text-left text-xs uppercase tracking-wide text-stone-400">
+                        <tr>
+                            <th class="px-4 py-3">Talla US</th>
+                            <th class="px-4 py-3">Talla EU</th>
+                            <th class="px-4 py-3">Largo del pie (cm)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="r in tabla.calzado" :key="r.us" class="border-t border-stone-200 hover:bg-bone">
+                            <td class="px-4 py-3 font-bold">{{ r.us }}</td>
+                            <td class="px-4 py-3">{{ r.eu }}</td>
+                            <td class="px-4 py-3">{{ r.cm }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-8 rounded-2xl border border-stone-200 bg-ivory p-6 text-sm shadow-sm">
+                <p class="font-medium text-stone-600">¿Todavía no estás seguro? Mandanos la medida de tu pie o tu talla habitual y te lo confirmamos.</p>
+                <a :href="consultar()" target="_blank" rel="noopener" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">
+                    Consultar por WhatsApp
+                </a>
+            </div>
+        </div>
+    </StoreLayout>
+</template>

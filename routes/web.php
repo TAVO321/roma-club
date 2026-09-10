@@ -1,0 +1,88 @@
+<?php
+
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReviewAdminController;
+use App\Http\Controllers\Admin\StockAlertAdminController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\StockAlertController;
+use App\Http\Controllers\StorefrontController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [StorefrontController::class, 'home'])->name('home');
+Route::get('/catalogo', [StorefrontController::class, 'index'])->name('products.index');
+Route::get('/catalogo/{product:slug}', [StorefrontController::class, 'show'])->name('products.show');
+Route::get('/talles', [SiteController::class, 'talles'])->name('talles');
+Route::get('/ayuda', [SiteController::class, 'ayuda'])->name('ayuda');
+Route::get('/favoritos', [SiteController::class, 'favorites'])->name('favorites');
+Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
+
+Route::post('/catalogo/{product}/resenas', [ReviewController::class, 'store'])
+    ->name('reviews.store')->middleware('auth');
+
+Route::post('/avisos', [StockAlertController::class, 'store'])->name('stock-alerts.store');
+
+Route::prefix('carrito')->name('cart.')->group(function () {
+    Route::get('/', [CartController::class, 'index'])->name('index');
+    Route::post('/', [CartController::class, 'store'])->name('store');
+    Route::post('/cupon', [CartController::class, 'applyCoupon'])->name('coupon');
+    Route::delete('/cupon', [CartController::class, 'removeCoupon'])->name('coupon.remove');
+    Route::patch('/items/{cartItem}', [CartController::class, 'update'])->name('update');
+    Route::delete('/items/{cartItem}', [CartController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('apartados')->name('orders.')->middleware('auth')->group(function () {
+    Route::get('/', [OrderController::class, 'mine'])->name('mine');
+    Route::post('/', [OrderController::class, 'createApartado'])->name('create');
+    Route::get('/{order}', [OrderController::class, 'show'])->name('show');
+    Route::delete('/{order}', [OrderController::class, 'cancel'])->name('cancel');
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/productos', [AdminController::class, 'products'])->name('products');
+    Route::get('/productos/nuevo', [ProductController::class, 'create'])->name('products.create');
+    Route::post('/productos', [ProductController::class, 'store'])->name('products.store');
+    Route::post('/productos/imagen', [ProductController::class, 'uploadImage'])->name('images.upload');
+    Route::get('/productos/{product}/editar', [ProductController::class, 'edit'])->name('products.edit');
+    Route::delete('/productos/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::patch('/productos/{product}', [ProductController::class, 'update'])->name('products.update');
+
+    Route::get('/apartados', [AdminController::class, 'orders'])->name('orders');
+    Route::patch('/apartados/{order}/estado', [AdminController::class, 'updateOrderStatus'])->name('orders.status');
+    Route::patch('/apartados/{order}/renovar', [AdminController::class, 'renewOrder'])->name('orders.renew');
+    Route::post('/apartados/expirar', [AdminController::class, 'expireOrders'])->name('orders.expire');
+
+    Route::get('/cupones', [CouponController::class, 'index'])->name('coupons');
+    Route::post('/cupones', [CouponController::class, 'store'])->name('coupons.store');
+    Route::patch('/cupones/{coupon}', [CouponController::class, 'update'])->name('coupons.update');
+    Route::patch('/cupones/{coupon}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
+    Route::delete('/cupones/{coupon}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+
+    Route::get('/avisos', [StockAlertAdminController::class, 'index'])->name('stock-alerts');
+    Route::patch('/avisos/{stockAlert}', [StockAlertAdminController::class, 'markNotified'])->name('stock-alerts.notify');
+
+    Route::get('/resenas', [ReviewAdminController::class, 'index'])->name('reviews');
+    Route::patch('/resenas/{review}', [ReviewAdminController::class, 'toggle'])->name('reviews.toggle');
+    Route::delete('/resenas/{review}', [ReviewAdminController::class, 'destroy'])->name('reviews.destroy');
+
+    Route::get('/export/productos.csv', [AdminController::class, 'productsExport'])->name('export.products');
+    Route::get('/export/apartados.csv', [AdminController::class, 'ordersExport'])->name('export.orders');
+});
+
+Route::get('/dashboard', function () {
+    return Inertia::render('Dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
