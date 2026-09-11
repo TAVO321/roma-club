@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
+import InputError from '@/Components/InputError.vue';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 
@@ -23,6 +24,55 @@ function destroy(p) {
         router.delete(route('admin.products.destroy', p.id));
     }
 }
+
+const restockOpen = ref(false);
+const restockProduct = ref(null);
+const restockRows = ref([]);
+
+function openRestock(p) {
+    restockProduct.value = p;
+    restockRows.value = Object.keys(p.sizes ?? {})
+        .map((size) => ({ size, qty: 0, current: p.sizes?.[size] ?? 0, isNew: false }));
+    if (!restockRows.value.length) {
+        restockRows.value = [{ size: '', qty: 0, current: 0, isNew: false }];
+    }
+    restockOpen.value = true;
+}
+
+function addRestockRow() {
+    restockRows.value.push({ size: '', qty: 0, current: 0, isNew: true });
+}
+
+function sizeLabel(size) { return size === '' ? 'Stock general' : size; }
+
+function submitRestock() {
+    const stocks = restockRows.value
+        .filter((r) => Number(r.qty) > 0)
+        .map((r) => ({ size: r.size, qty: Number(r.qty) }));
+    if (!stocks.length || !restockProduct.value) return;
+    router.post(route('admin.products.restock', restockProduct.value.id), { stocks }, { preserveState: true });
+    restockOpen.value = false;
+}
+
+const brandModalOpen = ref(false);
+const brandForm = useForm({ name: '' });
+function submitBrand() {
+    if (!brandForm.name.trim()) return;
+    brandForm.post(route('admin.catalog.brands.store'), {
+        preserveState: true,
+        onSuccess: () => { brandForm.reset(); brandModalOpen.value = false; },
+    });
+}
+
+const catModalOpen = ref(false);
+const catForm = useForm({ name: '' });
+function submitCat() {
+    if (!catForm.name.trim()) return;
+    catForm.post(route('admin.catalog.categories.store'), {
+        preserveState: true,
+        onSuccess: () => { catForm.reset(); catModalOpen.value = false; },
+    });
+}
 </script>
 
 <template>
@@ -33,9 +83,11 @@ function destroy(p) {
                     <Link :href="route('admin.dashboard')" class="text-sm text-stone-500 hover:text-ink">← Panel</Link>
                     <h1 class="mt-1 text-3xl font-black">Productos</h1>
                 </div>
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-2">
+                    <button @click="brandModalOpen = true" class="rounded-full border border-stone-300 px-4 py-2.5 text-sm font-semibold hover:border-stone-400">+ Marca</button>
+                    <button @click="catModalOpen = true" class="rounded-full border border-stone-300 px-4 py-2.5 text-sm font-semibold hover:border-stone-400">+ Categoría</button>
                     <a :href="route('admin.export.products')" class="rounded-full border border-emerald-600/50 px-4 py-2.5 text-sm font-semibold text-emerald-600 hover:bg-emerald-600/10">Exportar CSV</a>
-                    <Link :href="route('admin.products.create')" class="rounded-full bg-bordeaux px-5 py-2.5 font-semibold hover:bg-bordeaux-dark">+ Nuevo producto</Link>
+                    <Link :href="route('admin.products.create')" class="rounded-full bg-verde px-5 py-2.5 font-semibold hover:bg-verde-dark">+ Nuevo producto</Link>
                 </div>
             </div>
 
@@ -49,6 +101,8 @@ function destroy(p) {
                             <th class="p-3">Producto</th>
                             <th class="p-3">Marca</th>
                             <th class="p-3">Categoría</th>
+                            <th class="p-3">Género</th>
+                            <th class="p-3">Color</th>
                             <th class="p-3">Precio</th>
                             <th class="p-3">Stock</th>
                             <th class="p-3">Estado</th>
@@ -64,26 +118,34 @@ function destroy(p) {
                                 </div>
                             </td>
                             <td class="p-3 text-stone-500">{{ p.brand }}</td>
-                            <td class="p-3 text-stone-500">{{ p.category }}</td>
+                            <td class="p-3">
+                                <div class="flex flex-wrap gap-1">
+                                    <span v-for="c in p.categories" :key="c.id" class="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">{{ c.name }}</span>
+                                    <span v-if="!p.categories?.length" class="text-stone-400">—</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-stone-500 capitalize">{{ p.gender ?? '—' }}</td>
+                            <td class="p-3 text-stone-500 capitalize">{{ p.color ?? '—' }}</td>
                             <td class="p-3 font-bold">{{ money(p.price) }}</td>
                             <td class="p-3">
-                                <span class="rounded-full px-2 py-0.5 text-xs" :class="totalStock(p) > 0 ? 'bg-green-600/20 text-green-300' : 'bg-bordeaux/10 text-bordeaux-dark'">
+                                <span class="rounded-full px-2 py-0.5 text-xs" :class="totalStock(p) > 0 ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-500'">
                                     {{ totalStock(p) }}
                                 </span>
                             </td>
                             <td class="p-3">
-                                <span class="rounded-full px-2 py-0.5 text-xs" :class="p.active ? 'bg-green-600/20 text-green-300' : 'bg-stone-600/20 text-stone-500'">
+                                <span class="rounded-full px-2 py-0.5 text-xs" :class="p.active ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-500'">
                                     {{ p.active ? 'Activo' : 'Oculto' }}
                                 </span>
                             </td>
                             <td class="p-3">
                                 <div class="flex gap-2">
+                                    <button @click="openRestock(p)" class="rounded-lg border border-amber-600/50 px-3 py-1 text-amber-700 hover:bg-amber-600/10">Recargar</button>
                                     <Link :href="route('admin.products.edit', p.id)" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Editar</Link>
-                                    <button @click="destroy(p)" class="rounded-lg border border-bordeaux/50 px-3 py-1 text-bordeaux hover:bg-bordeaux-dark/10">Eliminar</button>
+                                    <button @click="destroy(p)" class="rounded-lg border border-verde/50 px-3 py-1 text-verde hover:bg-verde-dark/10">Eliminar</button>
                                 </div>
                             </td>
                         </tr>
-                        <tr v-if="!products.data.length"><td colspan="7" class="p-6 text-center text-stone-500">Sin productos.</td></tr>
+                        <tr v-if="!products.data.length"><td colspan="9" class="p-6 text-center text-stone-500">Sin productos.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -91,9 +153,72 @@ function destroy(p) {
             <div v-if="products.last_page > 1" class="mt-6 flex justify-center gap-2">
                 <Link v-for="page in products.last_page" :key="page" :href="products.links[page]?.url ?? '#'"
                       class="grid h-9 w-9 place-items-center rounded-full border text-sm"
-                      :class="page === products.current_page ? 'border-bordeaux bg-bordeaux text-ivory' : 'border-stone-300 hover:border-stone-400'">
+                      :class="page === products.current_page ? 'border-verde bg-verde text-ivory' : 'border-stone-300 hover:border-stone-400'">
                     {{ page }}
                 </Link>
+            </div>
+
+            <div v-if="restockOpen" class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" @click.self="restockOpen = false">
+                <div class="w-full max-w-lg rounded-2xl border border-stone-200 bg-ivory p-6 shadow-2xl">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-black">Recargar stock</h2>
+                            <p class="mt-0.5 text-sm text-stone-500">«{{ restockProduct?.name }}»</p>
+                        </div>
+                        <button @click="restockOpen = false" class="rounded-full px-2 py-0.5 text-stone-400 hover:bg-stone-100 hover:text-ink">✕</button>
+                    </div>
+
+                    <p class="mt-4 text-xs text-stone-500">Sumá unidades a cada medida. Se suman al stock actual (no reemplazan) y no afectan el reporte de ventas.</p>
+
+                    <div class="mt-4 space-y-2">
+                        <div v-for="(row, i) in restockRows" :key="i" class="flex items-center gap-3 rounded-xl border border-stone-200 p-3">
+                            <div class="flex-1">
+                                <input v-if="row.isNew" v-model="row.size" type="text" placeholder="Nueva medida (ej: 1/2')" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm" />
+                                <p v-else class="text-sm font-bold">{{ sizeLabel(row.size) }}</p>
+                                <p v-if="!row.isNew" class="mt-0.5 text-xs text-stone-400">Actual: {{ row.current }}</p>
+                            </div>
+                            <input v-model.number="row.qty" type="number" min="0" placeholder="Agregar" class="w-24 rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-right" />
+                        </div>
+                        <button @click="addRestockRow" class="text-sm font-semibold text-verde hover:underline">+ Agregar medida</button>
+                    </div>
+
+                    <div class="mt-6 flex justify-end gap-2">
+                        <button @click="restockOpen = false" class="rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
+                        <button @click="submitRestock" class="rounded-full bg-verde px-5 py-2 text-sm font-semibold text-ivory hover:bg-verde-dark">Recargar stock</button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="brandModalOpen" class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" @click.self="brandModalOpen = false">
+                <div class="w-full max-w-sm rounded-2xl border border-stone-200 bg-ivory p-6 shadow-2xl">
+                    <div class="flex items-start justify-between gap-4">
+                        <h2 class="text-lg font-black">Nueva marca</h2>
+                        <button @click="brandModalOpen = false" class="rounded-full px-2 py-0.5 text-stone-400 hover:bg-stone-100 hover:text-ink">✕</button>
+                    </div>
+                    <input v-model="brandForm.name" type="text" placeholder="Nombre de la marca" class="mt-4 w-full rounded-xl border-stone-300 bg-ivory text-sm"
+                           @keyup.enter="submitBrand" autofocus />
+                    <InputError class="mt-1" :message="brandForm.errors.name" />
+                    <div class="mt-4 flex justify-end gap-2">
+                        <button @click="brandModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
+                        <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="catModalOpen" class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" @click.self="catModalOpen = false">
+                <div class="w-full max-w-sm rounded-2xl border border-stone-200 bg-ivory p-6 shadow-2xl">
+                    <div class="flex items-start justify-between gap-4">
+                        <h2 class="text-lg font-black">Nueva categoría</h2>
+                        <button @click="catModalOpen = false" class="rounded-full px-2 py-0.5 text-stone-400 hover:bg-stone-100 hover:text-ink">✕</button>
+                    </div>
+                    <input v-model="catForm.name" type="text" placeholder="Nombre de la categoría" class="mt-4 w-full rounded-xl border-stone-300 bg-ivory text-sm"
+                           @keyup.enter="submitCat" autofocus />
+                    <InputError class="mt-1" :message="catForm.errors.name" />
+                    <div class="mt-4 flex justify-end gap-2">
+                        <button @click="catModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
+                        <button @click="submitCat" :disabled="catForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">Agregar</button>
+                    </div>
+                </div>
             </div>
         </div>
     </StoreLayout>

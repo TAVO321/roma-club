@@ -18,9 +18,12 @@ class ProductController extends Controller
 {
     private function options(): array
     {
+        $brands = Brand::orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
+
         return [
-            'brands' => Brand::orderBy('name')->pluck('name')->all(),
-            'categories' => Category::orderBy('name')->pluck('name')->all(),
+            'brands' => $brands->pluck('name')->all(),
+            'categories' => $categories->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->name])->all(),
         ];
     }
 
@@ -35,15 +38,16 @@ class ProductController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->normalized($request);
-        $images = $request->has('images') ? ($data['images'] ?? []) : null;
-        unset($data['images']);
+        $categoryIds = $data['category_ids'] ?? [];
+        unset($data['category_ids'], $data['images']);
 
         $product = Product::create($data + [
             'slug' => $this->uniqueSlug($request->input('name')),
         ]);
+        $product->categories()->sync($categoryIds);
 
-        if ($images !== null) {
-            $this->syncImages($product, $images);
+        if ($request->has('images')) {
+            $this->syncImages($product, $request->input('images', []));
         }
 
         return redirect()->route('admin.products')->with('success', "{$product->name} creado.");
@@ -51,6 +55,8 @@ class ProductController extends Controller
 
     public function edit(Product $product): Response
     {
+        $product->setAttribute('category_ids', $product->categories()->pluck('categories.id')->all() ?: array_filter([$product->category_id]));
+
         return Inertia::render('Admin/ProductForm', [
             'product' => $product->load('images'),
             ...$this->options(),
@@ -60,13 +66,14 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $data = $this->normalized($request);
-        $images = $request->has('images') ? ($data['images'] ?? []) : null;
-        unset($data['images']);
+        $categoryIds = $data['category_ids'] ?? [];
+        unset($data['category_ids'], $data['images']);
 
         $product->update($data);
+        $product->categories()->sync($categoryIds);
 
-        if ($images !== null) {
-            $this->syncImages($product, $images);
+        if ($request->has('images')) {
+            $this->syncImages($product, $request->input('images', []));
         }
 
         return redirect()->route('admin.products')->with('success', "{$product->name} actualizado.");
@@ -77,6 +84,28 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('admin.products')->with('success', 'Producto eliminado.');
+    }
+
+    /**
+     * Suma stock a las medidas existentes (o crea medidas nuevas).
+     * Solo inventario: no registra ventas ni movimientos de reporte.
+     */
+    public function restock(Request $request, Product $product): RedirectResponse
+    {
+        $data = $request->validate([
+            'stocks' => ['required', 'array'],
+            'stocks.*.size' => ['required', 'string', 'max:60'],
+            'stocks.*.qty' => ['required', 'integer', 'min:1', 'max:9999'],
+        ]);
+
+        $sizes = $product->sizes ?? [];
+        foreach ($data['stocks'] as $entry) {
+            $sizes[$entry['size']] = (int) ($sizes[$entry['size']] ?? 0) + $entry['qty'];
+        }
+
+        $product->update(['sizes' => $sizes]);
+
+        return redirect()->route('admin.products')->with('success', "Stock recargado en {$product->name}.");
     }
 
     /**
@@ -100,8 +129,10 @@ class ProductController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'brand' => ['nullable', 'string', 'max:60'],
-            'category' => ['nullable', 'string', 'max:60'],
-            'gender' => ['nullable', 'string', 'in:hombre,mujer,unisex'],
+            'category_ids' => ['nullable', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'gender' => ['nullable', 'string', 'in:hombre,mujer,niños,unisex'],
+            'color' => ['nullable', 'string', 'max:50'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0'],
@@ -116,7 +147,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Valida y resuelve marca/categoría por nombre, creándolas si no existen.
+     * Valida y resuelve marca y categorías por nombre (la primera categoría es la principal).
      */
     private function normalized(Request $request): array
     {
@@ -126,11 +157,9 @@ class ProductController extends Controller
             ? Brand::firstOrCreate(['name' => trim($data['brand'])])->id
             : null;
 
-        $data['category_id'] = isset($data['category']) && $data['category'] !== null
-            ? Category::firstOrCreate(['name' => trim($data['category'])])->id
-            : null;
+        $data['category_id'] = $data['category_ids'][0] ?? null;
 
-        unset($data['brand'], $data['category']);
+        unset($data['brand']);
 
         return $data;
     }

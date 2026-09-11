@@ -20,10 +20,10 @@ export default {
                 bone: '#F7F4EF',
                 ivory: '#FFFEFC',
                 ink: '#161310',
-                bordeaux: {
-                    DEFAULT: '#6E1E2A',
-                    light: '#8A3441',
-                    dark: '#5A1620',
+                verde: {
+                    DEFAULT: '#167A45',
+                    light: '#2E9A5E',
+                    dark: '#0E5A30',
                 },
             },
         },

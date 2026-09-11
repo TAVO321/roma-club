@@ -65,14 +65,20 @@ class CartController extends Controller
     {
         $data = $request->validate([
             'product_id' => ['required', 'exists:products,id'],
-            'size' => ['nullable', 'string', 'max:8'],
+            'size' => ['nullable', 'string', 'max:60'],
             'qty' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
         $product = Product::available()->findOrFail($data['product_id']);
 
-        if ($data['size'] && $product->stockFor($data['size']) < 1) {
-            return back()->with('error', 'Esa talla no tiene stock disponible.');
+        $stock = $data['size'] ? $product->stockFor($data['size']) : $product->totalStock();
+
+        if ($stock < 1) {
+            return back()->with('error', 'Esa medida no tiene stock disponible.');
+        }
+
+        if ($data['qty'] > $stock) {
+            return back()->with('error', "Solo hay {$stock} unidades de «{$product->name}» en stock.");
         }
 
         $this->cart->add($product, $data['size'] ?: null, $data['qty']);
