@@ -4,12 +4,29 @@ import { waLink } from '../../composables/useWhatsApp';
 
 const tabla = {
     calzado: [
-        { us: 6, eu: 38, cm: 24.0 },
-        { us: 7, eu: 39, cm: 24.8 },
-        { us: 8, eu: 40.5, cm: 25.5 },
-        { us: 9, eu: 41.5, cm: 26.2 },
-        { us: 10, eu: 42.5, cm: 27.0 },
-        { us: 11, eu: 44, cm: 27.8 },
+        { eu: 35, cm: 22.5 },
+        { eu: 35.5, cm: 22.8 },
+        { eu: 36, cm: 23.1 },
+        { eu: 36.5, cm: 23.5 },
+        { eu: 37, cm: 23.8 },
+        { eu: 37.5, cm: 24.1 },
+        { eu: 38, cm: 24.5 },
+        { eu: 38.5, cm: 24.8 },
+        { eu: 39, cm: 25.1 },
+        { eu: 39.5, cm: 25.5 },
+        { eu: 40, cm: 25.8 },
+        { eu: 40.5, cm: 26.1 },
+        { eu: 41, cm: 26.5 },
+        { eu: 41.5, cm: 26.8 },
+        { eu: 42, cm: 27.2 },
+        { eu: 42.5, cm: 27.5 },
+        { eu: 43, cm: 27.9 },
+        { eu: 43.5, cm: 28.2 },
+        { eu: 44, cm: 28.6 },
+        { eu: 44.5, cm: 28.9 },
+        { eu: 45, cm: 29.3 },
+        { eu: 45.5, cm: 29.6 },
+        { eu: 46, cm: 30.0 },
     ],
 };
 
@@ -33,20 +50,18 @@ function consultar() {
                 <li><b class="text-ink">5.</b> Si tu medida cae entre dos tallas, elegí el más grande.</li>
             </ol>
 
-            <h2 class="mt-8 text-xl font-black">Calzados (hombres/mujeres)</h2>
+            <h2 class="mt-8 text-xl font-black">Calzados — tallas EU</h2>
             <div class="mt-3 overflow-hidden rounded-2xl border border-stone-200 bg-ivory shadow-sm">
                 <table class="w-full text-sm">
                     <thead class="bg-bone text-left text-xs uppercase tracking-wide text-stone-400">
                         <tr>
-                            <th class="px-4 py-3">Talla US</th>
                             <th class="px-4 py-3">Talla EU</th>
                             <th class="px-4 py-3">Largo del pie (cm)</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="r in tabla.calzado" :key="r.us" class="border-t border-stone-200 hover:bg-bone">
-                            <td class="px-4 py-3 font-bold">{{ r.us }}</td>
-                            <td class="px-4 py-3">{{ r.eu }}</td>
+                        <tr v-for="r in tabla.calzado" :key="r.eu" class="border-t border-stone-200 hover:bg-bone">
+                            <td class="px-4 py-3 font-bold">{{ r.eu }}</td>
                             <td class="px-4 py-3">{{ r.cm }}</td>
                         </tr>
                     </tbody>

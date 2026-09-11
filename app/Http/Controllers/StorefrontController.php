@@ -59,11 +59,15 @@ class StorefrontController extends Controller
         }
 
         if ($category = $request->input('category')) {
-            $query->whereHas('categoryRel', fn ($q) => $q->where('name', $category));
+            $query->whereHas('categories', fn ($q) => $q->where('name', $category));
         }
 
         if ($gender = $request->input('gender')) {
             $query->where('gender', $gender);
+        }
+
+        if ($color = $request->input('color')) {
+            $query->where('color', $color);
         }
 
         $sort = $request->input('sort', 'latest');
@@ -78,15 +82,19 @@ class StorefrontController extends Controller
 
         return Inertia::render('Catalog/Index', [
             'products' => $products,
-            'filters' => $request->only(['search', 'brand', 'category', 'gender', 'sort', 'dir']),
+            'filters' => $request->only(['search', 'brand', 'category', 'gender', 'color', 'sort', 'dir']),
             'brands' => Brand::orderBy('name')->pluck('name')->all(),
             'categories' => Category::orderBy('name')->pluck('name')->all(),
+            'genders' => Product::available()->whereNotNull('gender')->where('gender', '!=', '')
+                ->distinct()->orderBy('gender')->pluck('gender')->all(),
+            'colors' => Product::available()->whereNotNull('color')->where('color', '!=', '')
+                ->distinct()->orderBy('color')->pluck('color')->all(),
         ]);
     }
 
     public function show(Product $product): Response
     {
-        abort_unless($product->active, 404);
+        abort_unless($product->active && $product->totalStock() > 0, 404);
 
         $product->load([...self::WITH_BRAND_CATEGORY, 'images']);
 

@@ -28,7 +28,7 @@ class CouponController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $this->validated($request);
+        $data = $this->normalized($request);
         $data['code'] = Str::upper(str_replace(' ', '', $data['code']));
 
         Coupon::create($data);
@@ -38,8 +38,7 @@ class CouponController extends Controller
 
     public function update(Request $request, Coupon $coupon): RedirectResponse
     {
-        $data = $this->validated($request);
-        $coupon->update($data);
+        $coupon->update($this->normalized($request));
 
         return back()->with('success', "Cupón «{$coupon->code}» actualizado.");
     }
@@ -72,5 +71,15 @@ class CouponController extends Controller
         ], [
             'code.regex' => 'El código solo admite letras, números, espacios, guiones y guiones bajos.',
         ]);
+    }
+
+    private function normalized(Request $request): array
+    {
+        $data = $this->validated($request);
+
+        $data['min_total'] ??= 0;
+        $data['per_user'] ??= 1;
+
+        return $data;
     }
 }

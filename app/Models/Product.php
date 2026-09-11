@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
@@ -12,9 +13,9 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'slug', 'brand_id', 'category_id', 'gender', 'description',
+        'name', 'slug', 'brand_id', 'category_id', 'gender', 'color', 'description',
         'price', 'compare_at_price', 'image', 'gallery', 'sizes',
-        'active', 'featured',
+        'stock_total', 'active', 'featured',
     ];
 
     protected function casts(): array
@@ -22,6 +23,7 @@ class Product extends Model
         return [
             'gallery' => 'array',
             'sizes' => 'array',
+            'stock_total' => 'integer',
             'active' => 'boolean',
             'featured' => 'boolean',
             'price' => 'decimal:2',
@@ -33,7 +35,7 @@ class Product extends Model
         'brandRel', 'categoryRel',
     ];
 
-    protected $appends = ['stock_total', 'brand', 'category'];
+    protected $appends = ['brand', 'category'];
 
     public function cartItems(): HasMany
     {
@@ -50,11 +52,6 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('position');
     }
 
-    public function stockAlerts(): HasMany
-    {
-        return $this->hasMany(StockAlert::class);
-    }
-
     public function brandRel(): BelongsTo
     {
         return $this->belongsTo(Brand::class, 'brand_id');
@@ -63,6 +60,11 @@ class Product extends Model
     public function categoryRel(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class)->withTimestamps();
     }
 
     protected function getBrandAttribute(): ?string
@@ -82,17 +84,19 @@ class Product extends Model
 
     public function totalStock(): int
     {
-        return array_sum($this->sizes ?? []);
-    }
-
-    public function getStockTotalAttribute(): int
-    {
-        return $this->totalStock();
+        return (int) ($this->stock_total ?? array_sum($this->sizes ?? []));
     }
 
     public function scopeAvailable($query)
     {
-        return $query->where('active', true);
+        return $query->where('active', true)->where('stock_total', '>', 0);
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product) {
+            $product->stock_total = array_sum($product->sizes ?? []);
+        });
     }
 
     public function path(): string

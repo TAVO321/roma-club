@@ -17,11 +17,10 @@ class CouponTest extends TestCase
     private function makeProduct(float $price = 100.0): Product
     {
         return Product::create([
-            'name' => 'Zapatilla Test',
+            'name' => 'Artículo Test',
             'slug' => 'zapatilla-test-'.uniqid(),
             'brand' => 'Nike',
             'category' => 'Running',
-            'gender' => 'unisex',
             'description' => 'Test',
             'price' => $price,
             'image' => '/img/test.jpg',
@@ -33,6 +32,36 @@ class CouponTest extends TestCase
     private function cartService(): CartService
     {
         return app(CartService::class);
+    }
+
+    private function admin(): User
+    {
+        return User::create([
+            'name' => 'Admin',
+            'email' => 'admin@roma.club',
+            'password' => bcrypt('password'),
+            'role' => 'admin',
+        ]);
+    }
+
+    #[Test]
+    public function crear_un_cupon_solo_con_lo_esencial_usa_los_defaults(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.coupons.store'), [
+            'code' => 'jkd sgdsh 34',
+            'type' => 'percent',
+            'value' => 5,
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->assertDatabaseHas('coupons', [
+            'code' => 'JKDSGDSH34',
+            'type' => 'percent',
+            'min_total' => 0,
+            'per_user' => 1,
+            'max_uses' => null,
+        ]);
     }
 
     #[Test]

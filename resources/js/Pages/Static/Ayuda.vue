@@ -5,15 +5,15 @@ import { waLink } from '../../composables/useWhatsApp';
 const faq = [
     {
         q: '¿Cómo funciona el apartado?',
-        a: 'Elegís tus calzados, los agregás al carrito y al apartar reservamos el stock a tu nombre. En 48 horas podés retirarlos o coordinar el pago. Podés tener hasta 3 apartados activos.',
+        a: 'Elegís tus artículos, los agregás al carrito y al apartar reservamos el stock a tu nombre. En 48 horas podés retirarlos o coordinar el pago. Podés tener hasta 3 apartados activos.',
     },
     {
         q: '¿Pago al apartar?',
         a: 'No. No hay pasarela de pago: el apartado es solo una reserva. El pago se coordina por WhatsApp, por transferencia o al retirar en el local.',
     },
     {
-        q: '¿Viven en muchas tallas?',
-        a: 'Llegamos con stock en las tallas más comunes. Si tu talla se agotó, dejá tu WhatsApp en la ficha y te avisamos apenas llegue (avisos de stock).',
+        q: '¿Y si busco una medida o artículo que no tienen?',
+        a: 'Llegamos con stock en las medidas más comunes. Si no tenemos el artículo o la medida que buscás, dejá tu WhatsApp en la ficha y te avisamos apenas llegue (avisos de stock), o escribinos directo.',
     },
     {
         q: '¿Puedo cancelar mi apartado?',
@@ -29,11 +29,11 @@ const faq = [
     },
     {
         q: '¿Cómo dejo una reseña?',
-        a: 'Ingresá con tu cuenta, abrí la ficha del calzado y puntuá del 1 al 5 con tu comentario. La publicamos después de revisarla.',
+        a: 'Ingresá con tu cuenta, abrí la ficha del artículo y puntuá del 1 al 5 con tu comentario. La publicamos después de revisarla.',
     },
     {
         q: '¿Atienden por WhatsApp?',
-        a: 'Sí, es nuestra vía principal de contacto: consultas, tallas, coordinación de pagos y cambios.',
+        a: 'Sí, es nuestra vía principal de contacto: consultas, medidas, coordinación de pagos y cambios.',
     },
 ];
 
@@ -61,7 +61,7 @@ function contact() {
 
             <div class="mt-8 rounded-2xl border border-stone-200 bg-ivory p-6 text-center shadow-sm">
                 <p class="font-semibold text-stone-700">¿Necesitás ayuda con tu pedido?</p>
-                <a :href="contact()" target="_blank" rel="noopener" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">
+                <a :href="contact()" target="_blank" rel="noopener" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">
                     Escribinos por WhatsApp
                 </a>
             </div>

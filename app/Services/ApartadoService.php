@@ -64,7 +64,7 @@ class ApartadoService
     }
 
     /**
-     * Verifica si un producto tiene stock disponible para una talla.
+     * Verifica si un producto tiene stock disponible para una medida.
      */
     public function hasStock(Product $product, ?string $size): bool
     {

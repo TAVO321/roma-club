@@ -24,7 +24,7 @@ class ReviewController extends Controller
 
         if ($existing) {
             return redirect()->route('products.show', $product)
-                ->with('error', 'Ya reseñaste este calzado.');
+                ->with('error', 'Ya reseñaste este artículo.');
         }
 
         Review::create([

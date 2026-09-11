@@ -18,11 +18,10 @@ class ApartadoExpirationTest extends TestCase
     private function makeProduct(int $stock = 5): Product
     {
         return Product::create([
-            'name' => 'Zapatilla Test',
+            'name' => 'Artículo Test',
             'slug' => 'zapatilla-test-'.uniqid(),
             'brand' => 'Adidas',
             'category' => 'Urbano',
-            'gender' => 'unisex',
             'description' => 'Test',
             'price' => 100.0,
             'image' => '/img/test.jpg',

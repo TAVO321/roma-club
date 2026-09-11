@@ -14,8 +14,8 @@ const STATUS_ES = {
 };
 
 function consultar() {
-    const items = props.order.items.map(it => `- ${it.product_name}${it.size ? ` (talla ${it.size})` : ''} x${it.qty}`).join('\n');
-    return waLink(`Hola Roma Club! Mi apartado es ${props.order.code}. Quiero consultar sobre:\n${items}`);
+    const items = props.order.items.map(it => `- ${it.product_name}${it.size ? ` (medida ${it.size})` : ''} x${it.qty} — ${money(it.qty * it.price)}`).join('\n');
+    return waLink(`Hola Roma Club! Mi apartado es ${props.order.code} (${STATUS_ES[props.order.status] ?? props.order.status}):\n${items}\n\nTotal: ${money(props.order.total)}`);
 }
 </script>
 
@@ -43,7 +43,7 @@ function consultar() {
                         <img :src="it.image" :alt="it.product_name" class="h-16 w-16 rounded-xl bg-stone-100 object-cover" />
                         <div class="flex-1">
                             <p class="font-bold">{{ it.product_name }}</p>
-                            <p class="text-xs text-stone-500">{{ it.brand }}{{ it.size ? ` · Talla ${it.size}` : '' }} · {{ it.qty }} × {{ money(it.price) }}</p>
+                            <p class="text-xs text-stone-500">{{ it.brand }}{{ it.size ? ` · Medida ${it.size}` : '' }} · {{ it.qty }} × {{ money(it.price) }}</p>
                         </div>
                         <p class="font-black">{{ money(it.qty * it.price) }}</p>
                     </div>

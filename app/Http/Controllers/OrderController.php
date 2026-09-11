@@ -15,7 +15,7 @@ class OrderController extends Controller
     public function __construct(private CartService $cart) {}
 
     /**
-     * Apartar (reservar) los calzados del carrito. Sin pago: retiene stock.
+     * Apartar (reservar) los artículos del carrito. Sin pago: retiene stock.
      */
     public function createApartado(Request $request): RedirectResponse
     {
@@ -42,7 +42,7 @@ class OrderController extends Controller
             $sizeKey = $item->size ?? '';
             $stock = $item->size ? $item->product->stockFor($item->size) : $item->product->totalStock();
             if ($stock < $item->qty) {
-                $label = $item->product->name.($item->size ? " (talla {$item->size})" : '');
+                $label = $item->product->name.($item->size ? " (medida {$item->size})" : '');
 
                 return redirect()->route('cart.index')
                     ->with('error', "Stock insuficiente de {$label}.");
@@ -100,7 +100,7 @@ class OrderController extends Controller
             $this->cart->removeCoupon();
         }
 
-        return redirect()->route('orders.mine')->with('success', "Calzado apartado. Tenés hasta el {$order->expires_at->format('d/m H:i')} para retirarlo.");
+        return redirect()->route('orders.mine')->with('success', "Artículo apartado. Tenés hasta el {$order->expires_at->format('d/m H:i')} para retirarlo.");
     }
 
     public function mine(Request $request): Response

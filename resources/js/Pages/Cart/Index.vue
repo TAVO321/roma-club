@@ -42,9 +42,14 @@ function apartar() {
 }
 
 function pedirWhatsapp() {
-    const lines = props.items.map(i => `- ${i.name}${i.size ? ` (Talla ${i.size})` : ''} x${i.qty} — ${money(i.line_total)}`).join('\n');
-    let msg = `Hola Roma Club! Quiero pedir estos calzados:\n${lines}\n\nTotal: ${money(props.total)}`;
+    const lines = props.items.map(i => `- ${i.name}${i.size ? ` (Medida ${i.size})` : ''} x${i.qty} — ${money(i.line_total)}`).join('\n');
+    let msg = `Hola Roma Club! Quiero pedir estos artículos:\n${lines}`;
+    if (props.coupon) {
+        msg += `\n\nCupón ${props.coupon.code}: descuento ${money(props.discount)}`;
+    }
+    msg += `\n\nTotal: ${money(props.total)}`;
     if (notes.value.trim()) msg += `\n\nNota: ${notes.value}`;
+    if (user.value?.name) msg += `\nCliente: ${user.value.name}`;
     return waLink(msg);
 }
 </script>
@@ -57,7 +62,7 @@ function pedirWhatsapp() {
 
             <div v-if="items.length === 0" class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center shadow-sm">
                 <p class="text-lg font-bold">Tu carrito está vacío</p>
-                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">
+                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-verde-dark">
                     Ir al catálogo
                 </Link>
             </div>
@@ -67,16 +72,16 @@ function pedirWhatsapp() {
                     <div v-for="item in items" :key="item.id" class="flex items-center gap-4 p-4">
                         <img :src="item.image" :alt="item.name" class="h-20 w-20 rounded-xl bg-stone-100 object-cover" />
                         <div class="flex-1">
-                            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ item.brand }}{{ item.size ? ` · Talla ${item.size}` : '' }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ item.brand }}{{ item.size ? ` · Medida ${item.size}` : '' }}</p>
                             <p class="font-bold">{{ item.name }}</p>
                             <p class="text-sm font-black">{{ money(item.line_total) }}</p>
-                            <p v-if="item.stock < item.qty" class="text-xs text-bordeaux">Solo quedan {{ item.stock }} en stock</p>
+                            <p v-if="item.stock < item.qty" class="text-xs text-verde">Solo quedan {{ item.stock }} en stock</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <select :value="item.qty" @change="update(item, $event.target.value)" class="w-20 rounded-lg border border-stone-300 px-2 py-1.5 font-bold">
                                 <option v-for="n in Math.max(1, item.stock)" :key="n" :value="n">{{ n }}</option>
                             </select>
-                            <button @click="remove(item)" class="rounded-lg border border-stone-300 p-2 text-stone-500 transition hover:border-bordeaux hover:text-bordeaux" title="Quitar">
+                            <button @click="remove(item)" class="rounded-lg border border-stone-300 p-2 text-stone-500 transition hover:border-verde hover:text-verde" title="Quitar">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.9 12.1A2 2 0 0116.1 21H7.9a2 2 0 01-2-1.9L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/>
                                 </svg>
@@ -117,18 +122,18 @@ function pedirWhatsapp() {
                     <template v-if="user">
                         <div class="mt-4">
                             <label class="mb-1 block text-sm font-bold">Nota para el apartado (opcional)</label>
-                            <textarea v-model="notes" rows="2" placeholder="Ej: retiro el sábado a las 11hs, quiero la talla más ancha..."
+                            <textarea v-model="notes" rows="2" placeholder="Ej: retiro el sábado a las 11hs, necesito 3 rollos de teflón..."
                                       class="w-full rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
                         </div>
-                        <button @click="apartar" class="mt-3 w-full rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">
-                            Apartar calzados (sin pagar)
+                        <button @click="apartar" class="mt-3 w-full rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-verde-dark">
+                            Apartar artículos (sin pagar)
                         </button>
                         <p class="mt-2 text-center text-xs text-stone-500">Tu apartado dura 48 h. Podés tener hasta 3 activos.</p>
                     </template>
                     <template v-else>
                         <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
                             <p class="font-bold text-amber-800">Pedí directo por WhatsApp</p>
-                            <p class="mt-1 text-stone-600">Sin cuenta podés pedir estos calzados y coordinamos el pago por WhatsApp. Ingresando accedés a apartados y descuentos.</p>
+                            <p class="mt-1 text-stone-600">Sin cuenta podés pedir estos artículos y coordinamos el pago por WhatsApp. Ingresando accedés a apartados y descuentos.</p>
                         </div>
                         <a :href="pedirWhatsapp()" target="_blank" rel="noopener"
                            class="mt-3 flex items-center justify-center gap-2 rounded-full bg-green-600 py-3 font-bold text-ivory transition hover:bg-green-700">
@@ -139,7 +144,7 @@ function pedirWhatsapp() {
                         </a>
                         <div class="mt-3 grid gap-3 sm:grid-cols-2">
                             <Link :href="route('login')" class="rounded-full border border-stone-300 py-3 text-center font-bold transition hover:border-ink">Ingresar</Link>
-                            <Link :href="route('register')" class="rounded-full bg-ink py-3 text-center font-bold text-ivory transition hover:bg-bordeaux-dark">Crear cuenta</Link>
+                            <Link :href="route('register')" class="rounded-full bg-ink py-3 text-center font-bold text-ivory transition hover:bg-verde-dark">Crear cuenta</Link>
                         </div>
                     </template>
                 </div>

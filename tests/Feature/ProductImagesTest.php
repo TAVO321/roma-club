@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -28,7 +29,7 @@ class ProductImagesTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return $overrides + [
-            'name' => 'Zapatilla Galería',
+            'name' => 'Artículo Galería',
             'price' => 120,
             'sizes' => ['40' => 5],
             'images' => [
@@ -46,7 +47,7 @@ class ProductImagesTest extends TestCase
         $this->post(route('admin.products.store'), $this->payload())
             ->assertRedirect();
 
-        $product = Product::where('name', 'Zapatilla Galería')->first();
+        $product = Product::where('name', 'Artículo Galería')->first();
 
         $this->assertSame('https://picsum.photos/seed/a/600/400', $product->image);
         $this->assertCount(2, $product->images);
@@ -60,7 +61,7 @@ class ProductImagesTest extends TestCase
         $this->actingAs($this->admin());
 
         $product = Product::create([
-            'name' => 'Zapatilla',
+            'name' => 'Artículo',
             'slug' => 'zapatilla-'.uniqid(),
             'price' => 100,
             'sizes' => ['40' => 5],
@@ -84,6 +85,49 @@ class ProductImagesTest extends TestCase
         $this->assertCount(1, $product->images);
         $this->assertCount(0, ProductImage::where('product_id', $product->id)
             ->where('url', 'https://picsum.photos/seed/a/600/400')->get());
+    }
+
+    #[Test]
+    public function store_guarda_varias_categorias_y_la_primera_como_principal(): void
+    {
+        $this->actingAs($this->admin());
+
+        $catA = Category::create(['name' => 'Plomería']);
+        $catB = Category::create(['name' => 'Herramientas']);
+
+        $this->post(route('admin.products.store'), $this->payload([
+            'category_ids' => [$catB->id, $catA->id],
+        ]))->assertRedirect();
+
+        $product = Product::where('name', 'Artículo Galería')->first();
+
+        $this->assertSame($catB->id, $product->category_id);
+        $this->assertEqualsCanonicalizing([$catA->id, $catB->id], $product->categories()->pluck('categories.id')->all());
+    }
+
+    #[Test]
+    public function update_sincroniza_categorias_y_precio_anterior(): void
+    {
+        $this->actingAs($this->admin());
+
+        $catA = Category::create(['name' => 'Plomería']);
+        $product = Product::create([
+            'name' => 'Artículo',
+            'slug' => 'con-categorias-'.uniqid(),
+            'price' => 100,
+            'sizes' => ['40' => 5],
+        ]);
+
+        $this->patch(route('admin.products.update', $product), $this->payload([
+            'category_ids' => [$catA->id],
+            'compare_at_price' => 120,
+        ]))->assertRedirect();
+
+        $product->refresh();
+
+        $this->assertSame($catA->id, $product->category_id);
+        $this->assertSame([$catA->id], $product->categories()->pluck('categories.id')->all());
+        $this->assertSame('120.00', $product->compare_at_price);
     }
 
     #[Test]
@@ -131,8 +175,8 @@ class ProductImagesTest extends TestCase
     #[Test]
     public function home_mantiene_el_orden_de_los_recientes(): void
     {
-        $a = Product::create(['name' => 'A', 'slug' => 'a-'.uniqid(), 'price' => 1, 'sizes' => [], 'active' => true]);
-        $b = Product::create(['name' => 'B', 'slug' => 'b-'.uniqid(), 'price' => 2, 'sizes' => [], 'active' => true]);
+        $a = Product::create(['name' => 'A', 'slug' => 'a-'.uniqid(), 'price' => 1, 'sizes' => ['1 un' => 5], 'active' => true]);
+        $b = Product::create(['name' => 'B', 'slug' => 'b-'.uniqid(), 'price' => 2, 'sizes' => ['1 un' => 5], 'active' => true]);
 
         $this->get(route('home', ['recent' => "{$b->id},{$a->id}"]))
             ->assertOk()

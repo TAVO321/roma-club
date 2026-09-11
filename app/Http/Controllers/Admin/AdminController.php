@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
+use App\Models\CustomerNote;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
-use App\Models\StockAlert;
 use App\Services\ApartadoService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
@@ -18,6 +19,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
+    private const LOW_STOCK_THRESHOLD = 5;
+
     public function dashboard(): InertiaResponse
     {
         $apartados = app(ApartadoService::class);
@@ -34,28 +37,23 @@ class AdminController extends Controller
                     ->count(),
                 'ordersTotal' => Order::count(),
                 'revenue' => Order::whereIn('status', [Order::STATUS_CONFIRMADO, Order::STATUS_ENVIADO, Order::STATUS_ENTREGADO])->sum('total'),
-                'pendingAlerts' => StockAlert::where('status', StockAlert::STATUS_PENDIENTE)->count(),
                 'pendingReviews' => Review::where('approved', false)->count(),
                 'activeCoupons' => Coupon::where('active', true)->count(),
+                'pendingNotes' => CustomerNote::where('status', CustomerNote::STATUS_PENDIENTE)->count(),
             ],
             'recentOrders' => Order::with('user:id,name')->with('items')->latest()->take(6)->get(),
-            'lowStock' => Product::get()
-                ->filter->totalStock()
-                ->filter(fn (Product $p) => $p->totalStock() <= 3)
-                ->take(8)->values(),
-            'pendingAlerts' => StockAlert::with('product')->where('status', StockAlert::STATUS_PENDIENTE)
-                ->latest()->take(5)->get()->map(fn (StockAlert $a) => [
-                    'id' => $a->id,
-                    'product' => $a->product?->name,
-                    'size' => $a->size,
-                    'whatsapp' => $a->contactNumber(),
-                ]),
+            'lowStock' => Product::query()
+                ->where('active', true)
+                ->whereBetween('stock_total', [1, self::LOW_STOCK_THRESHOLD])
+                ->orderBy('stock_total')
+                ->take(8)
+                ->get(['id', 'name', 'stock_total', 'color']),
         ]);
     }
 
     public function products(Request $request): InertiaResponse
     {
-        $query = Product::withCount('cartItems');
+        $query = Product::withCount('cartItems')->with('categories:id,name');
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -127,6 +125,257 @@ class AdminController extends Controller
     }
 
     /* ------------------------------------------------------------------ */
+    /* Reporte mensual */
+    /* ------------------------------------------------------------------ */
+
+    private const SOLD_STATUSES = [Order::STATUS_CONFIRMADO, Order::STATUS_ENVIADO, Order::STATUS_ENTREGADO];
+
+    private const LOST_STATUSES = [Order::STATUS_CANCELADO, Order::STATUS_EXPIRADO];
+
+    public function report(Request $request): InertiaResponse
+    {
+        $month = $this->normalizeMonth($request->input('month'));
+        $start = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+
+        return Inertia::render('Admin/Report', [
+            'month' => $month,
+            ...$this->reportData($start, (clone $start)->endOfMonth()),
+        ]);
+    }
+
+    public function reportExport(Request $request): StreamedResponse
+    {
+        [$start, $end, $label] = $this->reportPeriod($request);
+        $data = $this->reportData($start, $end);
+
+        return Response::streamDownload(function () use ($label, $data) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, ['Roma Club — reporte '.$label]);
+            fputcsv($handle, []);
+
+            fputcsv($handle, ['Sección', 'Detalle', 'Valor']);
+            $rows = [
+                ['Ventas', 'Monto vendido', $data['summary']['soldMoney']],
+                ['Ventas', 'Pedidos vendidos', $data['summary']['soldOrders']],
+                ['Ventas', 'Unidades vendidas', $data['summary']['soldUnits']],
+                ['Apartados', 'Apartados creados', $data['summary']['apartadoCount']],
+                ['Apartados', 'Monto reservado', $data['summary']['apartadoMoney']],
+                ['Apartados', 'Unidades apartadas', $data['summary']['apartadoUnits']],
+                ['Ofertas', 'Productos en oferta', $data['summary']['offerCount']],
+                ['Ofertas', 'Ahorro estimado por ofertas', $data['summary']['offerSaved']],
+                ['Ventas perdidas', 'Cancelados/vencidos', $data['summary']['lostCount']],
+                ['Ventas perdidas', 'Monto no concretado', $data['summary']['lostMoney']],
+                ['Crecimiento', 'Productos nuevos', $data['summary']['newProducts']],
+            ];
+            foreach ($rows as $row) {
+                fputcsv($handle, $row);
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['Ventas diarias']);
+            fputcsv($handle, ['Día', 'Pedidos', 'Monto']);
+            foreach ($data['daily'] as $d) {
+                fputcsv($handle, [$d['date'], $d['pedidos'], $d['monto']]);
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['Ventas por producto', 'Cantidad', 'Monto']);
+            foreach ($data['productSales'] as $item) {
+                fputcsv($handle, [$item['name'], $item['qty'], $item['total']]);
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['Ventas por marca', 'Cantidad', 'Monto']);
+            foreach ($data['brandSales'] as $item) {
+                fputcsv($handle, [$item['brand'], $item['qty'], $item['total']]);
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['Ventas por categoría', 'Cantidad', 'Monto']);
+            foreach ($data['categorySales'] as $item) {
+                fputcsv($handle, [$item['category'], $item['qty'], $item['total']]);
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['Pedidos del período', 'Cliente', 'Estado', 'Total', 'Ítems', 'Creado']);
+            foreach ($data['pedidos'] as $o) {
+                fputcsv($handle, [$o['code'], $o['user'], $o['status'], $o['total'], $o['items'], $o['created']]);
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['Cupones usados', 'Usos', 'Descuento total']);
+            foreach ($data['coupons'] as $c) {
+                fputcsv($handle, [$c['code'], $c['uses'], $c['discount']]);
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['Ofertas activas', 'Precio', 'Antes', 'Descuento']);
+            foreach ($data['ofertas'] as $item) {
+                fputcsv($handle, [$item['name'], $item['price'], $item['compare'], $item['discount']]);
+            }
+
+            fclose($handle);
+        }, 'roma-club-reporte-'.$label.'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /**
+     * Devuelve [inicio, fin] según el rango `from`/`to` si es válido, o el mes elegido.
+     *
+     * @return array{Carbon, Carbon, string}
+     */
+    private function reportPeriod(Request $request): array
+    {
+        $from = (string) $request->input('from');
+        $to = (string) $request->input('to');
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+            $start = Carbon::parse($from)->startOfDay();
+            $end = Carbon::parse($to)->endOfDay();
+            if ($start->gt($end)) {
+                [$start, $end] = [$end, $start];
+            }
+
+            return [$start, $end, $from.'_'.$to];
+        }
+
+        $month = $this->normalizeMonth($request->input('month'));
+        $start = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+
+        return [$start, (clone $start)->endOfMonth(), $month];
+    }
+
+    private function normalizeMonth(mixed $month): string
+    {
+        $month = (string) ($month ?? now()->format('Y-m'));
+
+        return preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)
+            ? $month
+            : now()->format('Y-m');
+    }
+
+    /**
+     * @return array{summary: array, daily: array, topSold: array, productSales: array, brandSales: array, categorySales: array, pedidos: array, coupons: array, ofertas: array}
+     */
+    private function reportData(Carbon $start, Carbon $end): array
+    {
+        $soldOrders = Order::with(['items.product', 'coupon'])->whereIn('status', self::SOLD_STATUSES)
+            ->whereBetween('created_at', [$start, $end])->get();
+        $apartados = Order::with('items.product')->where('status', Order::STATUS_APARTADO)
+            ->whereBetween('created_at', [$start, $end])->get();
+        $lostOrders = Order::with('items.product')->whereIn('status', self::LOST_STATUSES)
+            ->whereBetween('created_at', [$start, $end])->get();
+
+        $soldItems = $soldOrders->flatMap->items;
+        $apartadoItems = $apartados->flatMap->items;
+
+        $ofertas = Product::whereColumn('compare_at_price', '>', 'price')->get();
+        $offeredIds = $ofertas->pluck('id');
+        $offerSales = $soldItems->whereIn('product_id', $offeredIds);
+        $offerSaved = round($offerSales->sum(fn ($i) => max(0, (float) ($i->product?->compare_at_price ?? 0) - (float) $i->price) * $i->qty), 2);
+
+        $grouped = $soldItems->groupBy(fn ($i) => $i->product_name)
+            ->map(fn ($group) => [
+                'name' => $group->first()->product_name,
+                'qty' => $group->sum('qty'),
+                'total' => round($group->sum(fn ($i) => $i->qty * (float) $i->price), 2),
+            ])
+            ->sortByDesc('total');
+
+        $topSold = $grouped->take(10)->values();
+        $productSales = $grouped->values();
+
+        $brandSales = $soldItems->groupBy(fn ($i) => $i->brand ?: 'Sin marca')
+            ->map(fn ($group) => [
+                'brand' => $group->first()->brand ?: 'Sin marca',
+                'qty' => $group->sum('qty'),
+                'total' => round($group->sum(fn ($i) => $i->qty * (float) $i->price), 2),
+            ])
+            ->sortByDesc('total')
+            ->values();
+
+        $productIds = $soldItems->pluck('product_id')->filter()->unique();
+        $catNames = Product::whereIn('id', $productIds)->get()->pluck('category', 'id');
+        $categorySales = $soldItems->groupBy(fn ($i) => $catNames[$i->product_id] ?? 'Sin categoría')
+            ->map(fn ($group) => [
+                'category' => $group->first()->product_id
+                    ? ($catNames[$group->first()->product_id] ?? 'Sin categoría')
+                    : 'Sin categoría',
+                'qty' => $group->sum('qty'),
+                'total' => round($group->sum(fn ($i) => $i->qty * (float) $i->price), 2),
+            ])
+            ->sortByDesc('total')
+            ->values();
+
+        $byDay = $soldOrders->groupBy(fn (Order $o) => $o->created_at->format('Y-m-d'));
+        $daily = [];
+        $cursor = (clone $start)->startOfDay();
+        while ($cursor->lte($end->copy()->startOfDay())) {
+            $date = $cursor->format('Y-m-d');
+            $orders = $byDay->get($date, collect());
+            $daily[] = [
+                'date' => $date,
+                'label' => (string) $cursor->day,
+                'pedidos' => $orders->count(),
+                'monto' => round($orders->sum('total'), 2),
+            ];
+            $cursor->addDay();
+        }
+
+        $pedidos = Order::with(['user:id,name', 'items'])->whereBetween('created_at', [$start, $end])
+            ->orderByDesc('created_at')->get()
+            ->map(fn (Order $o) => [
+                'code' => $o->code,
+                'user' => $o->user?->name,
+                'status' => $o->status,
+                'total' => $o->total,
+                'items' => $o->items->sum('qty'),
+                'created' => $o->created_at?->format('d/m H:i'),
+            ])
+            ->values();
+
+        $couponSales = $soldOrders->filter(fn (Order $o) => $o->coupon_id);
+        $coupons = $couponSales->groupBy(fn (Order $o) => $o->coupon?->code ?? '—')
+            ->map(fn ($group) => [
+                'code' => $group->first()->coupon?->code ?? '—',
+                'uses' => $group->count(),
+                'discount' => round($group->sum('discount'), 2),
+            ])
+            ->values();
+
+        return [
+            'summary' => [
+                'soldMoney' => $soldOrders->sum('total'),
+                'soldOrders' => $soldOrders->count(),
+                'soldUnits' => $soldItems->sum('qty'),
+                'apartadoCount' => $apartados->count(),
+                'apartadoMoney' => $apartados->sum('total'),
+                'apartadoUnits' => $apartadoItems->sum('qty'),
+                'offerCount' => $ofertas->count(),
+                'offerSaved' => $offerSaved,
+                'lostCount' => $lostOrders->count(),
+                'lostMoney' => $lostOrders->sum('total'),
+                'newProducts' => Product::whereBetween('created_at', [$start, $end])->count(),
+            ],
+            'daily' => $daily,
+            'topSold' => $topSold,
+            'productSales' => $productSales,
+            'brandSales' => $brandSales,
+            'categorySales' => $categorySales,
+            'pedidos' => $pedidos,
+            'coupons' => $coupons,
+            'ofertas' => $ofertas->map(fn (Product $p) => [
+                'name' => $p->name,
+                'brand' => $p->brand,
+                'price' => $p->price,
+                'compare' => $p->compare_at_price,
+                'discount' => round((float) $p->compare_at_price - (float) $p->price, 2),
+            ]),
+        ];
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Exports */
     /* ------------------------------------------------------------------ */
 
@@ -134,10 +383,11 @@ class AdminController extends Controller
     {
         return Response::streamDownload(function () {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['ID', 'Nombre', 'Marca', 'Categoria', 'Genero', 'Precio', 'Stock total', 'Activo', 'Destacado']);
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['ID', 'Nombre', 'Marca', 'Categoria', 'Precio', 'Stock total', 'Activo', 'Destacado']);
             foreach (Product::with('brandRel', 'categoryRel')->orderBy('id')->get() as $p) {
                 fputcsv($handle, [
-                    $p->id, $p->name, $p->brand, $p->category, $p->gender,
+                    $p->id, $p->name, $p->brand, $p->category,
                     number_format((float) $p->price, 2), $p->totalStock(),
                     $p->active ? 'si' : 'no', $p->featured ? 'si' : 'no',
                 ]);
@@ -150,6 +400,7 @@ class AdminController extends Controller
     {
         return Response::streamDownload(function () {
             $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, ['Codigo', 'Cliente', 'Estado', 'Total', 'Descuento', 'Cupon', 'Creado', 'Vence', 'Items']);
             foreach (Order::with('user:id,name')->with('items')->latest()->get() as $o) {
                 fputcsv($handle, [
@@ -157,7 +408,7 @@ class AdminController extends Controller
                     number_format((float) $o->total, 2), number_format((float) $o->discount, 2),
                     $o->coupon?->code, $o->created_at?->format('Y-m-d H:i'),
                     $o->expires_at?->format('Y-m-d H:i'),
-                    $o->items->map(fn ($i) => "{$i->product_name} x{$i->qty}".($i->size ? " (t.{$i->size})" : ''))->join(' | '),
+                    $o->items->map(fn ($i) => "{$i->product_name} x{$i->qty}".($i->size ? " (med. {$i->size})" : ''))->join(' | '),
                 ]);
             }
             fclose($handle);

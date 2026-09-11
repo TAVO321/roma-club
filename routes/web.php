@@ -1,18 +1,21 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\CatalogAdminController;
 use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\CustomerNoteController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReviewAdminController;
-use App\Http\Controllers\Admin\StockAlertAdminController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SiteController;
-use App\Http\Controllers\StockAlertController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
 Route::get('/catalogo', [StorefrontController::class, 'index'])->name('products.index');
@@ -24,8 +27,6 @@ Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
 
 Route::post('/catalogo/{product}/resenas', [ReviewController::class, 'store'])
     ->name('reviews.store')->middleware('auth');
-
-Route::post('/avisos', [StockAlertController::class, 'store'])->name('stock-alerts.store');
 
 Route::prefix('carrito')->name('cart.')->group(function () {
     Route::get('/', [CartController::class, 'index'])->name('index');
@@ -52,6 +53,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/productos/{product}/editar', [ProductController::class, 'edit'])->name('products.edit');
     Route::delete('/productos/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
     Route::patch('/productos/{product}', [ProductController::class, 'update'])->name('products.update');
+    Route::post('/productos/{product}/recargar', [ProductController::class, 'restock'])->name('products.restock');
 
     Route::get('/apartados', [AdminController::class, 'orders'])->name('orders');
     Route::patch('/apartados/{order}/estado', [AdminController::class, 'updateOrderStatus'])->name('orders.status');
@@ -64,8 +66,24 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::patch('/cupones/{coupon}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
     Route::delete('/cupones/{coupon}', [CouponController::class, 'destroy'])->name('coupons.destroy');
 
-    Route::get('/avisos', [StockAlertAdminController::class, 'index'])->name('stock-alerts');
-    Route::patch('/avisos/{stockAlert}', [StockAlertAdminController::class, 'markNotified'])->name('stock-alerts.notify');
+    Route::get('/reporte', [AdminController::class, 'report'])->name('report');
+    Route::get('/reporte/descarga.csv', [AdminController::class, 'reportExport'])->name('report.export');
+
+    Route::get('/notas', [CustomerNoteController::class, 'index'])->name('customer-notes');
+    Route::post('/notas', [CustomerNoteController::class, 'store'])->name('customer-notes.store');
+    Route::patch('/notas/{note}', [CustomerNoteController::class, 'update'])->name('customer-notes.update');
+    Route::delete('/notas/{note}', [CustomerNoteController::class, 'destroy'])->name('customer-notes.destroy');
+
+    Route::post('/marcas', [CatalogAdminController::class, 'storeBrand'])->name('catalog.brands.store');
+    Route::delete('/marcas/{brand}', [CatalogAdminController::class, 'destroyBrand'])->name('catalog.brands.destroy');
+    Route::post('/categorias', [CatalogAdminController::class, 'storeCategory'])->name('catalog.categories.store');
+    Route::delete('/categorias/{category}', [CatalogAdminController::class, 'destroyCategory'])->name('catalog.categories.destroy');
+
+    Route::get('/usuarios', [UserAdminController::class, 'index'])->name('users');
+    Route::patch('/usuarios/{user}', [UserAdminController::class, 'update'])->name('users.update');
+
+    Route::get('/configuracion', [SettingController::class, 'index'])->name('settings');
+    Route::patch('/configuracion', [SettingController::class, 'update'])->name('settings.update');
 
     Route::get('/resenas', [ReviewAdminController::class, 'index'])->name('reviews');
     Route::patch('/resenas/{review}', [ReviewAdminController::class, 'toggle'])->name('reviews.toggle');

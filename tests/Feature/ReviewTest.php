@@ -16,11 +16,10 @@ class ReviewTest extends TestCase
     private function makeProduct(): Product
     {
         return Product::create([
-            'name' => 'Zapatilla Test',
+            'name' => 'Artículo Test',
             'slug' => 'zapatilla-test-'.uniqid(),
             'brand' => 'Reebook',
             'category' => 'Running',
-            'gender' => 'unisex',
             'description' => 'Test',
             'price' => 90.0,
             'image' => '/img/test.jpg',

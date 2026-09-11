@@ -1,9 +1,10 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import { waLink } from '../../composables/useWhatsApp';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
+import ProductCard from '../../Components/ProductCard.vue';
 import { useFavorites, addRecentlyViewed } from '../../composables/useLocal';
 
 const props = defineProps({
@@ -36,21 +37,27 @@ function setImage(url) {
 
 onMounted(() => addRecentlyViewed(props.product?.id));
 
-const sizeEntries = computed(() => Object.entries(props.product?.sizes ?? {}));
-const outOfStockSizes = computed(() => sizeEntries.value.filter(([, s]) => s < 1).map(([s]) => s));
+const sizeEntries = computed(() => Object.entries(props.product?.sizes ?? {}).filter(([s]) => s !== ''));
 
 const selectedSize = ref(null);
 const inStock = computed(() => selectedSize.value
     ? props.product?.sizes?.[selectedSize.value] ?? 0
     : props.product?.stock_total ?? 0);
+const maxQty = computed(() => Math.min(Math.max(1, inStock.value), 99));
 const qty = ref(1);
+
+watch([selectedSize, inStock, qty], () => {
+    if (qty.value > maxQty.value) {
+        qty.value = maxQty.value;
+    }
+});
 
 function stars(n) {
     return '★'.repeat(Math.max(0, Math.round(n ?? 0)));
 }
 
 function compartir() {
-    return waLink(`Mirá este calzado de Roma Club: ${props.product?.name} — ${window.location.href}`);
+    return waLink(`Mirá este artículo de Roma Club: ${props.product?.name} — ${window.location.href}`);
 }
 
 function consultar() {
@@ -59,7 +66,7 @@ function consultar() {
 
 function pedirWhatsapp() {
     const size = sizeEntries.value.length ? selectedSize.value : null;
-    const msg = `Hola Roma Club! Quiero pedir:\n- ${props.product?.name}${size ? ` (Talla ${size})` : ''} x${qty.value} — ${money((props.product?.price ?? 0) * qty.value)}\n\n${window.location.href}`;
+    const msg = `Hola Roma Club! Quiero pedir:\n- ${props.product?.name}${size ? ` (Medida ${size})` : ''} x${qty.value} — ${money((props.product?.price ?? 0) * qty.value)}\n\n${window.location.href}`;
     return waLink(msg);
 }
 
@@ -68,22 +75,6 @@ function addToCart() {
         product_id: props.product.id,
         size: sizeEntries.value.length ? selectedSize.value : null,
         qty: qty.value,
-    });
-}
-
-const alertSize = ref(null);
-const alertWhatsapp = ref('');
-
-function pedirAviso(s) {
-    alertSize.value = s;
-    alertWhatsapp.value = '';
-}
-
-function submitAviso() {
-    router.post(route('stock-alerts.store'), {
-        product_id: props.product.id,
-        size: alertSize.value,
-        whatsapp: alertWhatsapp.value,
     });
 }
 
@@ -150,6 +141,10 @@ function submitReview() {
 
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">{{ product.brand }} · {{ product.category }}</p>
+                    <div class="mt-1 flex flex-wrap gap-1.5">
+                        <span v-if="product.gender" class="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">{{ product.gender }}</span>
+                        <span v-if="product.color" class="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">{{ product.color }}</span>
+                    </div>
                     <h1 class="mt-1 text-4xl font-black tracking-tight">{{ product.name }}</h1>
                     <div class="mt-4 flex items-baseline gap-3">
                         <p class="text-4xl font-black">{{ money(product.price) }}</p>
@@ -162,7 +157,7 @@ function submitReview() {
                     <p class="mt-5 leading-relaxed text-stone-600">{{ product.description }}</p>
 
                     <div v-if="sizeEntries.length" class="mt-7">
-                        <p class="mb-2 text-sm font-bold">Talla</p>
+                        <p class="mb-2 text-sm font-bold">Medida</p>
                         <div class="flex flex-wrap gap-2">
                             <button v-for="[s, stock] in sizeEntries" :key="s"
                                     @click="selectedSize = s"
@@ -177,40 +172,23 @@ function submitReview() {
                             </button>
                         </div>
                         <p class="mt-2 text-xs text-stone-500">
-                            <template v-if="selectedSize">Stock de la talla {{ selectedSize }}: <b :class="inStock > 0 ? 'text-green-600' : 'text-bordeaux'">{{ inStock }}</b></template>
-                            <template v-else>Seleccioná una talla para ver stock.</template>
+                            <template v-if="selectedSize">Stock de la medida {{ selectedSize }}: <b :class="inStock > 0 ? 'text-green-600' : 'text-verde'">{{ inStock }}</b></template>
+                            <template v-else>Seleccioná una medida para ver stock.</template>
                         </p>
-                    </div>
-
-                    <div v-if="outOfStockSizes.length" class="mt-6 rounded-xl border border-stone-200 bg-ivory p-4">
-                        <p class="text-sm font-bold">¿No está tu talla?</p>
-                        <p class="text-xs text-stone-500">Dejanos tu WhatsApp y te avisamos cuando llegue.</p>
-                        <div class="mt-2 flex flex-wrap gap-2">
-                            <button v-for="s in outOfStockSizes" :key="s" @click="pedirAviso(s)"
-                                    class="rounded-full border px-3 py-1 text-xs font-bold"
-                                    :class="alertSize === s ? 'border-ink bg-ink text-ivory' : 'border-stone-300 hover:border-ink'">
-                                {{ s }}
-                            </button>
-                        </div>
-                        <div v-if="alertSize" class="mt-3 flex gap-2">
-                            <input v-model="alertWhatsapp" type="text" placeholder="Tu WhatsApp (ej: 59163951262)"
-                                   class="flex-1 rounded-lg border border-stone-300 px-3" />
-                            <button @click="submitAviso" class="rounded-lg bg-ink px-4 text-sm font-bold text-ivory transition hover:bg-bordeaux-dark">Avisarme</button>
-                        </div>
                     </div>
 
                     <div class="mt-7 flex items-center gap-3">
                         <select v-model="qty" :disabled="sizeEntries.length && !selectedSize"
                                 class="w-24 rounded-xl border border-stone-300 px-3 py-2.5 font-bold">
-                            <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
+                            <option v-for="n in maxQty" :key="n" :value="n">{{ n }}</option>
                         </select>
                         <button @click="addToCart"
                                 :disabled="sizeEntries.length && !selectedSize || inStock < 1"
-                                class="flex-1 rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-bordeaux-dark disabled:cursor-not-allowed disabled:opacity-40">
+                                class="flex-1 rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-verde-dark disabled:cursor-not-allowed disabled:opacity-40">
                             Agregar al carrito
                         </button>
                     </div>
-                    <p class="mt-4 text-xs text-stone-500">¿Sos cliente? Apartá tus calzados sin pagar y retiralos en hasta 2 días.</p>
+                    <p class="mt-4 text-xs text-stone-500">¿Sos cliente? Apartá tus artículos sin pagar y retiralos en hasta 2 días.</p>
 
                     <div v-if="!user()" class="mt-4">
                         <a :href="pedirWhatsapp()" target="_blank" rel="noopener"
@@ -238,7 +216,7 @@ function submitReview() {
                             <p v-if="r.comment" class="mt-2 text-sm text-stone-600">{{ r.comment }}</p>
                         </div>
                     </div>
-                    <p v-else class="mt-4 text-sm text-stone-500">Todavía no hay reseñas para este calzado.</p>
+                    <p v-else class="mt-4 text-sm text-stone-500">Todavía no hay reseñas para este artículo.</p>
                 </div>
 
                 <div>
@@ -251,16 +229,16 @@ function submitReview() {
                                         class="text-amber-500" :class="n <= rating ? '' : 'opacity-25'">★</button>
                             </div>
                         </div>
-                        <textarea v-model="comment" rows="3" placeholder="¿Cómo te fue con la talla, el material, el confort?"
+                        <textarea v-model="comment" rows="3" placeholder="¿Cómo te fue con la medida, el material, la durabilidad?"
                                   class="w-full rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
-                        <button type="submit" class="rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">Publicar reseña</button>
+                        <button type="submit" class="rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">Publicar reseña</button>
                         <p class="text-xs text-stone-500">Tu reseña se publicará cuando la revisemos.</p>
                     </form>
                     <div v-else class="mt-4 rounded-2xl border border-stone-200 bg-ivory p-6 text-center text-sm shadow-sm">
-                        <p v-if="user()" class="text-stone-500">Ya dejaste tu reseña para este calzado.</p>
+                        <p v-if="user()" class="text-stone-500">Ya dejaste tu reseña para este artículo.</p>
                         <template v-else>
                             <p class="text-stone-600">¿Lo probaste? Dejá tu opinión para ayudar a otros.</p>
-                            <Link :href="route('login')" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">Ingresar para reseñar</Link>
+                            <Link :href="route('login')" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">Ingresar para reseñar</Link>
                         </template>
                     </div>
                 </div>
@@ -269,17 +247,7 @@ function submitReview() {
             <section v-if="related.length" class="mt-16 pb-8">
                 <h2 class="mb-4 text-2xl font-black tracking-tight">También te puede gustar</h2>
                 <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                    <Link v-for="p in related" :key="p.id" :href="route('products.show', p.slug)"
-                          class="group overflow-hidden rounded-xl border border-stone-200 bg-ivory transition hover:-translate-y-1 hover:shadow-xl">
-                        <div class="overflow-hidden bg-bone">
-                            <img :src="p.image" :alt="p.name" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
-                        </div>
-                        <div class="p-4">
-                            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ p.brand }}</p>
-                            <p class="mt-0.5 truncate font-bold">{{ p.name }}</p>
-                            <p class="mt-1 text-sm font-black">{{ money(p.price) }}</p>
-                        </div>
-                    </Link>
+                    <ProductCard v-for="p in related" :key="p.id" :product="p" />
                 </div>
             </section>
         </div>

@@ -1,0 +1,111 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import StoreLayout from '../../Layouts/StoreLayout.vue';
+
+const props = defineProps({ users: Object, filters: Object });
+
+const search = ref(props.filters?.search ?? '');
+let timeout = null;
+watch(search, () => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+        router.get(route('admin.users'), { search: search.value || undefined }, { preserveState: true, replace: true });
+    }, 350);
+});
+
+const editing = ref(null);
+const editForm = ref({});
+
+function startEdit(u) {
+    editing.value = u.id;
+    editForm.value = { name: u.name, email: u.email, phone: u.phone ?? '', role: u.role };
+}
+
+function save() {
+    router.patch(route('admin.users.update', editing.value), editForm.value, { preserveScroll: true });
+    editing.value = null;
+}
+
+function roleBadge(role) {
+    return role === 'admin'
+        ? 'bg-indigo-50 text-indigo-700'
+        : 'bg-stone-100 text-stone-600';
+}
+</script>
+
+<template>
+    <StoreLayout>
+        <div class="mx-auto max-w-5xl px-4 py-8">
+            <Link :href="route('admin.dashboard')" class="text-sm text-stone-500 hover:text-ink">← Panel</Link>
+            <h1 class="mt-1 text-3xl font-black">Usuarios</h1>
+
+            <input v-model="search" type="text" placeholder="Buscar por nombre o email..."
+                   class="mt-6 w-full max-w-sm rounded-xl border-stone-300 bg-ivory text-stone-900" />
+
+            <div class="mt-6 overflow-x-auto rounded-2xl border border-stone-200">
+                <table class="w-full text-left text-sm">
+                    <thead class="border-b border-stone-200 bg-stone-100 text-stone-500">
+                        <tr>
+                            <th class="p-3">Usuario</th>
+                            <th class="p-3">Email</th>
+                            <th class="p-3">Teléfono</th>
+                            <th class="p-3">Rol</th>
+                            <th class="p-3">Apartados</th>
+                            <th class="p-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-200">
+                        <tr v-for="u in users.data" :key="u.id">
+                            <template v-if="editing === u.id">
+                                <td class="p-3">
+                                    <input v-model="editForm.name" type="text" class="w-full rounded-lg border-stone-300 bg-white text-stone-900" />
+                                </td>
+                                <td class="p-3">
+                                    <input v-model="editForm.email" type="email" class="w-full rounded-lg border-stone-300 bg-white text-stone-900" />
+                                </td>
+                                <td class="p-3">
+                                    <input v-model="editForm.phone" type="text" class="w-32 rounded-lg border-stone-300 bg-white text-stone-900" />
+                                </td>
+                                <td class="p-3">
+                                    <select v-model="editForm.role" class="rounded-lg border-stone-300 bg-white text-stone-900">
+                                        <option value="cliente">cliente</option>
+                                        <option value="admin">admin</option>
+                                    </select>
+                                </td>
+                                <td class="p-3 text-stone-500">{{ u.orders_count }}</td>
+                                <td class="p-3">
+                                    <div class="flex gap-2">
+                                        <button @click="save" class="rounded-lg bg-verde px-3 py-1 font-semibold text-white hover:bg-verde-dark">OK</button>
+                                        <button @click="editing = null" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Cancelar</button>
+                                    </div>
+                                </td>
+                            </template>
+                            <template v-else>
+                                <td class="p-3 font-semibold">{{ u.name }}</td>
+                                <td class="p-3 text-stone-500">{{ u.email }}</td>
+                                <td class="p-3 text-stone-500">{{ u.phone || '—' }}</td>
+                                <td class="p-3">
+                                    <span class="rounded-full px-2 py-0.5 text-xs" :class="roleBadge(u.role)">{{ u.role }}</span>
+                                </td>
+                                <td class="p-3 text-stone-500">{{ u.orders_count }}</td>
+                                <td class="p-3">
+                                    <button @click="startEdit(u)" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Editar</button>
+                                </td>
+                            </template>
+                        </tr>
+                        <tr v-if="!users.data.length"><td colspan="6" class="p-6 text-center text-stone-500">Sin usuarios.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div v-if="users.last_page > 1" class="mt-6 flex justify-center gap-2">
+                <Link v-for="page in users.last_page" :key="page" :href="users.links[page]?.url ?? '#'"
+                      class="grid h-9 w-9 place-items-center rounded-full border text-sm"
+                      :class="page === users.current_page ? 'border-verde bg-verde text-ivory' : 'border-stone-300 hover:border-stone-400'">
+                    {{ page }}
+                </Link>
+            </div>
+        </div>
+    </StoreLayout>
+</template>
