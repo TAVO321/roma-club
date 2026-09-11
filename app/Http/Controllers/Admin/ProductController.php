@@ -114,7 +114,7 @@ class ProductController extends Controller
     public function uploadImage(Request $request): JsonResponse
     {
         $request->validate([
-            'image' => ['required', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            'image' => ['required', 'image', 'mimes:jpeg,png,webp,heic,heif', 'max:15360'],
         ]);
 
         $file = $request->file('image');
