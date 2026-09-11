@@ -76,7 +76,7 @@ function roleBadge(role) {
                                 <td class="p-3 text-stone-500">{{ u.orders_count }}</td>
                                 <td class="p-3">
                                     <div class="flex gap-2">
-                                        <button @click="save" class="rounded-lg bg-verde px-3 py-1 font-semibold text-white hover:bg-verde-dark">OK</button>
+                                        <button @click="save" class="rounded-lg bg-bordeaux px-3 py-1 font-semibold text-white hover:bg-bordeaux-dark">OK</button>
                                         <button @click="editing = null" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Cancelar</button>
                                     </div>
                                 </td>
@@ -102,7 +102,7 @@ function roleBadge(role) {
             <div v-if="users.last_page > 1" class="mt-6 flex justify-center gap-2">
                 <Link v-for="page in users.last_page" :key="page" :href="users.links[page]?.url ?? '#'"
                       class="grid h-9 w-9 place-items-center rounded-full border text-sm"
-                      :class="page === users.current_page ? 'border-verde bg-verde text-ivory' : 'border-stone-300 hover:border-stone-400'">
+                      :class="page === users.current_page ? 'border-bordeaux bg-bordeaux text-ivory' : 'border-stone-300 hover:border-stone-400'">
                     {{ page }}
                 </Link>
             </div>

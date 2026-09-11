@@ -87,7 +87,7 @@ function submitCat() {
                     <button @click="brandModalOpen = true" class="rounded-full border border-stone-300 px-4 py-2.5 text-sm font-semibold hover:border-stone-400">+ Marca</button>
                     <button @click="catModalOpen = true" class="rounded-full border border-stone-300 px-4 py-2.5 text-sm font-semibold hover:border-stone-400">+ Categoría</button>
                     <a :href="route('admin.export.products')" class="rounded-full border border-emerald-600/50 px-4 py-2.5 text-sm font-semibold text-emerald-600 hover:bg-emerald-600/10">Exportar CSV</a>
-                    <Link :href="route('admin.products.create')" class="rounded-full bg-verde px-5 py-2.5 font-semibold hover:bg-verde-dark">+ Nuevo producto</Link>
+                    <Link :href="route('admin.products.create')" class="rounded-full bg-bordeaux px-5 py-2.5 font-semibold hover:bg-bordeaux-dark">+ Nuevo producto</Link>
                 </div>
             </div>
 
@@ -141,7 +141,7 @@ function submitCat() {
                                 <div class="flex gap-2">
                                     <button @click="openRestock(p)" class="rounded-lg border border-amber-600/50 px-3 py-1 text-amber-700 hover:bg-amber-600/10">Recargar</button>
                                     <Link :href="route('admin.products.edit', p.id)" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Editar</Link>
-                                    <button @click="destroy(p)" class="rounded-lg border border-verde/50 px-3 py-1 text-verde hover:bg-verde-dark/10">Eliminar</button>
+                                    <button @click="destroy(p)" class="rounded-lg border border-bordeaux/50 px-3 py-1 text-bordeaux hover:bg-bordeaux-dark/10">Eliminar</button>
                                 </div>
                             </td>
                         </tr>
@@ -153,7 +153,7 @@ function submitCat() {
             <div v-if="products.last_page > 1" class="mt-6 flex justify-center gap-2">
                 <Link v-for="page in products.last_page" :key="page" :href="products.links[page]?.url ?? '#'"
                       class="grid h-9 w-9 place-items-center rounded-full border text-sm"
-                      :class="page === products.current_page ? 'border-verde bg-verde text-ivory' : 'border-stone-300 hover:border-stone-400'">
+                      :class="page === products.current_page ? 'border-bordeaux bg-bordeaux text-ivory' : 'border-stone-300 hover:border-stone-400'">
                     {{ page }}
                 </Link>
             </div>
@@ -179,12 +179,12 @@ function submitCat() {
                             </div>
                             <input v-model.number="row.qty" type="number" min="0" placeholder="Agregar" class="w-24 rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-right" />
                         </div>
-                        <button @click="addRestockRow" class="text-sm font-semibold text-verde hover:underline">+ Agregar medida</button>
+                        <button @click="addRestockRow" class="text-sm font-semibold text-bordeaux hover:underline">+ Agregar medida</button>
                     </div>
 
                     <div class="mt-6 flex justify-end gap-2">
                         <button @click="restockOpen = false" class="rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                        <button @click="submitRestock" class="rounded-full bg-verde px-5 py-2 text-sm font-semibold text-ivory hover:bg-verde-dark">Recargar stock</button>
+                        <button @click="submitRestock" class="rounded-full bg-bordeaux px-5 py-2 text-sm font-semibold text-ivory hover:bg-bordeaux-dark">Recargar stock</button>
                     </div>
                 </div>
             </div>
@@ -200,7 +200,7 @@ function submitCat() {
                     <InputError class="mt-1" :message="brandForm.errors.name" />
                     <div class="mt-4 flex justify-end gap-2">
                         <button @click="brandModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                        <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">Agregar</button>
+                        <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-bordeaux px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-bordeaux-dark">Agregar</button>
                     </div>
                 </div>
             </div>
@@ -216,7 +216,7 @@ function submitCat() {
                     <InputError class="mt-1" :message="catForm.errors.name" />
                     <div class="mt-4 flex justify-end gap-2">
                         <button @click="catModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                        <button @click="submitCat" :disabled="catForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">Agregar</button>
+                        <button @click="submitCat" :disabled="catForm.processing" class="rounded-full bg-bordeaux px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-bordeaux-dark">Agregar</button>
                     </div>
                 </div>
             </div>

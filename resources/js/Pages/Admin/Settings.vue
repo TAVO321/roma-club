@@ -44,7 +44,7 @@ function save() {
                 <div class="flex items-center justify-end gap-3">
                     <span v-if="form.recentlySuccessful" class="text-sm font-semibold text-green-600">Guardado.</span>
                     <button type="submit" :disabled="form.processing"
-                            class="rounded-full bg-verde px-6 py-2.5 font-semibold text-ivory hover:bg-verde-dark disabled:opacity-50">
+                            class="rounded-full bg-bordeaux px-6 py-2.5 font-semibold text-ivory hover:bg-bordeaux-dark disabled:opacity-50">
                         Guardar
                     </button>
                 </div>

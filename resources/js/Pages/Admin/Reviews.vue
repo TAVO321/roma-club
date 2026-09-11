@@ -35,7 +35,7 @@ function fmt(d) {
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="font-semibold">{{ r.user?.name ?? 'Usuario' }}</p>
-                        <a :href="route('products.show', r.product?.slug)" target="_blank" class="text-xs text-stone-500 hover:text-verde">{{ r.product?.name }}</a>
+                        <a :href="route('products.show', r.product?.slug)" target="_blank" class="text-xs text-stone-500 hover:text-bordeaux">{{ r.product?.name }}</a>
                         <p class="mt-1 text-amber-400">{{ stars(r.rating) }}</p>
                     </div>
                     <span :class="r.approved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-600/20 text-amber-400'"
@@ -52,7 +52,7 @@ function fmt(d) {
                                 class="rounded-lg border px-3 py-1.5 text-xs font-bold">
                             {{ r.approved ? 'Ocultar' : 'Publicar' }}
                         </button>
-                        <button @click="remove(r)" class="rounded-lg bg-verde px-3 py-1.5 text-xs font-bold hover:bg-verde-dark">Eliminar</button>
+                        <button @click="remove(r)" class="rounded-lg bg-bordeaux px-3 py-1.5 text-xs font-bold hover:bg-bordeaux-dark">Eliminar</button>
                     </div>
                 </div>
             </div>

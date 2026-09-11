@@ -47,7 +47,7 @@ watch(favorites, load, { deep: true });
 
             <div v-else-if="empty" class="mt-10 rounded-2xl border border-stone-200 bg-ivory p-10 text-center shadow-sm">
                 <p class="text-stone-500">Todavía no tenés favoritos. Tocá el corazón en un artículo para guardarlo acá.</p>
-                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">
+                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">
                     Ver catálogo
                 </Link>
             </div>

@@ -22,7 +22,7 @@ const STATUS_CLASS = {
     confirmado: 'bg-blue-100 text-blue-700',
     enviado: 'bg-violet-100 text-violet-700',
     entregado: 'bg-green-100 text-green-700',
-    cancelado: 'bg-verde/10 text-verde-dark',
+    cancelado: 'bg-bordeaux/10 text-bordeaux-dark',
     expirado: 'bg-stone-100 text-stone-500',
 };
 
@@ -52,7 +52,7 @@ function intercambio(o) {
             <div v-if="orders.length === 0" class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center shadow-sm">
                 <p class="text-lg font-bold">Todavía no apartaste artículos</p>
                 <p class="mt-1 text-sm text-stone-500">Mirá el catálogo y apartá los que querés sin pagar.</p>
-                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-verde-dark">Ver catálogo</Link>
+                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">Ver catálogo</Link>
             </div>
 
             <div v-else class="space-y-4">
@@ -83,7 +83,7 @@ function intercambio(o) {
                         <div class="flex gap-2">
                             <a :href="intercambio(o)" target="_blank" rel="noopener" class="rounded-full border border-green-500 px-4 py-1.5 font-semibold text-green-700 transition hover:bg-green-50">Solicitar intercambio</a>
                             <Link :href="route('orders.show', o.id)" class="rounded-full border border-amber-500 px-4 py-1.5 font-semibold text-amber-700 transition hover:bg-amber-50">Ver detalle</Link>
-                            <button @click="cancel(o)" class="rounded-full border border-verde px-4 py-1.5 font-semibold text-verde transition hover:bg-verde/5">Cancelar apartado</button>
+                            <button @click="cancel(o)" class="rounded-full border border-bordeaux px-4 py-1.5 font-semibold text-bordeaux transition hover:bg-bordeaux/5">Cancelar apartado</button>
                         </div>
                     </div>
                     <Link v-else :href="route('orders.show', o.id)" class="mt-4 inline-block text-sm font-medium text-stone-500 hover:text-ink">Ver detalle →</Link>

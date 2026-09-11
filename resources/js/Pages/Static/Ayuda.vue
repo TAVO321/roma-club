@@ -61,7 +61,7 @@ function contact() {
 
             <div class="mt-8 rounded-2xl border border-stone-200 bg-ivory p-6 text-center shadow-sm">
                 <p class="font-semibold text-stone-700">¿Necesitás ayuda con tu pedido?</p>
-                <a :href="contact()" target="_blank" rel="noopener" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">
+                <a :href="contact()" target="_blank" rel="noopener" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">
                     Escribinos por WhatsApp
                 </a>
             </div>

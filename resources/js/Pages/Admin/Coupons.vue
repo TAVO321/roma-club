@@ -114,7 +114,7 @@ function formatExpiry(c) {
                     <input v-model="form.expires_at" type="date" :min="today()" class="mt-1 w-full rounded-xl border-stone-300 bg-ivory" />
                 </div>
                 <div class="flex flex-col justify-end">
-                    <button class="rounded-xl bg-verde py-2.5 font-bold text-ivory hover:bg-verde-dark">Crear cupón</button>
+                    <button class="rounded-xl bg-bordeaux py-2.5 font-bold text-ivory hover:bg-bordeaux-dark">Crear cupón</button>
                 </div>
             </form>
 
@@ -176,13 +176,13 @@ function formatExpiry(c) {
                             </div>
                             <div class="flex justify-between">
                                 <dt>Vence</dt>
-                                <dd :class="c.expires_at && new Date(c.expires_at) < new Date() ? 'text-verde' : ''">{{ formatExpiry(c) }}</dd>
+                                <dd :class="c.expires_at && new Date(c.expires_at) < new Date() ? 'text-bordeaux' : ''">{{ formatExpiry(c) }}</dd>
                             </div>
                         </dl>
 
                         <div class="mt-4 flex gap-2">
                             <button @click="startEdit(c)" class="flex-1 rounded-lg border border-stone-300 py-2 text-xs font-semibold hover:border-stone-400">Editar</button>
-                            <button @click="remove(c)" class="flex-1 rounded-lg bg-verde py-2 text-xs font-bold hover:bg-verde-dark">Eliminar</button>
+                            <button @click="remove(c)" class="flex-1 rounded-lg bg-bordeaux py-2 text-xs font-bold hover:bg-bordeaux-dark">Eliminar</button>
                         </div>
                     </div>
                 </div>

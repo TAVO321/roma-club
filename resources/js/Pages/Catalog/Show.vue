@@ -172,7 +172,7 @@ function submitReview() {
                             </button>
                         </div>
                         <p class="mt-2 text-xs text-stone-500">
-                            <template v-if="selectedSize">Stock de la medida {{ selectedSize }}: <b :class="inStock > 0 ? 'text-green-600' : 'text-verde'">{{ inStock }}</b></template>
+                            <template v-if="selectedSize">Stock de la medida {{ selectedSize }}: <b :class="inStock > 0 ? 'text-green-600' : 'text-bordeaux'">{{ inStock }}</b></template>
                             <template v-else>Seleccioná una medida para ver stock.</template>
                         </p>
                     </div>
@@ -184,7 +184,7 @@ function submitReview() {
                         </select>
                         <button @click="addToCart"
                                 :disabled="sizeEntries.length && !selectedSize || inStock < 1"
-                                class="flex-1 rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-verde-dark disabled:cursor-not-allowed disabled:opacity-40">
+                                class="flex-1 rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-bordeaux-dark disabled:cursor-not-allowed disabled:opacity-40">
                             Agregar al carrito
                         </button>
                     </div>
@@ -231,14 +231,14 @@ function submitReview() {
                         </div>
                         <textarea v-model="comment" rows="3" placeholder="¿Cómo te fue con la medida, el material, la durabilidad?"
                                   class="w-full rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
-                        <button type="submit" class="rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">Publicar reseña</button>
+                        <button type="submit" class="rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">Publicar reseña</button>
                         <p class="text-xs text-stone-500">Tu reseña se publicará cuando la revisemos.</p>
                     </form>
                     <div v-else class="mt-4 rounded-2xl border border-stone-200 bg-ivory p-6 text-center text-sm shadow-sm">
                         <p v-if="user()" class="text-stone-500">Ya dejaste tu reseña para este artículo.</p>
                         <template v-else>
                             <p class="text-stone-600">¿Lo probaste? Dejá tu opinión para ayudar a otros.</p>
-                            <Link :href="route('login')" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">Ingresar para reseñar</Link>
+                            <Link :href="route('login')" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">Ingresar para reseñar</Link>
                         </template>
                     </div>
                 </div>

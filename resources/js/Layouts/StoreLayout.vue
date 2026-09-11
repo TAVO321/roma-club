@@ -20,7 +20,7 @@ function logout() {
                 <div class="flex items-center gap-6">
                     <Link :href="route('home')" class="flex items-center gap-2 text-xl font-black tracking-tight font-display">
                         <span class="grid h-8 w-8 place-items-center rounded-lg bg-ink text-ivory">RC</span>
-                        <span>ROMA <span class="text-verde">CLUB</span></span>
+                        <span>ROMA <span class="text-bordeaux">CLUB</span></span>
                     </Link>
                     <div class="hidden items-center gap-6 text-sm font-medium uppercase tracking-wide md:flex">
                         <Link :href="route('products.index')" class="text-stone-500 transition hover:text-ink">Catálogo</Link>
@@ -47,11 +47,11 @@ function logout() {
 
                     <template v-if="!user()">
                         <Link :href="route('login')" class="text-sm font-medium text-stone-600 hover:text-ink">Ingresar</Link>
-                        <Link :href="route('register')" class="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory transition hover:bg-verde-dark">Crear cuenta</Link>
+                        <Link :href="route('register')" class="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory transition hover:bg-bordeaux-dark">Crear cuenta</Link>
                     </template>
                     <template v-else>
                         <span class="hidden text-sm font-medium text-stone-600 sm:block">{{ user().name }}</span>
-                        <button @click="logout" class="text-sm font-medium text-stone-500 transition hover:text-verde">Salir</button>
+                        <button @click="logout" class="text-sm font-medium text-stone-500 transition hover:text-bordeaux">Salir</button>
                     </template>
                 </div>
             </div>
@@ -60,7 +60,7 @@ function logout() {
         <main>
             <div v-if="flash.success || flash.error" class="sticky top-16 z-30 mx-auto max-w-7xl px-4">
                 <div class="mt-3 flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium"
-                     :class="flash.success ? 'border-green-300 bg-green-50 text-green-800' : 'border-verde/50 bg-verde/5 text-verde-dark'">
+                     :class="flash.success ? 'border-green-300 bg-green-50 text-green-800' : 'border-bordeaux/50 bg-bordeaux/5 text-bordeaux-dark'">
                     <span>{{ flash.success || flash.error }}</span>
                     <button @click="page.props.flash = {}" class="ml-4 text-xs opacity-70 hover:opacity-100">✕</button>
                 </div>

@@ -93,7 +93,7 @@ function barHeight(d) {
                 </div>
                 <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Ofertas</p>
-                    <p class="mt-1 text-2xl font-black text-verde">{{ summary.offerCount }} productos</p>
+                    <p class="mt-1 text-2xl font-black text-bordeaux">{{ summary.offerCount }} productos</p>
                     <p class="mt-1 text-xs text-stone-500">Ahorro estimado {{ money(summary.offerSaved) }}</p>
                 </div>
                 <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
@@ -164,7 +164,7 @@ function barHeight(d) {
                                 <td class="px-5 py-2.5 font-semibold">{{ o.name }} <span class="text-xs text-stone-400">· {{ o.brand }}</span></td>
                                 <td class="px-2 py-2.5 text-right">{{ money(o.price) }}</td>
                                 <td class="px-2 py-2.5 text-right text-stone-400 line-through">{{ money(o.compare) }}</td>
-                                <td class="px-5 py-2.5 text-right font-bold text-verde">-{{ money(o.discount) }}</td>
+                                <td class="px-5 py-2.5 text-right font-bold text-bordeaux">-{{ money(o.discount) }}</td>
                             </tr>
                             <tr v-if="!ofertas.length">
                                 <td colspan="4" class="px-5 py-6 text-center text-stone-500">No hay productos en oferta.</td>

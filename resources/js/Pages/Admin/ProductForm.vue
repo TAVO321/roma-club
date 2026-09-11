@@ -148,7 +148,7 @@ function submit() {
                                 <label v-for="c in categories" :key="c.id"
                                        class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-bone">
                                     <input v-model="selectedCategories" type="checkbox" :value="c.id"
-                                           class="rounded border-stone-300 text-verde focus:ring-verde" />
+                                           class="rounded border-stone-300 text-bordeaux focus:ring-bordeaux" />
                                     {{ c.name }}
                                 </label>
                             </div>
@@ -198,10 +198,10 @@ function submit() {
                         <label class="text-sm font-semibold">Imágenes <span class="font-normal text-stone-400">(primera = portada)</span></label>
                         <div class="flex gap-2">
                             <button type="button" @click="fileInput?.click()" :disabled="uploading"
-                                    class="rounded-full bg-ink px-3 py-1 text-xs font-bold text-ivory transition hover:bg-verde-dark disabled:opacity-50">
+                                    class="rounded-full bg-ink px-3 py-1 text-xs font-bold text-ivory transition hover:bg-bordeaux-dark disabled:opacity-50">
                                 {{ uploading ? 'Subiendo…' : '⬆ Subir desde tu PC' }}
                             </button>
-                            <button type="button" @click="addImage" class="rounded-full border border-verde/50 px-3 py-1 text-xs text-verde transition hover:bg-verde/10">+ Pegar URL</button>
+                            <button type="button" @click="addImage" class="rounded-full border border-bordeaux/50 px-3 py-1 text-xs text-bordeaux transition hover:bg-bordeaux/10">+ Pegar URL</button>
                         </div>
                         <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="uploadImage" />
                     </div>
@@ -219,7 +219,7 @@ function submit() {
                             <button type="button" title="Bajar" :disabled="i === imageRows.length - 1" @click="moveImage(i, 1)"
                                     class="rounded-lg px-2 py-1 text-stone-500 transition hover:text-ink disabled:opacity-30">↓</button>
                             <button type="button" title="Quitar" @click="removeImage(i)"
-                                    class="rounded-lg px-2.5 py-1 text-verde-dark transition hover:bg-verde/10">×</button>
+                                    class="rounded-lg px-2.5 py-1 text-bordeaux-dark transition hover:bg-bordeaux/10">×</button>
                         </div>
                         <p class="text-xs text-stone-500">Subí imágenes desde tu PC (se guardan en el servidor) o pegá URLs externas. Podés ordenarlas con ↑ ↓; la primera es la portada.</p>
                     </div>
@@ -266,26 +266,26 @@ function submit() {
                                        class="w-32 rounded-lg border-stone-300 bg-ivory text-stone-900" />
                                 <input v-model.number="row.stock" type="number" min="0" placeholder="Stock"
                                        class="w-28 rounded-lg border-stone-300 bg-ivory text-stone-900" />
-                                <button type="button" @click="removeSize(i)" class="rounded-lg border border-verde/50 px-2 py-1 text-verde hover:bg-verde-dark/10">Quitar</button>
+                                <button type="button" @click="removeSize(i)" class="rounded-lg border border-bordeaux/50 px-2 py-1 text-bordeaux hover:bg-bordeaux-dark/10">Quitar</button>
                             </div>
-                            <button type="button" @click="addSize" class="text-xs text-verde hover:underline">+ Agregar medida manual</button>
+                            <button type="button" @click="addSize" class="text-xs text-bordeaux hover:underline">+ Agregar medida manual</button>
                         </div>
                     </template>
                 </div>
 
                 <div class="flex flex-wrap gap-6">
                     <label class="flex items-center gap-2">
-                        <input v-model="form.active" type="checkbox" class="rounded border-stone-300 bg-ivory text-verde focus:ring-verde" />
+                        <input v-model="form.active" type="checkbox" class="rounded border-stone-300 bg-ivory text-bordeaux focus:ring-bordeaux" />
                         <span class="text-sm">Visible en la tienda</span>
                     </label>
                     <label class="flex items-center gap-2">
-                        <input v-model="form.featured" type="checkbox" class="rounded border-stone-300 bg-ivory text-verde focus:ring-verde" />
+                        <input v-model="form.featured" type="checkbox" class="rounded border-stone-300 bg-ivory text-bordeaux focus:ring-bordeaux" />
                         <span class="text-sm">Destacado en Home</span>
                     </label>
                 </div>
 
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 rounded-full bg-verde py-3 font-bold hover:bg-verde-dark">
+                    <button type="submit" class="flex-1 rounded-full bg-bordeaux py-3 font-bold hover:bg-bordeaux-dark">
                         {{ isEdit ? 'Guardar cambios' : 'Crear producto' }}
                     </button>
                     <Link :href="route('admin.products')" class="rounded-full border border-stone-300 px-6 py-3 font-semibold hover:border-stone-400">Cancelar</Link>

@@ -31,7 +31,7 @@ const emit = defineEmits(['toggleFav']);
             </div>
         </div>
         <div class="absolute left-3 top-3 flex flex-col gap-1.5">
-            <span v-if="badges !== 'none' && product.compare_at_price" class="w-max rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
+            <span v-if="badges !== 'none' && product.compare_at_price" class="w-max rounded-full bg-bordeaux px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
             <span v-if="badges !== 'none' && product.stock_total > 0 && product.stock_total <= 5" class="w-max rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-ink">
                 {{ badges === 'detailed' ? `¡Últimas ${product.stock_total}!` : '¡Últimas!' }}
             </span>

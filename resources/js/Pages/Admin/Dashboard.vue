@@ -50,7 +50,7 @@ function totalStock(p) { return Object.values(p.sizes ?? {}).reduce((a, b) => a 
                 </div>
                 <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs text-stone-500">Confirmado/entregado</p>
-                    <p class="mt-1 text-3xl font-black text-verde">{{ moneyK(stats.revenue) }}</p>
+                    <p class="mt-1 text-3xl font-black text-bordeaux">{{ moneyK(stats.revenue) }}</p>
                     <p class="text-xs text-stone-500">sin pagos online</p>
                 </div>
             </div>
@@ -71,7 +71,7 @@ function totalStock(p) { return Object.values(p.sizes ?? {}).reduce((a, b) => a 
             </div>
 
             <div class="mt-6 flex flex-wrap gap-3">
-                <Link :href="route('admin.products')" class="rounded-full bg-verde px-5 py-2.5 font-semibold hover:bg-verde-dark">Productos</Link>
+                <Link :href="route('admin.products')" class="rounded-full bg-bordeaux px-5 py-2.5 font-semibold hover:bg-bordeaux-dark">Productos</Link>
                 <Link :href="route('admin.customer-notes')" class="rounded-full border border-stone-300 px-5 py-2.5 font-semibold hover:border-stone-400">Notas de clientes</Link>
                 <Link :href="route('admin.users')" class="rounded-full border border-stone-300 px-5 py-2.5 font-semibold hover:border-stone-400">Usuarios</Link>
                 <Link :href="route('admin.orders')" class="rounded-full border border-stone-300 px-5 py-2.5 font-semibold hover:border-stone-400">Apartados y pedidos</Link>
@@ -104,7 +104,7 @@ function totalStock(p) { return Object.values(p.sizes ?? {}).reduce((a, b) => a 
                     <div class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-ivory">
                         <div v-for="p in lowStock" :key="p.id" class="flex items-center justify-between p-3 text-sm">
                             <p class="font-semibold">{{ p.name }}</p>
-                            <span class="rounded-full bg-verde/20 px-2 py-0.5 text-xs text-verde-dark">{{ totalStock(p) }} en total</span>
+                            <span class="rounded-full bg-bordeaux/20 px-2 py-0.5 text-xs text-bordeaux-dark">{{ totalStock(p) }} en total</span>
                         </div>
                         <p v-if="!lowStock.length" class="p-4 text-sm text-stone-500">Stock en niveles saludables.</p>
                     </div>
