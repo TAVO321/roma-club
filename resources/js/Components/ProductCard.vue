@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { useMoney } from '../composables/useMoney.js';
+import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
     product: { type: Object, required: true },
@@ -20,7 +21,7 @@ const emit = defineEmits(['toggleFav']);
           class="group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
-            <img :src="product.image" :alt="product.name" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
+            <img :src="product.image" :alt="product.name" loading="lazy" decoding="async" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
         </div>
         <div class="p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ product.brand }}</p>
@@ -42,10 +43,9 @@ const emit = defineEmits(['toggleFav']);
         <button v-if="showFav" @click.prevent="emit('toggleFav', product.id)"
                 :class="isFav ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
                 class="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full shadow"
-                :title="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" :fill="isFav ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.3 12.7l7.1 7.1a1 1 0 001.4 0l7.1-7.1a5 5 0 00-7.1-7.1l-.7.7-.7-.7a5 5 0 00-7.1 7.1z"/>
-            </svg>
+                :title="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+                :aria-label="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'">
+            <AppIcon name="heart" :filled="isFav" />
         </button>
     </Link>
 </template>

@@ -52,7 +52,24 @@ class CartService
 
     public function count(): int
     {
-        return (int) $this->items()->sum('qty');
+        $query = CartItem::whereNotNull('product_id')->where('qty', '>', 0);
+
+        if ($user = $this->request->user()) {
+            $query->where('user_id', $user->id);
+        } else {
+            $query->where('token', $this->token());
+        }
+
+        return (int) $query->sum('qty');
+    }
+
+    public function owns(CartItem $item): bool
+    {
+        if ($this->request->user()) {
+            return $item->user_id === $this->request->user()->id;
+        }
+
+        return $item->token !== null && $item->token === $this->token();
     }
 
     public function add(Product $product, ?string $size, int $qty = 1): ?CartItem

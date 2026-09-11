@@ -3,15 +3,12 @@ import { ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
+import { STATUS_ES, statusEs } from '../../utils/orderStatuses';
 
 const props = defineProps({ orders: Object, filters: Object });
 
 const { money } = useMoney();
 
-const STATUS_ES = {
-    apartado: 'Apartado', confirmado: 'Confirmado', enviado: 'Enviado',
-    entregado: 'Entregado', cancelado: 'Cancelado', expirado: 'Expirado',
-};
 const ROUTES = ['apartado', 'confirmado', 'enviado', 'entregado'];
 
 const search = ref(props.filters?.search ?? '');
@@ -43,7 +40,6 @@ function expireAll() {
     router.post(route('admin.orders.expire'), {}, { preserveScroll: true });
 }
 
-function statusEs(s) { return STATUS_ES[s] ?? s; }
 function badge(s) { return 'status-chip-' + s; }
 function isApartado(o) { return o.status === 'apartado'; }
 </script>
@@ -95,7 +91,7 @@ function isApartado(o) { return o.status === 'apartado'; }
 
                     <div class="mt-3 flex flex-wrap gap-2">
                         <div v-for="it in o.items" :key="it.id" class="flex items-center gap-2 rounded-xl border border-stone-200 p-1.5 pr-3 text-sm">
-                            <img :src="it.image" :alt="it.product_name" class="h-9 w-9 rounded-lg object-cover" />
+                            <img :src="it.image" :alt="it.product_name" loading="lazy" decoding="async" class="h-9 w-9 rounded-lg object-cover" />
                             <span>{{ it.product_name }} ×{{ it.qty }}{{ it.size ? ` (t. ${it.size})` : '' }}</span>
                         </div>
                     </div>

@@ -113,7 +113,7 @@ function submitCat() {
                         <tr v-for="p in products.data" :key="p.id">
                             <td class="p-3">
                                 <div class="flex items-center gap-3">
-                                    <img :src="p.image" :alt="p.name" class="h-10 w-10 rounded-lg object-cover" />
+                                    <img :src="p.image" :alt="p.name" loading="lazy" decoding="async" class="h-10 w-10 rounded-lg object-cover" />
                                     <span class="font-semibold">{{ p.name }}</span>
                                 </div>
                             </td>

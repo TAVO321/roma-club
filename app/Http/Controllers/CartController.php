@@ -90,9 +90,7 @@ class CartController extends Controller
     {
         $qty = (int) $request->validate(['qty' => ['required', 'integer', 'min:1', 'max:99']])['qty'];
 
-        if ($cartItem->user_id && $cartItem->user_id !== $request->user()?->id) {
-            abort(403);
-        }
+        abort_unless($this->cart->owns($cartItem), 403);
 
         $this->cart->update($cartItem, $qty);
 
@@ -101,9 +99,7 @@ class CartController extends Controller
 
     public function destroy(CartItem $cartItem): RedirectResponse
     {
-        if ($cartItem->user_id && $cartItem->user_id !== request()->user()?->id) {
-            abort(403);
-        }
+        abort_unless($this->cart->owns($cartItem), 403);
 
         $this->cart->remove($cartItem);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\RedirectResponse;
@@ -12,6 +13,18 @@ class ReviewController extends Controller
     public function store(Request $request, Product $product): RedirectResponse
     {
         abort_unless($product->active, 404);
+
+        $purchased = $request->user()->orders()
+            ->whereHas('items', fn ($q) => $q->where('product_id', $product->id))
+            ->whereIn('status', [
+                Order::STATUS_APARTADO,
+                Order::STATUS_CONFIRMADO,
+                Order::STATUS_ENVIADO,
+                Order::STATUS_ENTREGADO,
+            ])
+            ->exists();
+
+        abort_unless($purchased, 403, 'Necesitás tener este artículo en un apartado o compra para reseñarlo.');
 
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],

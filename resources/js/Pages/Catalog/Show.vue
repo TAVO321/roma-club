@@ -5,6 +5,7 @@ import { useMoney } from '../../composables/useMoney.js';
 import { waLink } from '../../composables/useWhatsApp';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ProductCard from '../../Components/ProductCard.vue';
+import AppIcon from '../../Components/AppIcon.vue';
 import { useFavorites, addRecentlyViewed } from '../../composables/useLocal';
 
 const props = defineProps({
@@ -113,20 +114,20 @@ function submitReview() {
             <div class="grid gap-8 lg:grid-cols-2">
                 <div>
                     <div class="relative overflow-hidden rounded-2xl border border-stone-200 bg-ivory shadow-sm">
-                        <img :src="mainImage" :alt="product.name" class="aspect-square w-full object-cover" />
+                        <img :src="mainImage" :alt="product.name" fetchpriority="high" class="aspect-square w-full object-cover" />
                         <button @click="toggleFav(product.id)"
                                 :class="isFav(product.id) ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
-                                class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow-lg" title="Favorito">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" :fill="isFav(product.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.3 12.7l7.1 7.1a1 1 0 001.4 0l7.1-7.1a5 5 0 00-7.1-7.1l-.7.7-.7-.7a5 5 0 00-7.1 7.1z"/>
-                            </svg>
+                                class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow-lg"
+                                :title="isFav(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+                                :aria-label="isFav(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'">
+                            <AppIcon name="heart" :filled="isFav(product.id)" />
                         </button>
                     </div>
                     <div v-if="images.length > 1" class="mt-3 flex gap-2">
                         <button v-for="(img, i) in images" :key="i" type="button" @click="setImage(img)"
                                 class="overflow-hidden rounded-lg border transition"
                                 :class="mainImage === img ? 'border-ink ring-2 ring-ink' : 'border-stone-200 opacity-80 hover:opacity-100'">
-                            <img :src="img" :alt="`${product.name} ${i + 1}`" class="h-16 w-16 object-cover" />
+                            <img :src="img" :alt="`${product.name} ${i + 1}`" loading="lazy" decoding="async" class="h-16 w-16 object-cover" />
                         </button>
                     </div>
                     <div class="mt-4 flex gap-3">
@@ -193,9 +194,7 @@ function submitReview() {
                     <div v-if="!user()" class="mt-4">
                         <a :href="pedirWhatsapp()" target="_blank" rel="noopener"
                            class="flex items-center justify-center gap-2 rounded-full bg-green-600 py-3 font-bold text-ivory transition hover:bg-green-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 2.1.55 4.05 1.6 5.82L2.04 22l4.44-1.63a9.86 9.86 0 0 0 5.56 1.7h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm4.52 11.99c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.16.24-.63.8-.77.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/>
-                            </svg>
+                            <AppIcon name="whatsapp" filled />
                             Pedir por WhatsApp
                         </a>
                         <p class="mt-2 text-center text-xs text-stone-500">Sin cuenta podés pedirlo así. Con cuenta: apartados en 48 h y descuentos.</p>

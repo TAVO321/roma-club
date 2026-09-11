@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
 
@@ -11,26 +11,20 @@ const props = defineProps({
     recent: Array,
 });
 
-const recentProducts = ref(props.recent ?? []);
-const recentLoaded = ref(false);
+const recentProducts = ref([]);
 
 onMounted(async () => {
     try {
         const raw = localStorage.getItem('roma_recent');
         const ids = (raw ? JSON.parse(raw) : []).filter(Number).slice(0, 8);
         if (ids.length) {
-            await router.reload({
-                only: ['recent'],
-                data: { recent: ids.join(',') },
-                preserveState: true,
-                preserveScroll: true,
-            });
-            recentProducts.value = props.recent ?? [];
+            const res = await fetch('/api/recientes?ids=' + encodeURIComponent(ids.join(',')));
+            const data = await res.json();
+            recentProducts.value = data.products ?? [];
         }
     } catch {
         /* ignore */
     }
-    recentLoaded.value = true;
 });
 </script>
 

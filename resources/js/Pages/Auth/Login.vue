@@ -97,7 +97,8 @@ const submit = () => {
             </div>
         </form>
 
-        <div class="my-6 flex items-center">
+        <!-- Google login deshabilitado hasta tener un dominio propio y publicar la app en Google Console. -->
+        <!-- <div class="my-6 flex items-center">
             <div class="h-px flex-1 bg-gray-200"></div>
             <span class="px-3 text-xs uppercase text-gray-400">o</span>
             <div class="h-px flex-1 bg-gray-200"></div>
@@ -126,6 +127,6 @@ const submit = () => {
                 />
             </svg>
             Continuar con Google
-        </a>
+        </a> -->
     </GuestLayout>
 </template>

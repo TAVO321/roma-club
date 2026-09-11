@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
@@ -28,11 +30,32 @@ class ReviewTest extends TestCase
         ]);
     }
 
+    private function comprarProducto(Product $product, User $user): Order
+    {
+        $order = Order::create([
+            'code' => 'TEST-'.uniqid(),
+            'user_id' => $user->id,
+            'status' => Order::STATUS_CONFIRMADO,
+            'total' => 90.0,
+        ]);
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'qty' => 1,
+            'price' => 90.0,
+        ]);
+
+        return $order;
+    }
+
     #[Test]
     public function un_cliente_publica_una_resena_pendiente_de_moderacion(): void
     {
         $product = $this->makeProduct();
         $user = User::factory()->create();
+        $this->comprarProducto($product, $user);
 
         $this->actingAs($user)->post(route('reviews.store', $product), [
             'rating' => 5,
@@ -49,10 +72,23 @@ class ReviewTest extends TestCase
     }
 
     #[Test]
+    public function no_se_puede_reseñar_un_producto_que_no_se_compro(): void
+    {
+        $product = $this->makeProduct();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('reviews.store', $product), ['rating' => 5])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('reviews', ['product_id' => $product->id]);
+    }
+
+    #[Test]
     public function no_se_puede_reseñar_dos_veces_el_mismo_calzado(): void
     {
         $product = $this->makeProduct();
         $user = User::factory()->create();
+        $this->comprarProducto($product, $user);
 
         $this->actingAs($user)->post(route('reviews.store', $product), ['rating' => 4]);
         $this->actingAs($user)->post(route('reviews.store', $product), ['rating' => 3]);

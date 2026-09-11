@@ -43,6 +43,10 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+        'admin_emails' => array_map(
+            'strtolower',
+            preg_split('/\s*,\s*/', (string) env('GOOGLE_ADMIN_EMAILS', ''), -1, PREG_SPLIT_NO_EMPTY) ?: []
+        ),
     ],
 
 ];

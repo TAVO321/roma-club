@@ -1,12 +1,14 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { waLink, WA_ICON } from '../composables/useWhatsApp';
+import { waLink } from '../composables/useWhatsApp';
+import AppIcon from '../Components/AppIcon.vue';
 
 const page = usePage();
 const user = () => page.props.auth?.user ?? null;
 const cartCount = computed(() => page.props.cart?.count ?? 0);
 const flash = computed(() => page.props.flash ?? {});
+const menuOpen = ref(false);
 
 function logout() {
     router.post(route('logout'));
@@ -32,16 +34,19 @@ function logout() {
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <Link :href="route('favorites')" class="rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink" title="Favoritos">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.3 12.7l7.1 7.1a1 1 0 001.4 0l7.1-7.1a5 5 0 00-7.1-7.1l-.7.7-.7-.7a5 5 0 00-7.1 7.1z"/>
-                        </svg>
+                    <button
+                        class="rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink md:hidden"
+                        :aria-label="menuOpen ? 'Cerrar menú' : 'Abrir menú'"
+                        @click="menuOpen = !menuOpen"
+                    >
+                        <AppIcon v-if="!menuOpen" name="menu" size="h-6 w-6" />
+                        <AppIcon v-else name="x" size="h-6 w-6" />
+                    </button>
+                    <Link :href="route('favorites')" class="rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink" title="Favoritos" aria-label="Mis favoritos">
+                        <AppIcon name="heart" />
                     </Link>
-                    <Link :href="route('cart.index')" class="relative rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink" title="Carrito">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6a1 1 0 00.9 1.4H20"/>
-                            <circle cx="9" cy="21" r="1"/><circle cx="17" cy="21" r="1"/>
-                        </svg>
+                    <Link :href="route('cart.index')" class="relative rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink" title="Carrito" aria-label="Mi carrito">
+                        <AppIcon name="cart" />
                         <span v-if="cartCount > 0" class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-xs font-bold text-ivory">{{ cartCount }}</span>
                     </Link>
 
@@ -51,8 +56,29 @@ function logout() {
                     </template>
                     <template v-else>
                         <span class="hidden text-sm font-medium text-stone-600 sm:block">{{ user().name }}</span>
-                        <button @click="logout" class="text-sm font-medium text-stone-500 transition hover:text-bordeaux">Salir</button>
+                        <button @click="logout" aria-label="Cerrar sesión" class="text-sm font-medium text-stone-500 transition hover:text-bordeaux">Salir</button>
                     </template>
+                </div>
+            </div>
+
+            <div v-if="menuOpen" class="border-t border-stone-200 bg-ivory px-4 pb-5 pt-2 md:hidden">
+                <div class="flex flex-col gap-1">
+                    <Link :href="route('products.index')" @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-stone-600 hover:bg-stone-100 hover:text-ink">Catálogo</Link>
+                    <Link :href="route('talles')" @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-stone-600 hover:bg-stone-100 hover:text-ink">Guía de tallas</Link>
+                    <Link :href="route('ayuda')" @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-stone-600 hover:bg-stone-100 hover:text-ink">Ayuda</Link>
+                </div>
+
+                <div v-if="user()" class="mt-3 border-t border-stone-200 pt-3">
+                    <p class="px-3 pb-1 text-sm font-semibold text-ink">{{ user().name }}</p>
+                    <Link v-if="user().role === 'admin'" :href="route('admin.dashboard')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-bordeaux-dark hover:bg-bordeaux/10">Panel Admin</Link>
+                    <Link v-else :href="route('orders.mine')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-ink">Mis apartados</Link>
+                    <Link :href="route('favorites')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-ink">Mis favoritos</Link>
+                    <button @click="logout" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-bordeaux">Salir</button>
+                </div>
+
+                <div v-else class="mt-3 flex flex-col gap-2 border-t border-stone-200 pt-3">
+                    <Link :href="route('login')" @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-stone-600 hover:bg-stone-100 hover:text-ink">Ingresar</Link>
+                    <Link :href="route('register')" @click="menuOpen = false" class="rounded-full bg-ink px-4 py-2 text-center text-sm font-semibold text-ivory transition hover:bg-bordeaux-dark">Crear cuenta</Link>
                 </div>
             </div>
         </nav>
@@ -62,7 +88,7 @@ function logout() {
                 <div class="mt-3 flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium"
                      :class="flash.success ? 'border-green-300 bg-green-50 text-green-800' : 'border-bordeaux/50 bg-bordeaux/5 text-bordeaux-dark'">
                     <span>{{ flash.success || flash.error }}</span>
-                    <button @click="page.props.flash = {}" class="ml-4 text-xs opacity-70 hover:opacity-100">✕</button>
+                    <button @click="page.props.flash = {}" aria-label="Cerrar aviso" class="ml-4 text-xs opacity-70 hover:opacity-100">✕</button>
                 </div>
             </div>
             <slot />
@@ -83,9 +109,11 @@ function logout() {
             </div>
         </footer>
 
-        <a v-html="WA_ICON" :href="waLink('Hola Roma Club! Quiero hacer una consulta.')"
+        <a :href="waLink('Hola Roma Club! Quiero hacer una consulta.')"
            target="_blank" rel="noopener"
            class="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-ivory shadow-lg shadow-emerald-500/30 transition hover:scale-105 hover:bg-emerald-400"
-           title="Escríbenos por WhatsApp"></a>
+           aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp">
+            <AppIcon name="whatsapp" filled />
+        </a>
     </div>
 </template>

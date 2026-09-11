@@ -53,7 +53,8 @@ class AdminController extends Controller
 
     public function products(Request $request): InertiaResponse
     {
-        $query = Product::withCount('cartItems')->with('categories:id,name');
+        $query = Product::withCount('cartItems')
+            ->with(['categories:id,name', 'brandRel:id,name', 'categoryRel:id,name']);
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -100,6 +101,7 @@ class AdminController extends Controller
         ])]])['status'];
 
         if ($status === Order::STATUS_CANCELADO || $status === Order::STATUS_EXPIRADO) {
+            $order->load('items');
             app(ApartadoService::class)->releaseStock($order);
         }
 
@@ -385,13 +387,15 @@ class AdminController extends Controller
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, ['ID', 'Nombre', 'Marca', 'Categoria', 'Precio', 'Stock total', 'Activo', 'Destacado']);
-            foreach (Product::with('brandRel', 'categoryRel')->orderBy('id')->get() as $p) {
-                fputcsv($handle, [
-                    $p->id, $p->name, $p->brand, $p->category,
-                    number_format((float) $p->price, 2), $p->totalStock(),
-                    $p->active ? 'si' : 'no', $p->featured ? 'si' : 'no',
-                ]);
-            }
+            Product::with('brandRel', 'categoryRel')->orderBy('id')->chunk(500, function ($products) use ($handle) {
+                foreach ($products as $p) {
+                    fputcsv($handle, [
+                        $p->id, $p->name, $p->brand, $p->category,
+                        number_format((float) $p->price, 2), $p->totalStock(),
+                        $p->active ? 'si' : 'no', $p->featured ? 'si' : 'no',
+                    ]);
+                }
+            });
             fclose($handle);
         }, 'roma-club-productos-'.date('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
     }
@@ -402,15 +406,17 @@ class AdminController extends Controller
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, ['Codigo', 'Cliente', 'Estado', 'Total', 'Descuento', 'Cupon', 'Creado', 'Vence', 'Items']);
-            foreach (Order::with('user:id,name')->with('items')->latest()->get() as $o) {
-                fputcsv($handle, [
-                    $o->code, $o->user?->name, $o->status,
-                    number_format((float) $o->total, 2), number_format((float) $o->discount, 2),
-                    $o->coupon?->code, $o->created_at?->format('Y-m-d H:i'),
-                    $o->expires_at?->format('Y-m-d H:i'),
-                    $o->items->map(fn ($i) => "{$i->product_name} x{$i->qty}".($i->size ? " (med. {$i->size})" : ''))->join(' | '),
-                ]);
-            }
+            Order::with(['user:id,name', 'items', 'coupon'])->latest()->chunk(500, function ($orders) use ($handle) {
+                foreach ($orders as $o) {
+                    fputcsv($handle, [
+                        $o->code, $o->user?->name, $o->status,
+                        number_format((float) $o->total, 2), number_format((float) $o->discount, 2),
+                        $o->coupon?->code, $o->created_at?->format('Y-m-d H:i'),
+                        $o->expires_at?->format('Y-m-d H:i'),
+                        $o->items->map(fn ($i) => "{$i->product_name} x{$i->qty}".($i->size ? " (med. {$i->size})" : ''))->join(' | '),
+                    ]);
+                }
+            });
             fclose($handle);
         }, 'roma-club-apartados-'.date('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
     }

@@ -16,18 +16,21 @@ Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', [RegisteredUserController::class, 'store'])
+        ->middleware('throttle:5,1');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:5,1');
 
-    Route::get('auth/google', [GoogleController::class, 'redirect'])
-        ->name('auth.google');
+    // Google login deshabilitado hasta tener un dominio propio y publicar la app en Google Console.
+    // Route::get('auth/google', [GoogleController::class, 'redirect'])
+    //     ->name('auth.google');
 
-    Route::get('auth/google/callback', [GoogleController::class, 'callback'])
-        ->name('auth.google.callback');
+    // Route::get('auth/google/callback', [GoogleController::class, 'callback'])
+    //     ->name('auth.google.callback');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
+import { statusClass, statusEs } from '../../utils/orderStatuses';
 
 const props = defineProps({
     month: String,
@@ -22,11 +23,6 @@ const { money } = useMoney();
 const monthInput = ref(props.month ?? '');
 const fromInput = ref('');
 const toInput = ref('');
-
-const STATUS_ES = {
-    apartado: 'Apartado', confirmado: 'Confirmado', enviado: 'Enviado',
-    entregado: 'Entregado', cancelado: 'Cancelado', expirado: 'Expirado',
-};
 
 function changeMonth() {
     if (monthInput.value) {
@@ -194,11 +190,8 @@ function barHeight(d) {
                                 <td class="px-5 py-2.5 font-semibold">{{ o.code }}</td>
                                 <td class="px-2 py-2.5 text-stone-600">{{ o.user ?? '—' }}</td>
                                 <td class="px-2 py-2.5">
-                                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold"
-                                          :class="o.status === 'apartado' ? 'bg-amber-600/15 text-amber-700'
-                                              : ['confirmado','enviado','entregado'].includes(o.status) ? 'bg-green-100 text-green-700'
-                                              : 'bg-stone-100 text-stone-500'">
-                                        {{ STATUS_ES[o.status] ?? o.status }}
+                                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold" :class="statusClass(o.status)">
+                                        {{ statusEs(o.status) }}
                                     </span>
                                 </td>
                                 <td class="px-2 py-2.5 text-right">{{ o.items }}</td>

@@ -136,6 +136,8 @@ class OrderController extends Controller
             return back()->with('error', 'Este apartado ya no está activo.');
         }
 
+        $order->load('items');
+
         foreach ($order->items as $item) {
             if ($item->product_id && $item->size) {
                 $sizes = $item->product->sizes ?? [];

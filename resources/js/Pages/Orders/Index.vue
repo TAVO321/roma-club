@@ -3,31 +3,12 @@ import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import { waLink } from '../../composables/useWhatsApp';
+import { statusClass, statusEs } from '../../utils/orderStatuses';
 
 const props = defineProps({ orders: Array });
 
 const { money } = useMoney();
 
-const STATUS_ES = {
-    apartado: 'Apartado',
-    confirmado: 'Confirmado',
-    enviado: 'Enviado',
-    entregado: 'Entregado',
-    cancelado: 'Cancelado',
-    expirado: 'Expirado',
-};
-
-const STATUS_CLASS = {
-    apartado: 'bg-amber-100 text-amber-700',
-    confirmado: 'bg-blue-100 text-blue-700',
-    enviado: 'bg-violet-100 text-violet-700',
-    entregado: 'bg-green-100 text-green-700',
-    cancelado: 'bg-bordeaux/10 text-bordeaux-dark',
-    expirado: 'bg-stone-100 text-stone-500',
-};
-
-function statusEs(s) { return STATUS_ES[s] ?? s; }
-function statusClass(s) { return STATUS_CLASS[s] ?? 'bg-stone-100 text-stone-600'; }
 function isActive(o) {
     return o.status === 'apartado' && (!o.expires_at || new Date(o.expires_at) > new Date());
 }
@@ -70,7 +51,7 @@ function intercambio(o) {
 
                     <div class="mt-3 flex flex-wrap gap-3">
                         <div v-for="it in o.items" :key="it.id" class="flex items-center gap-3 rounded-xl border border-stone-200 p-2 pr-4">
-                            <img :src="it.image" :alt="it.product_name" class="h-12 w-12 rounded-lg bg-stone-100 object-cover" />
+                            <img :src="it.image" :alt="it.product_name" loading="lazy" decoding="async" class="h-12 w-12 rounded-lg bg-stone-100 object-cover" />
                             <div class="text-sm">
                                 <p class="font-bold">{{ it.product_name }} <span class="text-stone-400">×{{ it.qty }}</span></p>
                                 <p class="text-xs text-stone-500">{{ it.brand }}{{ it.size ? ` · Medida ${it.size}` : '' }}</p>
@@ -83,7 +64,7 @@ function intercambio(o) {
                         <div class="flex gap-2">
                             <a :href="intercambio(o)" target="_blank" rel="noopener" class="rounded-full border border-green-500 px-4 py-1.5 font-semibold text-green-700 transition hover:bg-green-50">Solicitar intercambio</a>
                             <Link :href="route('orders.show', o.id)" class="rounded-full border border-amber-500 px-4 py-1.5 font-semibold text-amber-700 transition hover:bg-amber-50">Ver detalle</Link>
-                            <button @click="cancel(o)" class="rounded-full border border-bordeaux px-4 py-1.5 font-semibold text-bordeaux transition hover:bg-bordeaux/5">Cancelar apartado</button>
+                            <button @click="cancel(o)" class="rounded-full border border-bordeaux px-4 py-1.5 font-semibold text-bordeaux transition hover:bg-bordeaux/5" aria-label="Cancelar apartado {{ o.code }}">Cancelar apartado</button>
                         </div>
                     </div>
                     <Link v-else :href="route('orders.show', o.id)" class="mt-4 inline-block text-sm font-medium text-stone-500 hover:text-ink">Ver detalle →</Link>

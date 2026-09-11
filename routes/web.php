@@ -24,14 +24,15 @@ Route::get('/talles', [SiteController::class, 'talles'])->name('talles');
 Route::get('/ayuda', [SiteController::class, 'ayuda'])->name('ayuda');
 Route::get('/favoritos', [SiteController::class, 'favorites'])->name('favorites');
 Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
+Route::get('/api/recientes', [SiteController::class, 'recentData']);
 
 Route::post('/catalogo/{product}/resenas', [ReviewController::class, 'store'])
-    ->name('reviews.store')->middleware('auth');
+    ->name('reviews.store')->middleware(['auth', 'throttle:10,1']);
 
 Route::prefix('carrito')->name('cart.')->group(function () {
     Route::get('/', [CartController::class, 'index'])->name('index');
     Route::post('/', [CartController::class, 'store'])->name('store');
-    Route::post('/cupon', [CartController::class, 'applyCoupon'])->name('coupon');
+    Route::post('/cupon', [CartController::class, 'applyCoupon'])->name('coupon')->middleware('throttle:10,1');
     Route::delete('/cupon', [CartController::class, 'removeCoupon'])->name('coupon.remove');
     Route::patch('/items/{cartItem}', [CartController::class, 'update'])->name('update');
     Route::delete('/items/{cartItem}', [CartController::class, 'destroy'])->name('destroy');

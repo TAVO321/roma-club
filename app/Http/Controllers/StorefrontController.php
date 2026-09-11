@@ -7,12 +7,27 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StorefrontController extends Controller
 {
     private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel'];
+
+    private const FILTERS_CACHE_KEY = 'catalog.filters';
+
+    private function catalogFilters(): array
+    {
+        return Cache::remember(self::FILTERS_CACHE_KEY, 3600, function () {
+            return [
+                'genders' => Product::available()->whereNotNull('gender')->where('gender', '!=', '')
+                    ->distinct()->orderBy('gender')->pluck('gender')->all(),
+                'colors' => Product::available()->whereNotNull('color')->where('color', '!=', '')
+                    ->distinct()->orderBy('color')->pluck('color')->all(),
+            ];
+        });
+    }
 
     public function home(Request $request): Response
     {
@@ -85,10 +100,8 @@ class StorefrontController extends Controller
             'filters' => $request->only(['search', 'brand', 'category', 'gender', 'color', 'sort', 'dir']),
             'brands' => Brand::orderBy('name')->pluck('name')->all(),
             'categories' => Category::orderBy('name')->pluck('name')->all(),
-            'genders' => Product::available()->whereNotNull('gender')->where('gender', '!=', '')
-                ->distinct()->orderBy('gender')->pluck('gender')->all(),
-            'colors' => Product::available()->whereNotNull('color')->where('color', '!=', '')
-                ->distinct()->orderBy('color')->pluck('color')->all(),
+            'genders' => $this->catalogFilters()['genders'],
+            'colors' => $this->catalogFilters()['colors'],
         ]);
     }
 

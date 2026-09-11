@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class Product extends Model
 {
@@ -97,6 +98,10 @@ class Product extends Model
         static::saving(function (Product $product) {
             $product->stock_total = array_sum($product->sizes ?? []);
         });
+
+        static::saved(fn () => Cache::forget('catalog.filters'));
+
+        static::deleted(fn () => Cache::forget('catalog.filters'));
     }
 
     public function path(): string

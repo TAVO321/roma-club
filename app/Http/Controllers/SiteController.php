@@ -34,25 +34,61 @@ class SiteController extends Controller
             ->map(fn ($id) => (int) $id)
             ->filter(fn ($id) => $id > 0)
             ->unique()
+            ->take(50)
             ->values();
 
         $products = Product::available()
             ->with('brandRel', 'categoryRel')
             ->whereIn('id', $ids)
             ->orderByDesc('id')
+            ->limit(50)
             ->get()
-            ->map(fn (Product $p) => [
-                'id' => $p->id,
-                'name' => $p->name,
-                'brand' => $p->brand,
-                'price' => (float) $p->price,
-                'compare_at_price' => $p->compare_at_price !== null ? (float) $p->compare_at_price : null,
-                'image' => $p->image,
-                'slug' => $p->slug,
-                'in_stock' => $p->totalStock() > 0,
-                'stock_total' => $p->totalStock(),
-            ]);
+            ->map($this->cardShape(...));
 
         return response()->json(['products' => $products]);
+    }
+
+    /**
+     * Devuelve productos por IDs preservando el orden, para "recientemente vistos"
+     * (frontend localStorage). Equal al mapeo de ProductCard.
+     */
+    public function recentData(Request $request): JsonResponse
+    {
+        $ids = collect(explode(',', (string) $request->query('ids', '')))
+            ->map(fn ($id) => (int) $id)
+            ->filter(fn ($id) => $id > 0)
+            ->unique()
+            ->take(8)
+            ->values();
+
+        $byId = Product::available()
+            ->with('brandRel', 'categoryRel')
+            ->whereIn('id', $ids)
+            ->get()
+            ->keyBy('id');
+
+        $products = collect($ids)
+            ->map(fn ($id) => $byId->get($id))
+            ->filter()
+            ->values()
+            ->map($this->cardShape(...));
+
+        return response()->json(['products' => $products]);
+    }
+
+    private function cardShape(Product $p): array
+    {
+        return [
+            'id' => $p->id,
+            'name' => $p->name,
+            'brand' => $p->brand,
+            'price' => (float) $p->price,
+            'compare_at_price' => $p->compare_at_price !== null ? (float) $p->compare_at_price : null,
+            'image' => $p->image,
+            'slug' => $p->slug,
+            'stock_total' => $p->totalStock(),
+            'gender' => $p->gender,
+            'color' => $p->color,
+        ];
     }
 }
