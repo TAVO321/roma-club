@@ -83,11 +83,11 @@ function submitCat() {
                     <Link :href="route('admin.dashboard')" class="text-sm text-stone-500 hover:text-ink">← Panel</Link>
                     <h1 class="mt-1 text-3xl font-black">Productos</h1>
                 </div>
-                                <div class="flex items-center gap-2">
-                    <button @click="brandModalOpen = true" class="rounded-full border border-stone-300 px-4 py-2.5 text-sm font-semibold hover:border-stone-400">+ Marca</button>
-                    <button @click="catModalOpen = true" class="rounded-full border border-stone-300 px-4 py-2.5 text-sm font-semibold hover:border-stone-400">+ Categoría</button>
-                    <a :href="route('admin.export.products')" class="rounded-full border border-emerald-600/50 px-4 py-2.5 text-sm font-semibold text-emerald-600 hover:bg-emerald-600/10">Exportar CSV</a>
-                    <Link :href="route('admin.products.create')" class="rounded-full bg-bordeaux px-5 py-2.5 font-semibold hover:bg-bordeaux-dark">+ Nuevo producto</Link>
+                                <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button @click="brandModalOpen = true" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Marca</button>
+                    <button @click="catModalOpen = true" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Categoría</button>
+                    <a :href="route('admin.export.products')" class="rounded-full border border-emerald-600/50 px-3 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-600/10 sm:px-4 sm:py-2.5 sm:text-sm">Exportar CSV</a>
+                    <Link :href="route('admin.products.create')" class="rounded-full bg-bordeaux px-3 py-2 text-xs font-semibold hover:bg-bordeaux-dark sm:px-5 sm:py-2.5 sm:text-sm">+ Nuevo producto</Link>
                 </div>
             </div>
 

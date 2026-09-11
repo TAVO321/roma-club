@@ -71,35 +71,35 @@ function barHeight(d) {
                 </div>
             </div>
 
-            <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+            <div class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Vendido</p>
-                    <p class="mt-1 text-2xl font-black text-green-700">{{ money(summary.soldMoney) }}</p>
-                    <p class="mt-1 text-xs text-stone-500">{{ summary.soldOrders }} pedidos · {{ summary.soldUnits }} unidades</p>
+                    <p class="mt-1 break-words text-xl font-black sm:text-2xl text-green-700">{{ money(summary.soldMoney) }}</p>
+                    <p class="mt-1 break-words text-[10px] text-stone-500 sm:text-xs">{{ summary.soldOrders }} pedidos · {{ summary.soldUnits }} unidades</p>
                 </div>
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Apartado</p>
-                    <p class="mt-1 text-2xl font-black text-stone-900">{{ money(summary.apartadoMoney) }}</p>
-                    <p class="mt-1 text-xs text-stone-500">{{ summary.apartadoCount }} apartados · {{ summary.apartadoUnits }} unidades</p>
+                    <p class="mt-1 break-words text-xl font-black sm:text-2xl text-stone-900">{{ money(summary.apartadoMoney) }}</p>
+                    <p class="mt-1 break-words text-[10px] text-stone-500 sm:text-xs">{{ summary.apartadoCount }} apartados · {{ summary.apartadoUnits }} unidades</p>
                 </div>
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Ventas perdidas</p>
-                    <p class="mt-1 text-2xl font-black text-stone-900">{{ summary.lostCount }} cancelados/vencidos</p>
-                    <p class="mt-1 text-xs text-stone-500">{{ money(summary.lostMoney) }} no concretados</p>
+                    <p class="mt-1 break-words text-xl font-black sm:text-2xl text-stone-900">{{ summary.lostCount }} cancelados/vencidos</p>
+                    <p class="mt-1 break-words text-[10px] text-stone-500 sm:text-xs">{{ money(summary.lostMoney) }} no concretados</p>
                 </div>
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Ofertas</p>
-                    <p class="mt-1 text-2xl font-black text-bordeaux">{{ summary.offerCount }} productos</p>
-                    <p class="mt-1 text-xs text-stone-500">Ahorro estimado {{ money(summary.offerSaved) }}</p>
+                    <p class="mt-1 break-words text-xl font-black sm:text-2xl text-bordeaux">{{ summary.offerCount }} productos</p>
+                    <p class="mt-1 break-words text-[10px] text-stone-500 sm:text-xs">Ahorro estimado {{ money(summary.offerSaved) }}</p>
                 </div>
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Crecimiento</p>
-                    <p class="mt-1 text-2xl font-black text-stone-900">{{ summary.newProducts }} productos nuevos</p>
-                    <p class="mt-1 text-xs text-stone-500">agregados al catálogo</p>
+                    <p class="mt-1 break-words text-xl font-black sm:text-2xl text-stone-900">{{ summary.newProducts }} productos nuevos</p>
+                    <p class="mt-1 break-words text-[10px] text-stone-500 sm:text-xs">agregados al catálogo</p>
                 </div>
             </div>
 
-            <section class="mt-10 rounded-2xl border border-stone-200">
+            <section class="mt-10 max-w-full overflow-hidden rounded-2xl border border-stone-200">
                 <div class="border-b border-stone-200 px-5 py-4">
                     <h2 class="text-lg font-black">Ventas diarias del período</h2>
                     <p class="text-xs text-stone-500">Monto vendido por día ({{ daily.filter(d => d.monto > 0).length }} días con ventas).</p>
@@ -116,37 +116,40 @@ function barHeight(d) {
             </section>
 
             <div class="mt-10 grid gap-6 lg:grid-cols-2">
-                <section class="rounded-2xl border border-stone-200">
+                <section class="min-w-0 max-w-full rounded-2xl border border-stone-200">
                     <div class="border-b border-stone-200 px-5 py-4">
                         <h2 class="text-lg font-black">Lo más vendido del mes</h2>
                     </div>
-                    <table class="w-full text-left text-sm">
-                        <thead class="text-stone-400">
-                            <tr>
-                                <th class="px-5 py-2 font-semibold">Producto</th>
-                                <th class="px-2 py-2 font-semibold text-right">Cantidad</th>
-                                <th class="px-5 py-2 font-semibold text-right">Monto</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-stone-100">
-                            <tr v-for="item in topSold" :key="item.name">
-                                <td class="px-5 py-2.5 font-semibold">{{ item.name }}</td>
-                                <td class="px-2 py-2.5 text-right">{{ item.qty }}</td>
-                                <td class="px-5 py-2.5 text-right">{{ money(item.total) }}</td>
-                            </tr>
-                            <tr v-if="!topSold.length">
-                                <td colspan="3" class="px-5 py-6 text-center text-stone-500">Sin ventas en el período.</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[360px] text-left text-sm">
+                            <thead class="text-stone-400">
+                                <tr>
+                                    <th class="px-5 py-2 font-semibold">Producto</th>
+                                    <th class="px-2 py-2 font-semibold text-right">Cantidad</th>
+                                    <th class="px-5 py-2 font-semibold text-right">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100">
+                                <tr v-for="item in topSold" :key="item.name">
+                                    <td class="px-5 py-2.5 font-semibold">{{ item.name }}</td>
+                                    <td class="px-2 py-2.5 text-right">{{ item.qty }}</td>
+                                    <td class="px-5 py-2.5 text-right">{{ money(item.total) }}</td>
+                                </tr>
+                                <tr v-if="!topSold.length">
+                                    <td colspan="3" class="px-5 py-6 text-center text-stone-500">Sin ventas en el período.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
 
-                <section class="rounded-2xl border border-stone-200 lg:col-span-2">
+                <section class="min-w-0 max-w-full rounded-2xl border border-stone-200 lg:col-span-2">
                     <div class="border-b border-stone-200 px-5 py-4">
                         <h2 class="text-lg font-black">Ofertas activas</h2>
                         <p class="text-xs text-stone-500">Productos con precio anterior publicado.</p>
                     </div>
-                    <table class="w-full text-left text-sm">
+                    <div class="overflow-x-auto">
+                    <table class="w-full min-w-[420px] text-left text-sm">
                         <thead class="text-stone-400">
                             <tr>
                                 <th class="px-5 py-2 font-semibold">Producto</th>
@@ -167,14 +170,16 @@ function barHeight(d) {
                             </tr>
                         </tbody>
                     </table>
+                </div>
                 </section>
 
-                <section class="rounded-2xl border border-stone-200 lg:col-span-2">
+                <section class="min-w-0 max-w-full rounded-2xl border border-stone-200 lg:col-span-2">
                     <div class="border-b border-stone-200 px-5 py-4">
                         <h2 class="text-lg font-black">Pedidos del período</h2>
                         <p class="text-xs text-stone-500">Todos los pedidos creados (apartados y vendidos).</p>
                     </div>
-                    <table class="w-full text-left text-sm">
+                    <div class="overflow-x-auto">
+                    <table class="w-full min-w-[560px] text-left text-sm">
                         <thead class="text-stone-400">
                             <tr>
                                 <th class="px-5 py-2 font-semibold">Código</th>
@@ -203,6 +208,7 @@ function barHeight(d) {
                             </tr>
                         </tbody>
                     </table>
+                </div>
                 </section>
             </div>
         </div>

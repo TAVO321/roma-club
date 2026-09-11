@@ -21,8 +21,8 @@ function logout() {
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
                 <div class="flex items-center gap-6">
                     <Link :href="route('home')" class="flex items-center gap-2 text-xl font-black tracking-tight font-display">
-                        <span class="grid h-8 w-8 place-items-center rounded-lg bg-ink text-ivory">RC</span>
-                        <span>ROMA <span class="text-bordeaux">CLUB</span></span>
+                        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-ivory">RC</span>
+                        <span class="whitespace-nowrap text-xl font-black tracking-tight font-display">ROMA <span class="text-bordeaux">CLUB</span></span>
                     </Link>
                     <div class="hidden items-center gap-6 text-sm font-medium uppercase tracking-wide md:flex">
                         <Link :href="route('products.index')" class="text-stone-500 transition hover:text-ink">Catálogo</Link>
@@ -33,7 +33,7 @@ function logout() {
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 sm:gap-2">
                     <button
                         class="rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink md:hidden"
                         :aria-label="menuOpen ? 'Cerrar menú' : 'Abrir menú'"
@@ -51,8 +51,8 @@ function logout() {
                     </Link>
 
                     <template v-if="!user()">
-                        <Link :href="route('login')" class="text-sm font-medium text-stone-600 hover:text-ink">Ingresar</Link>
-                        <Link :href="route('register')" class="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory transition hover:bg-bordeaux-dark">Crear cuenta</Link>
+                        <Link :href="route('login')" class="hidden text-sm font-medium text-stone-600 hover:text-ink md:block">Ingresar</Link>
+                        <Link :href="route('register')" class="hidden rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory transition hover:bg-bordeaux-dark md:inline-block">Crear cuenta</Link>
                     </template>
                     <template v-else>
                         <span class="hidden text-sm font-medium text-stone-600 sm:block">{{ user().name }}</span>
