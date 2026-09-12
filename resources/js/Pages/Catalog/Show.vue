@@ -27,7 +27,7 @@ const images = computed(() => {
     return urls.length ? urls : props.product?.image ? [props.product.image] : [];
 });
 
-const mainImage = ref(images.value[0] ?? props.product?.image ?? '');
+const mainImage = ref(props.product?.image_large || images.value[0] || props.product?.image || '');
 const seoDesc = computed(() => (props.product?.description || `Comprá ${props.product?.name} en Roma Club.`)
     .replace(/\s+/g, ' ')
     .slice(0, 160));

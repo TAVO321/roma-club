@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -151,6 +152,10 @@ class StorefrontController extends Controller
         abort_unless($product->active && $product->totalStock() > 0, 404);
 
         $product->load([...self::WITH_BRAND_CATEGORY, 'images']);
+
+        $product->images->each(function ($image) {
+            $image->url = ImageOptimizer::variantUrl((string) $image->url, 480);
+        });
 
         $reviews = Review::with('user:id,name')
             ->where('product_id', $product->id)

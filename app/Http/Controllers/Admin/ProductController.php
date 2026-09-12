@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -120,6 +121,8 @@ class ProductController extends Controller
         $file = $request->file('image');
         $name = 'producto-'.Str::random(20).'.'.$file->guessExtension();
         $path = $file->storeAs('productos', $name, 'public');
+
+        ImageOptimizer::optimize($path);
 
         return response()->json(['url' => Storage::disk('public')->url($path)]);
     }

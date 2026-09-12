@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageOptimizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,7 +37,7 @@ class Product extends Model
         'brandRel', 'categoryRel',
     ];
 
-    protected $appends = ['brand', 'category'];
+    protected $appends = ['brand', 'category', 'image_webp', 'image_large'];
 
     public function cartItems(): HasMany
     {
@@ -76,6 +77,16 @@ class Product extends Model
     protected function getCategoryAttribute(): ?string
     {
         return $this->categoryRel?->name;
+    }
+
+    protected function getImageWebpAttribute(): ?string
+    {
+        return $this->image ? ImageOptimizer::variantUrl($this->image, 480) : null;
+    }
+
+    protected function getImageLargeAttribute(): ?string
+    {
+        return $this->image ? ImageOptimizer::variantUrl($this->image, 1200) : null;
     }
 
     public function stockFor(string $size): int
