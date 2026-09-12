@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
-import { waLink } from '../../composables/useWhatsApp';
+import { waLink, shareLink } from '../../composables/useWhatsApp';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ProductCard from '../../Components/ProductCard.vue';
 import AppIcon from '../../Components/AppIcon.vue';
@@ -88,11 +88,7 @@ function stars(n) {
 }
 
 function compartir() {
-    return waLink(`Mirá este artículo de Roma Club: ${props.product?.name} — ${window.location.href}`);
-}
-
-function consultar() {
-    return waLink(`Hola! Consulta sobre ${props.product?.name} (${window.location.href})`);
+    return shareLink(`Mirá este artículo de Roma Club: ${props.product?.name} — ${window.location.href}`);
 }
 
 function pedirWhatsapp() {
@@ -162,14 +158,6 @@ function submitReview() {
                             <img :src="img" :alt="`${product.name} ${i + 1}`" loading="lazy" decoding="async" class="h-16 w-16 object-cover" />
                         </button>
                     </div>
-                    <div class="mt-4 flex gap-3">
-                        <a :href="compartir()" target="_blank" rel="noopener" class="flex-1 rounded-full border border-emerald-500 py-2.5 text-center text-sm font-bold text-emerald-600 transition hover:bg-emerald-50">
-                            Compartir por WhatsApp
-                        </a>
-                        <a :href="consultar()" target="_blank" rel="noopener" class="flex-1 rounded-full border border-stone-300 py-2.5 text-center text-sm font-bold transition hover:bg-stone-100">
-                            Consultar
-                        </a>
-                    </div>
                 </div>
 
                 <div>
@@ -223,14 +211,22 @@ function submitReview() {
                     </div>
                     <p class="mt-4 text-xs text-stone-500">¿Sos cliente? Apartá tus artículos sin pagar y retiralos en hasta 2 días.</p>
 
-                    <div v-if="!user()" class="mt-4">
+                    <div v-if="!user()" class="mt-4 space-y-2">
                         <a :href="pedirWhatsapp()" target="_blank" rel="noopener"
                            class="flex items-center justify-center gap-2 rounded-full bg-green-600 py-3 font-bold text-ivory transition hover:bg-green-700">
                             <AppIcon name="whatsapp" filled />
                             Pedir por WhatsApp
                         </a>
-                        <p class="mt-2 text-center text-xs text-stone-500">Sin cuenta podés pedirlo así. Con cuenta: apartados en 48 h y descuentos.</p>
+                        <a :href="compartir()" target="_blank" rel="noopener"
+                           class="flex items-center justify-center gap-2 rounded-full border border-emerald-500 py-2.5 text-sm font-bold text-emerald-600 transition hover:bg-emerald-50">
+                            Compartir por WhatsApp
+                        </a>
+                        <p class="pt-1 text-center text-xs text-stone-500">Sin cuenta podés pedirlo así. Con cuenta: apartados en 48 h y descuentos.</p>
                     </div>
+                    <a v-else :href="compartir()" target="_blank" rel="noopener"
+                       class="mt-4 block rounded-full border border-emerald-500 py-2.5 text-center text-sm font-bold text-emerald-600 transition hover:bg-emerald-50">
+                        Compartir por WhatsApp
+                    </a>
                 </div>
             </div>
 

@@ -6,3 +6,7 @@ export function waLink(message = '', destination = '') {
     const base = `https://wa.me/${number}`;
     return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+export function shareLink(message = '') {
+    return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
