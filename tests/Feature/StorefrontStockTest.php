@@ -101,6 +101,21 @@ class StorefrontStockTest extends TestCase
     }
 
     #[Test]
+    public function recarga_stock_general_sin_medida(): void
+    {
+        $this->actingAs($this->admin());
+
+        $product = $this->makeProduct([]);
+
+        $this->post(route('admin.products.restock', $product), [
+            'stocks' => [['size' => '', 'qty' => 5]],
+        ])->assertRedirect();
+
+        $this->assertSame(['' => 5], $product->fresh()->sizes);
+        $this->assertSame(5, $product->fresh()->stock_total);
+    }
+
+    #[Test]
     public function no_se_puede_agregar_mas_cantidad_de_la_medida_disponible(): void
     {
         $product = $this->makeProduct(['1 un' => 3]);

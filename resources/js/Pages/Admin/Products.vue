@@ -42,19 +42,17 @@ function destroy(p) {
 const restockOpen = ref(false);
 const restockProduct = ref(null);
 const restockRows = ref([]);
+const restockError = ref('');
+const restockPosting = ref(false);
 
 function openRestock(p) {
     restockProduct.value = p;
-    restockRows.value = Object.keys(p.sizes ?? {})
-        .map((size) => ({ size, qty: 0, current: p.sizes?.[size] ?? 0, isNew: false }));
-    if (!restockRows.value.length) {
-        restockRows.value = [{ size: '', qty: 0, current: 0, isNew: false }];
-    }
+    restockError.value = '';
+    const sizes = p.sizes ?? {};
+    restockRows.value = Object.keys(sizes).length
+        ? Object.keys(sizes).map((size) => ({ size, qty: 0, current: sizes[size] ?? 0 }))
+        : [{ size: '', qty: 0, current: p.stock_total ?? 0 }];
     restockOpen.value = true;
-}
-
-function addRestockRow() {
-    restockRows.value.push({ size: '', qty: 0, current: 0, isNew: true });
 }
 
 function sizeLabel(size) { return size === '' ? 'Stock general' : size; }
@@ -64,8 +62,15 @@ function submitRestock() {
         .filter((r) => Number(r.qty) > 0)
         .map((r) => ({ size: r.size, qty: Number(r.qty) }));
     if (!stocks.length || !restockProduct.value) return;
-    router.post(route('admin.products.restock', restockProduct.value.id), { stocks }, { preserveState: true });
-    restockOpen.value = false;
+    restockError.value = '';
+    router.post(route('admin.products.restock', restockProduct.value.id), { stocks }, {
+        preserveState: true,
+        preserveScroll: true,
+        onStart: () => { restockPosting.value = true; },
+        onSuccess: () => { restockOpen.value = false; },
+        onError: (errors) => { restockError.value = Object.values(errors).flat().join(' '); },
+        onFinish: () => { restockPosting.value = false; },
+    });
 }
 
 const brandModalOpen = ref(false);
@@ -194,23 +199,24 @@ function destroyCategory(c) {
                         <button @click="restockOpen = false" class="rounded-full px-2 py-0.5 text-stone-400 hover:bg-stone-100 hover:text-ink">✕</button>
                     </div>
 
-                    <p class="mt-4 text-xs text-stone-500">Sumá unidades a cada medida. Se suman al stock actual (no reemplazan) y no afectan el reporte de ventas.</p>
+                    <p class="mt-4 text-xs text-stone-500">Sumá unidades a cada medida. Se suman al stock actual (no reemplazan) y no afectan el reporte de ventas. Para agregar una medida nueva, usá «Editar».</p>
 
                     <div class="mt-4 space-y-2">
                         <div v-for="(row, i) in restockRows" :key="i" class="flex items-center gap-3 rounded-xl border border-stone-200 p-3">
                             <div class="flex-1">
-                                <input v-if="row.isNew" v-model="row.size" type="text" placeholder="Nueva medida (ej: 1/2')" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm" />
-                                <p v-else class="text-sm font-bold">{{ sizeLabel(row.size) }}</p>
-                                <p v-if="!row.isNew" class="mt-0.5 text-xs text-stone-400">Actual: {{ row.current }}</p>
+                                <p class="text-sm font-bold">{{ sizeLabel(row.size) }}</p>
+                                <p class="mt-0.5 text-xs text-stone-400">Actual: {{ row.current }}</p>
                             </div>
-                            <input v-model.number="row.qty" type="number" min="0" placeholder="Agregar" class="w-24 rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-right" />
+                            <input v-model.number="row.qty" type="number" min="0" placeholder="Agregar" class="w-24 rounded-lg border border-stone-300 px-2 py-1.5 text-right text-sm" />
                         </div>
-                        <button @click="addRestockRow" class="text-sm font-semibold text-bordeaux hover:underline">+ Agregar medida</button>
                     </div>
+
+                    <p v-if="restockError" class="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{{ restockError }}</p>
 
                     <div class="mt-6 flex justify-end gap-2">
                         <button @click="restockOpen = false" class="rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                        <button @click="submitRestock" class="rounded-full bg-bordeaux px-5 py-2 text-sm font-semibold text-ivory hover:bg-bordeaux-dark">Recargar stock</button>
+                        <button @click="submitRestock" :disabled="restockPosting"
+                                class="rounded-full bg-bordeaux px-5 py-2 text-sm font-semibold text-ivory hover:bg-bordeaux-dark disabled:opacity-50">Recargar stock</button>
                     </div>
                 </div>
             </div>

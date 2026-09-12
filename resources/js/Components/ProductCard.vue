@@ -18,6 +18,7 @@ const emit = defineEmits(['toggleFav']);
 
 <template>
     <Link :href="route('products.show', product.slug)"
+          prefetch
           class="group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">

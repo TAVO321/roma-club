@@ -117,7 +117,7 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
 
             <div v-if="products.last_page > 1" class="mt-10 flex justify-center gap-2">
                 <Link v-for="page in products.last_page" :key="page"
-                      :href="products.links[page]?.url ?? '#'"
+                      :href="products.links[page]?.url ?? '#'" prefetch
                       class="grid h-9 w-9 place-items-center rounded-full border text-sm"
                       :class="page === products.current_page ? 'border-ink bg-ink text-ivory' : 'border-stone-300 hover:border-ink'">
                     {{ page }}

@@ -31,7 +31,7 @@ class HandleInertiaRequests extends Middleware
                     : 0,
             ],
             'whatsapp' => [
-                'number' => (string) Setting::get('whatsapp_number', config('services.whatsapp.number')),
+                'number' => Setting::whatsappNumber(),
             ],
             'store' => [
                 'name' => (string) Setting::get('store_name', config('app.name')),

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import { waLink } from '../../composables/useWhatsApp';
@@ -36,7 +36,37 @@ function setImage(url) {
     mainImage.value = url;
 }
 
-onMounted(() => addRecentlyViewed(props.product?.id));
+const zoomOpen = ref(false);
+const zoomRef = ref(null);
+const zoomOrigin = ref({ x: 50, y: 50 });
+
+function openZoom() {
+    zoomOpen.value = true;
+}
+function closeZoom() {
+    zoomOpen.value = false;
+    zoomOrigin.value = { x: 50, y: 50 };
+}
+function onZoomMove(event) {
+    const el = zoomRef.value;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    zoomOrigin.value = {
+        x: ((event.clientX - r.left) / r.width) * 100,
+        y: ((event.clientY - r.top) / r.height) * 100,
+    };
+}
+function onKeydown(event) {
+    if (event.key === 'Escape' && zoomOpen.value) {
+        closeZoom();
+    }
+}
+
+onMounted(() => {
+    addRecentlyViewed(props.product?.id);
+    window.addEventListener('keydown', onKeydown);
+});
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 
 const sizeEntries = computed(() => Object.entries(props.product?.sizes ?? {}).filter(([s]) => s !== ''));
 
@@ -114,7 +144,9 @@ function submitReview() {
             <div class="grid gap-8 lg:grid-cols-2">
                 <div>
                     <div class="relative overflow-hidden rounded-2xl border border-stone-200 bg-ivory shadow-sm">
-                        <img :src="mainImage" :alt="product.name" fetchpriority="high" class="aspect-square w-full object-cover" />
+                        <button type="button" @click="openZoom" class="block w-full cursor-zoom-in" aria-label="Ampliar imagen">
+                            <img :src="mainImage" :alt="product.name" fetchpriority="high" class="aspect-square w-full object-cover" />
+                        </button>
                         <button @click="toggleFav(product.id)"
                                 :class="isFav(product.id) ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
                                 class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow-lg"
@@ -250,5 +282,20 @@ function submitReview() {
                 </div>
             </section>
         </div>
+
+        <Teleport to="body">
+            <div v-if="zoomOpen" class="fixed inset-0 z-50 bg-ink/90 p-4 sm:p-8" @click.self="closeZoom">
+                <div class="flex h-full items-center justify-center">
+                    <div class="relative w-full max-w-4xl">
+                        <button @click="closeZoom" class="absolute -top-10 right-0 rounded-full bg-ivory/10 px-3 py-1 text-sm text-ivory transition hover:bg-ivory/20" aria-label="Cerrar zoom">✕ Cerrar</button>
+                        <div ref="zoomRef" class="cursor-zoom-out overflow-hidden rounded-2xl" @pointermove="onZoomMove">
+                            <img :src="mainImage" :alt="product.name" class="max-h-[85vh] w-full select-none object-contain"
+                                 :style="{ transform: 'scale(1.8)', transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%` }" />
+                        </div>
+                        <p class="mt-3 text-center text-xs text-stone-400">Mové el cursor para ampliar · Esc para cerrar</p>
+                    </div>
+                </div>
+            </div>
+        </Teleport>
     </StoreLayout>
 </template>

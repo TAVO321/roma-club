@@ -17,7 +17,7 @@ class StorefrontController extends Controller
 
     private const FILTERS_CACHE_KEY = 'catalog.filters.v2';
 
-    private const HOME_CACHE_KEY = 'catalog.home.v1';
+    private const HOME_CACHE_KEY = 'catalog.home.v2';
 
     private const HOME_CACHE_TTL = 600;
 
@@ -74,8 +74,8 @@ class StorefrontController extends Controller
             function (): array {
                 return [
                     'featured' => Product::available()->with(self::WITH_BRAND_CATEGORY)->where('featured', true)
-                        ->orderBy('id')->take(8)->get(),
-                    'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(8)->get(),
+                        ->orderBy('id')->take(8)->get()->toArray(),
+                    'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(8)->get()->toArray(),
                     'stats' => [
                         'products' => Product::available()->count(),
                         'brands' => Product::available()->distinct('brand_id')->count('brand_id'),
@@ -133,15 +133,16 @@ class StorefrontController extends Controller
         }, in_array($dir, ['asc', 'desc']) ? $dir : 'desc');
 
         $products = $query->paginate(12)->withQueryString();
+        $catalogFilters = $this->catalogFilters();
 
         return Inertia::render('Catalog/Index', [
             'products' => $products,
             'filters' => $request->only(['search', 'brand', 'category', 'gender', 'color', 'size', 'sort', 'dir']),
             'brands' => Brand::orderBy('name')->pluck('name')->all(),
             'categories' => Category::orderBy('name')->pluck('name')->all(),
-            'genders' => $this->catalogFilters()['genders'],
-            'colors' => $this->catalogFilters()['colors'],
-            'sizes' => $this->catalogFilters()['sizes'],
+            'genders' => $catalogFilters['genders'],
+            'colors' => $catalogFilters['colors'],
+            'sizes' => $catalogFilters['sizes'],
         ]);
     }
 

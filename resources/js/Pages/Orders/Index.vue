@@ -1,20 +1,29 @@
 <script setup>
+import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import { waLink } from '../../composables/useWhatsApp';
 import { statusClass, statusEs } from '../../utils/orderStatuses';
+import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 
 const props = defineProps({ orders: Array });
 
 const { money } = useMoney();
 
+const cancelTarget = ref(null);
+
 function isActive(o) {
     return o.status === 'apartado' && (!o.expires_at || new Date(o.expires_at) > new Date());
 }
-function cancel(o) {
-    if (confirm('¿Cancelar el apartado ' + o.code + '? Se libera el stock.')) {
-        router.delete(route('orders.cancel', o.id), { preserveScroll: true });
+function askCancel(o) {
+    cancelTarget.value = o;
+}
+function doCancel() {
+    const id = cancelTarget.value?.id;
+    cancelTarget.value = null;
+    if (id) {
+        router.delete(route('orders.cancel', id), { preserveScroll: true });
     }
 }
 
@@ -64,12 +73,20 @@ function intercambio(o) {
                         <div class="flex gap-2">
                             <a :href="intercambio(o)" target="_blank" rel="noopener" class="rounded-full border border-green-500 px-4 py-1.5 font-semibold text-green-700 transition hover:bg-green-50">Solicitar intercambio</a>
                             <Link :href="route('orders.show', o.id)" class="rounded-full border border-amber-500 px-4 py-1.5 font-semibold text-amber-700 transition hover:bg-amber-50">Ver detalle</Link>
-                            <button @click="cancel(o)" class="rounded-full border border-bordeaux px-4 py-1.5 font-semibold text-bordeaux transition hover:bg-bordeaux/5" aria-label="Cancelar apartado {{ o.code }}">Cancelar apartado</button>
+                            <button @click="askCancel(o)" class="rounded-full border border-bordeaux px-4 py-1.5 font-semibold text-bordeaux transition hover:bg-bordeaux/5" aria-label="Cancelar apartado {{ o.code }}">Cancelar apartado</button>
                         </div>
                     </div>
                     <Link v-else :href="route('orders.show', o.id)" class="mt-4 inline-block text-sm font-medium text-stone-500 hover:text-ink">Ver detalle →</Link>
                 </div>
             </div>
         </div>
+
+        <ConfirmDialog
+            :open="!!cancelTarget"
+            title="Cancelar apartado"
+            :message="cancelTarget ? `¿Cancelar el apartado ${cancelTarget.code}? Se libera el stock.` : ''"
+            confirm-text="Sí, cancelar"
+            @confirm="doCancel"
+            @cancel="cancelTarget = null" />
     </StoreLayout>
 </template>

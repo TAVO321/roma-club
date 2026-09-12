@@ -49,21 +49,24 @@ const uploading = ref(false);
 const fileInput = ref(null);
 
 async function uploadImage(event) {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files ?? []);
     event.target.value = '';
-    if (!file) return;
+    if (!files.length) return;
     uploading.value = true;
     try {
-        const body = new FormData();
-        body.append('image', file);
         const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
-        const res = await fetch(route('admin.images.upload'), {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrf },
-            body,
-        });
-        const data = await res.json();
-        if (data.url) imageRows.value.push(data.url);
+        for (const file of files) {
+            const body = new FormData();
+            body.append('image', file);
+            const res = await fetch(route('admin.images.upload'), {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf },
+                body,
+            });
+            const data = await res.json();
+            if (data.url) imageRows.value.push(data.url);
+            if (!res.ok) break;
+        }
     } catch {
         /* ignore */
     } finally {
@@ -203,7 +206,7 @@ function submit() {
                             </button>
                             <button type="button" @click="addImage" class="rounded-full border border-bordeaux/50 px-3 py-1 text-xs text-bordeaux transition hover:bg-bordeaux/10">+ Pegar URL</button>
                         </div>
-                        <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="uploadImage" />
+                        <input ref="fileInput" type="file" accept="image/*" multiple class="hidden" @change="uploadImage" />
                     </div>
                     <div class="space-y-2">
                         <div v-for="(img, i) in imageRows" :key="i" class="flex items-center gap-2 rounded-xl border border-stone-200 bg-bone p-2">
@@ -221,7 +224,7 @@ function submit() {
                             <button type="button" title="Quitar" @click="removeImage(i)"
                                     class="rounded-lg px-2.5 py-1 text-bordeaux-dark transition hover:bg-bordeaux/10">×</button>
                         </div>
-                        <p class="text-xs text-stone-500">Subí imágenes desde tu PC (se guardan en el servidor) o pegá URLs externas. Podés ordenarlas con ↑ ↓; la primera es la portada.</p>
+                        <p class="text-xs text-stone-500">Subí imágenes desde tu PC (podés elegir varias a la vez, se guardan en el servidor) o pegá URLs externas. Podés ordenarlas con ↑ ↓; la primera es la portada.</p>
                     </div>
                 </div>
 

@@ -17,4 +17,21 @@ export default defineConfig({
             },
         }),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules/vue') || id.includes('node_modules/@vue')) {
+                        return 'vue';
+                    }
+                    if (id.includes('node_modules/@inertiajs')) {
+                        return 'inertia';
+                    }
+                    if (id.includes('vendor/tightenco/ziggy')) {
+                        return 'ziggy';
+                    }
+                },
+            },
+        },
+    },
 });

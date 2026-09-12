@@ -36,7 +36,8 @@ return [
     ],
 
     'whatsapp' => [
-        'number' => env('WHATSAPP_NUMBER', '59163951262'),
+        'code' => env('WHATSAPP_CODE', '+591'),
+        'number' => env('WHATSAPP_NUMBER', '63951262'),
     ],
 
     'google' => [

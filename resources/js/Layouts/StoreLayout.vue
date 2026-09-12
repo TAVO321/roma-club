@@ -30,9 +30,9 @@ function logout() {
                         <span class="whitespace-nowrap text-xl font-black tracking-tight font-display">ROMA <span class="text-bordeaux">CLUB</span></span>
                     </Link>
                     <div class="hidden items-center gap-6 text-sm font-medium uppercase tracking-wide md:flex">
-                        <Link :href="route('products.index')" class="text-stone-500 transition hover:text-ink">Catálogo</Link>
-                        <Link :href="route('talles')" class="text-stone-500 transition hover:text-ink">Guía de tallas</Link>
-                        <Link :href="route('ayuda')" class="text-stone-500 transition hover:text-ink">Ayuda</Link>
+                        <Link :href="route('products.index')" prefetch class="text-stone-500 transition hover:text-ink">Catálogo</Link>
+                        <Link :href="route('talles')" prefetch class="text-stone-500 transition hover:text-ink">Guía de tallas</Link>
+                        <Link :href="route('ayuda')" prefetch class="text-stone-500 transition hover:text-ink">Ayuda</Link>
                         <Link v-if="user()?.role === 'admin'" :href="route('admin.dashboard')" class="rounded-full bg-ink px-4 py-1.5 font-bold text-ivory hover:bg-stone-800">Panel Admin</Link>
                         <Link v-else-if="user()" :href="route('orders.mine')" class="text-stone-500 transition hover:text-ink">Mis apartados</Link>
                     </div>

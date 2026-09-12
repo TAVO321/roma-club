@@ -101,12 +101,12 @@ class Product extends Model
 
         static::saved(function () {
             Cache::forget('catalog.filters.v2');
-            Cache::forget('catalog.home.v1');
+            Cache::forget('catalog.home.v2');
         });
 
         static::deleted(function () {
             Cache::forget('catalog.filters.v2');
-            Cache::forget('catalog.home.v1');
+            Cache::forget('catalog.home.v2');
         });
     }
 

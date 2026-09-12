@@ -94,7 +94,7 @@ class ProductController extends Controller
     {
         $data = $request->validate([
             'stocks' => ['required', 'array'],
-            'stocks.*.size' => ['required', 'string', 'max:60'],
+            'stocks.*.size' => ['nullable', 'string', 'max:60'],
             'stocks.*.qty' => ['required', 'integer', 'min:1', 'max:9999'],
         ]);
 

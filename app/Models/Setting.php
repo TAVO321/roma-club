@@ -30,4 +30,53 @@ class Setting extends Model
         static::$resolved[$key] = $value;
         Cache::forget("settings.{$key}");
     }
+
+    /**
+     * Número completo de WhatsApp (solo dígitos, sin +) tal como se usa en wa.me.
+     * Migra en caliente el valor antiguo combinado (+59163951262) a código + número.
+     */
+    public static function whatsappNumber(): string
+    {
+        static::migrateLegacyWhatsApp();
+
+        $code = preg_replace('/\D+/', '', (string) static::get('whatsapp_code', config('services.whatsapp.code', '+591')));
+        $number = preg_replace('/\D+/', '', (string) static::get('whatsapp_number', config('services.whatsapp.number', '63951262')));
+
+        return $code.$number;
+    }
+
+    /**
+     * Deja el número sin el código de país si lo lleva adelante (ej: 59163951262 -> 63951262).
+     */
+    public static function normalizeNumber(string $number, string $code): string
+    {
+        $digits = preg_replace('/\D+/', '', $number);
+        $codeDigits = preg_replace('/\D+/', '', $code);
+
+        if (str_starts_with($digits, $codeDigits) && strlen($digits) >= strlen($codeDigits) + 6) {
+            return substr($digits, strlen($codeDigits));
+        }
+
+        return $digits;
+    }
+
+    private static function migrateLegacyWhatsApp(): void
+    {
+        if (static::query()->where('key', 'whatsapp_code')->exists()) {
+            return;
+        }
+
+        $legacy = (string) (static::query()->where('key', 'whatsapp_number')->value('value') ?? '');
+
+        if ($legacy === '') {
+            return;
+        }
+
+        $digits = preg_replace('/\D+/', '', $legacy);
+        $codeDigits = preg_replace('/\D+/', '', (string) config('services.whatsapp.code', '+591'));
+        $number = str_starts_with($digits, $codeDigits) ? substr($digits, strlen($codeDigits)) : $digits;
+
+        static::set('whatsapp_code', config('services.whatsapp.code', '+591'));
+        static::set('whatsapp_number', $number);
+    }
 }
