@@ -99,9 +99,15 @@ class Product extends Model
             $product->stock_total = array_sum($product->sizes ?? []);
         });
 
-        static::saved(fn () => Cache::forget('catalog.filters.v2'));
+        static::saved(function () {
+            Cache::forget('catalog.filters.v2');
+            Cache::forget('catalog.home.v1');
+        });
 
-        static::deleted(fn () => Cache::forget('catalog.filters.v2'));
+        static::deleted(function () {
+            Cache::forget('catalog.filters.v2');
+            Cache::forget('catalog.home.v1');
+        });
     }
 
     public function path(): string

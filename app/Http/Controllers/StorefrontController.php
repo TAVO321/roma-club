@@ -17,6 +17,10 @@ class StorefrontController extends Controller
 
     private const FILTERS_CACHE_KEY = 'catalog.filters.v2';
 
+    private const HOME_CACHE_KEY = 'catalog.home.v1';
+
+    private const HOME_CACHE_TTL = 600;
+
     /** Rango estándar de tallas europeas: niños (18–35) y adultos (36–47). */
     private const EU_SIZES_START = 18;
 
@@ -64,15 +68,27 @@ class StorefrontController extends Controller
                 ->all();
         }
 
+        ['featured' => $featured, 'latest' => $latest, 'stats' => $stats] = Cache::remember(
+            self::HOME_CACHE_KEY,
+            self::HOME_CACHE_TTL,
+            function (): array {
+                return [
+                    'featured' => Product::available()->with(self::WITH_BRAND_CATEGORY)->where('featured', true)
+                        ->orderBy('id')->take(8)->get(),
+                    'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(8)->get(),
+                    'stats' => [
+                        'products' => Product::available()->count(),
+                        'brands' => Product::available()->distinct('brand_id')->count('brand_id'),
+                    ],
+                ];
+            },
+        );
+
         return Inertia::render('Home', [
-            'featured' => Product::available()->with(self::WITH_BRAND_CATEGORY)->where('featured', true)
-                ->orderBy('id')->take(8)->get(),
-            'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(8)->get(),
+            'featured' => $featured,
+            'latest' => $latest,
             'recent' => $recent,
-            'stats' => [
-                'products' => Product::available()->count(),
-                'brands' => Product::available()->distinct('brand_id')->count('brand_id'),
-            ],
+            'stats' => $stats,
         ]);
     }
 
