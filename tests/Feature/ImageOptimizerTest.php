@@ -37,9 +37,7 @@ class ImageOptimizerTest extends TestCase
         Storage::fake('public');
         $disk = Storage::disk('public');
 
-        $disk->put('productos/producto-x.jpg', base64_decode(
-            '/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q=='
-        ));
+        $disk->put('productos/producto-x.jpg', file_get_contents(dirname(__DIR__).'/fixtures/wide.jpg'));
 
         ImageOptimizer::optimize('productos/producto-x.jpg');
 
@@ -50,6 +48,48 @@ class ImageOptimizerTest extends TestCase
 
         $this->assertStringEndsWith('-480w.webp', ImageOptimizer::variantUrl($url, 480));
         $this->assertStringEndsWith('-1200w.webp', ImageOptimizer::variantUrl($url, 1200));
+    }
+
+    public function test_optimize_omite_variantes_mas_chicas_que_el_original(): void
+    {
+        if (! $this->magickAvailable()) {
+            $this->markTestSkipped('ImageMagick no está disponible en este entorno.');
+        }
+
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+
+        $disk->put('productos/producto-small.jpg', base64_decode(
+            '/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q=='
+        ));
+
+        ImageOptimizer::optimize('productos/producto-small.jpg');
+
+        $this->assertFalse($disk->exists('productos/producto-small-480w.webp'));
+        $this->assertFalse($disk->exists('productos/producto-small-1200w.webp'));
+    }
+
+    public function test_optimize_usa_el_origen_local_sin_re_descargar(): void
+    {
+        if (! $this->magickAvailable()) {
+            $this->markTestSkipped('ImageMagick no está disponible en este entorno.');
+        }
+
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+
+        $source = tempnam(sys_get_temp_dir(), 'romatest').'.jpg';
+        file_put_contents($source, file_get_contents(dirname(__DIR__).'/fixtures/wide.jpg'));
+
+        $disk->put('productos/producto-z.jpg', 'no se lee desde el disco');
+
+        // El disco no tiene la imagen real: solo puede funcionar leyendo $source.
+        ImageOptimizer::optimize('productos/producto-z.jpg', $source);
+
+        $this->assertTrue($disk->exists('productos/producto-z-480w.webp'));
+        $this->assertTrue($disk->exists('productos/producto-z-1200w.webp'));
+
+        @unlink($source);
     }
 
     public function test_los_accesores_de_producto_resuelven_la_variante_o_el_original(): void

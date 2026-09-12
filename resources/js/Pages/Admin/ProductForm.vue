@@ -48,30 +48,70 @@ function moveImage(i, dir) {
 const uploading = ref(false);
 const fileInput = ref(null);
 
+function resizeImage(file) {
+    return new Promise((resolve) => {
+        const image = new Image();
+        const url = URL.createObjectURL(file);
+        image.onload = () => {
+            const max = 2200;
+            const scale = Math.min(1, max / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(image.naturalWidth * scale);
+            canvas.height = Math.round(image.naturalHeight * scale);
+            canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            canvas.toBlob((blob) => resolve(blob ?? file), 'image/jpeg', 0.85);
+        };
+        image.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(file);
+        };
+        image.src = url;
+    });
+}
+
+async function prepareFile(file) {
+    if (file.type === 'image/jpeg' && file.size > 200 * 1024) {
+        const resized = await resizeImage(file);
+        if (resized !== file) {
+            return new File([resized], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+        }
+    }
+    return file;
+}
+
+async function uploadFile(file) {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+    const body = new FormData();
+    body.append('image', file);
+    const res = await fetch(route('admin.images.upload'), {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': csrf },
+        body,
+    });
+    const data = await res.json();
+    if (!res.ok || !data.url) throw new Error('upload failed');
+    return data.url;
+}
+
 async function uploadImage(event) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
     if (!files.length) return;
     uploading.value = true;
-    try {
-        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
-        for (const file of files) {
-            const body = new FormData();
-            body.append('image', file);
-            const res = await fetch(route('admin.images.upload'), {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': csrf },
-                body,
-            });
-            const data = await res.json();
-            if (data.url) imageRows.value.push(data.url);
-            if (!res.ok) break;
-        }
-    } catch {
-        /* ignore */
-    } finally {
-        uploading.value = false;
-    }
+    const startIndex = imageRows.value.length;
+    let pending = files.length;
+    const finish = () => {
+        pending -= 1;
+        if (pending === 0) uploading.value = false;
+    };
+    files.forEach((file, i) => {
+        prepareFile(file)
+            .then(uploadFile)
+            .then((url) => imageRows.value.splice(startIndex + i, 0, url))
+            .catch(() => {})
+            .finally(finish);
+    });
 }
 
 const sizeRows = ref(Object.entries(props.product?.sizes ?? {}).map(([size, stock]) => ({ size, stock })));

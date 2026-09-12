@@ -122,7 +122,7 @@ class ProductController extends Controller
         $name = 'producto-'.Str::random(20).'.'.$file->guessExtension();
         $path = $file->storeAs('productos', $name, 'public');
 
-        ImageOptimizer::optimize($path);
+        ImageOptimizer::optimize($path, $file->getRealPath());
 
         return response()->json(['url' => Storage::disk('public')->url($path)]);
     }

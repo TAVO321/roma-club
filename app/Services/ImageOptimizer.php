@@ -76,27 +76,38 @@ class ImageOptimizer
 
     /**
      * Genera las variantes WebP para una ruta de imagen del disco público.
-     * Si falla (formato sin soporte, comando ausente) no rompe nada.
+     * Si viene `$source` (ruta local del archivo recién subido) se usa directo
+     * para no re-descargar del disco remoto. Si el tamaño del original es
+     * menor al ancho de la variante, esa variante se omite (no se escala hacia
+     * arriba). Si falla (formato sin soporte, comando ausente) no rompe nada.
      */
-    public static function optimize(string $path): void
+    public static function optimize(string $path, ?string $source = null): void
     {
         Cache::forget(static::EXIST_CACHE_PREFIX.Str::lower($path));
 
         $disk = Storage::disk('public');
 
-        if (! $disk->exists($path)) {
-            return;
+        if ($source === null) {
+            if (! $disk->exists($path)) {
+                return;
+            }
+
+            $source = tempnam(sys_get_temp_dir(), 'roma-img');
+            file_put_contents($source, $disk->get($path));
         }
 
         if (in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['webp', 'gif', 'svg'], true)) {
             return;
         }
 
-        $source = tempnam(sys_get_temp_dir(), 'roma-img');
-        file_put_contents($source, $disk->get($path));
+        $sourceWidth = static::imageWidth($source);
 
         $written = 0;
         foreach (self::WIDTHS as $width) {
+            if ($sourceWidth !== null && $sourceWidth <= $width) {
+                continue;
+            }
+
             $output = tempnam(sys_get_temp_dir(), 'roma-webp').'.webp';
             $command = vsprintf(
                 'magick %s -auto-orient -resize %s -strip -quality 82 -define webp:method=6 %s',
@@ -119,5 +130,15 @@ class ImageOptimizer
         if ($written > 0) {
             Cache::forever(static::EXIST_CACHE_PREFIX.Str::lower($path), true);
         }
+    }
+
+    private static function imageWidth(string $source): ?int
+    {
+        $command = 'magick '.escapeshellarg($source).' -format "%w" info: 2>/dev/null';
+        exec($command, $out, $exit);
+
+        $width = isset($out[0]) ? filter_var($out[0], FILTER_VALIDATE_INT) : false;
+
+        return $exit === 0 && $width !== false ? $width : null;
     }
 }
