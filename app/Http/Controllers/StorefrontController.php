@@ -15,16 +15,35 @@ class StorefrontController extends Controller
 {
     private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel'];
 
-    private const FILTERS_CACHE_KEY = 'catalog.filters';
+    private const FILTERS_CACHE_KEY = 'catalog.filters.v2';
+
+    /** Rango estándar de tallas europeas: niños (18–35) y adultos (36–47). */
+    private const EU_SIZES_START = 18;
+
+    private const EU_SIZES_END = 47;
 
     private function catalogFilters(): array
     {
         return Cache::remember(self::FILTERS_CACHE_KEY, 3600, function () {
+            $sizes = Product::available()->pluck('sizes')
+                ->filter()
+                ->flatMap(fn (array $list) => collect($list)->filter(fn ($qty) => $qty > 0)->keys())
+                ->unique();
+
+            $sizes = collect(range(self::EU_SIZES_START, self::EU_SIZES_END))
+                ->merge($sizes)
+                ->unique()
+                ->sortBy(fn ($size) => (float) $size)
+                ->values()
+                ->map(fn ($size) => (string) $size)
+                ->all();
+
             return [
                 'genders' => Product::available()->whereNotNull('gender')->where('gender', '!=', '')
                     ->distinct()->orderBy('gender')->pluck('gender')->all(),
                 'colors' => Product::available()->whereNotNull('color')->where('color', '!=', '')
                     ->distinct()->orderBy('color')->pluck('color')->all(),
+                'sizes' => $sizes,
             ];
         });
     }
@@ -85,6 +104,10 @@ class StorefrontController extends Controller
             $query->where('color', $color);
         }
 
+        if ($size = $request->input('size')) {
+            $query->where('sizes->'.$size, '>', 0);
+        }
+
         $sort = $request->input('sort', 'latest');
         $dir = $request->input('dir', 'desc');
         $query->orderBy(match ($sort) {
@@ -97,11 +120,12 @@ class StorefrontController extends Controller
 
         return Inertia::render('Catalog/Index', [
             'products' => $products,
-            'filters' => $request->only(['search', 'brand', 'category', 'gender', 'color', 'sort', 'dir']),
+            'filters' => $request->only(['search', 'brand', 'category', 'gender', 'color', 'size', 'sort', 'dir']),
             'brands' => Brand::orderBy('name')->pluck('name')->all(),
             'categories' => Category::orderBy('name')->pluck('name')->all(),
             'genders' => $this->catalogFilters()['genders'],
             'colors' => $this->catalogFilters()['colors'],
+            'sizes' => $this->catalogFilters()['sizes'],
         ]);
     }
 

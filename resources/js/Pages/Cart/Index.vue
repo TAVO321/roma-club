@@ -103,22 +103,22 @@ function pedirWhatsapp() {
                         </div>
                     </div>
 
-                    <div class="mt-5 border-t border-stone-200 pt-4">
-                        <p class="mb-2 text-sm font-bold">Cupón de descuento</p>
-                        <div v-if="coupon" class="flex items-center justify-between gap-2 rounded-xl border border-green-300 bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700">
-                            <span>
-                                {{ coupon.code }} — {{ coupon.type === 'percent' ? coupon.value + '%' : money(coupon.value) }} de descuento
-                            </span>
-                            <button @click="removeCoupon" class="text-xs underline hover:text-green-900">Quitar</button>
-                        </div>
-                        <div v-else class="flex gap-2">
-                            <input v-model="code" type="text" placeholder="EJ: BIENVENIDA10"
-                                   class="flex-1 rounded-xl border border-stone-300 px-3 font-bold uppercase focus:border-ink focus:ring-black" />
-                            <button @click="applyCoupon" class="rounded-xl border border-stone-300 px-4 font-bold transition hover:border-ink">Aplicar</button>
-                        </div>
-                    </div>
-
                     <template v-if="user">
+                        <div class="mt-5 border-t border-stone-200 pt-4">
+                            <p class="mb-2 text-sm font-bold">Cupón de descuento</p>
+                            <div v-if="coupon" class="flex items-center justify-between gap-2 rounded-xl border border-green-300 bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700">
+                                <span>
+                                    {{ coupon.code }} — {{ coupon.type === 'percent' ? coupon.value + '%' : money(coupon.value) }} de descuento
+                                </span>
+                                <button @click="removeCoupon" class="text-xs underline hover:text-green-900">Quitar</button>
+                            </div>
+                            <div v-else class="flex gap-2">
+                                <input v-model="code" type="text" placeholder="EJ: BIENVENIDA10"
+                                       class="flex-1 rounded-xl border border-stone-300 px-3 font-bold uppercase focus:border-ink focus:ring-black" />
+                                <button @click="applyCoupon" class="rounded-xl border border-stone-300 px-4 font-bold transition hover:border-ink">Aplicar</button>
+                            </div>
+                        </div>
+
                         <div class="mt-4">
                             <label class="mb-1 block text-sm font-bold">Nota para el apartado (opcional)</label>
                             <textarea v-model="notes" rows="2" placeholder="Ej: retiro el sábado a las 11hs, necesito 3 rollos de teflón..."

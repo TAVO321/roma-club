@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\CustomerNote;
 use App\Models\Order;
@@ -66,6 +68,8 @@ class AdminController extends Controller
         return Inertia::render('Admin/Products', [
             'products' => $query->orderBy('id', 'desc')->paginate(12)->withQueryString(),
             'filters' => $request->only(['search']),
+            'brands' => Brand::orderBy('name')->get(['id', 'name']),
+            'categories' => Category::orderBy('name')->get(['id', 'name']),
         ]);
     }
 

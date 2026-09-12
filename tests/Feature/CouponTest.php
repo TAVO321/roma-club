@@ -133,6 +133,13 @@ class CouponTest extends TestCase
     }
 
     #[Test]
+    public function un_guest_no_puede_aplicar_un_cupon(): void
+    {
+        $this->post(route('cart.coupon'), ['code' => 'BIENVENIDA10'])
+            ->assertRedirect(route('login'));
+    }
+
+    #[Test]
     public function aplicar_un_cupon_al_apartar_registra_descuento_y_aumenta_usos(): void
     {
         $product = $this->makeProduct(100.0);

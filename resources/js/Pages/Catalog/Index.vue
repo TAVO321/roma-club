@@ -12,6 +12,7 @@ const props = defineProps({
     categories: Array,
     genders: Array,
     colors: Array,
+    sizes: Array,
 });
 
 const { isFav, toggleFav } = useFavorites();
@@ -21,6 +22,7 @@ const brand = ref(props.filters?.brand ?? '');
 const category = ref(props.filters?.category ?? '');
 const gender = ref(props.filters?.gender ?? '');
 const color = ref(props.filters?.color ?? '');
+const size = ref(props.filters?.size ?? '');
 const sort = ref(props.filters?.sort ?? 'latest');
 const dir = ref(props.filters?.dir ?? 'desc');
 const isFiltering = ref(false);
@@ -35,6 +37,7 @@ function apply() {
         category: category.value || undefined,
         gender: gender.value || undefined,
         color: color.value || undefined,
+        size: size.value || undefined,
         sort: sort.value,
         dir: dir.value,
     }, { preserveState: true, replace: true });
@@ -42,7 +45,7 @@ function apply() {
 
 function clear() {
     search.value = ''; brand.value = ''; category.value = '';
-    gender.value = ''; color.value = '';
+    gender.value = ''; color.value = ''; size.value = '';
     sort.value = 'latest'; dir.value = 'desc';
     apply();
 }
@@ -65,33 +68,37 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                 <span class="text-sm text-stone-500">{{ products.total }} artículos disponibles</span>
             </div>
 
-            <div class="mb-8 grid gap-3 border-b border-stone-200 pb-6 md:grid-cols-4 lg:grid-cols-7">
-                <input v-model="search" type="text" placeholder="Buscar por nombre, marca... "
-                       class="md:col-span-2 border-0 border-b-2 border-stone-200 bg-transparent pb-1 focus:border-ink focus:ring-0 focus:outline-none" />
-                <select v-model="brand" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 focus:border-ink focus:ring-0 focus:outline-none">
-                    <option value="">Todas las marcas</option>
+            <div class="mb-8 flex flex-col gap-3 border-b border-stone-200 pb-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 lg:flex-nowrap">
+                <input v-model="search" type="text" placeholder="Buscar por nombre, marca..."
+                       class="w-full border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0 sm:w-52" />
+                <select v-model="brand" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                    <option value="">Marca</option>
                     <option v-for="b in brands" :key="b" :value="b">{{ b }}</option>
                 </select>
-                <select v-model="category" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 focus:border-ink focus:ring-0 focus:outline-none">
-                    <option value="">Todas las categorías</option>
+                <select v-model="category" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                    <option value="">Categoría</option>
                     <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
                 </select>
-                <select v-model="gender" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 focus:border-ink focus:ring-0 focus:outline-none">
-                    <option value="">Todos los géneros</option>
+                <select v-model="gender" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                    <option value="">Género</option>
                     <option v-for="g in genders" :key="g" :value="g">{{ g }}</option>
                 </select>
-                <select v-model="color" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 focus:border-ink focus:ring-0 focus:outline-none">
-                    <option value="">Todos los colores</option>
+                <select v-model="color" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                    <option value="">Color</option>
                     <option v-for="c in colors" :key="c" :value="c">{{ c }}</option>
                 </select>
-                <div class="flex gap-2">
-                    <select v-model="sort" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 focus:border-ink focus:ring-0 focus:outline-none">
+                <select v-model="size" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                    <option value="">Talla</option>
+                    <option v-for="s in sizes" :key="s" :value="s">{{ s }}</option>
+                </select>
+                <div class="flex items-center gap-2">
+                    <select v-model="sort" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
                         <option value="latest">Más nuevos</option>
                         <option value="price">Precio</option>
                         <option value="name">Nombre</option>
                     </select>
                     <button @click="dir = dir === 'asc' ? 'desc' : 'asc'; apply()" class="rounded-full border border-stone-300 px-3 py-0.5 text-sm hover:bg-stone-100">{{ dirLabel() }}</button>
-                    <button v-if="search || brand || category || gender || color" @click="clear" class="rounded-full border border-stone-300 px-3 py-0.5 text-sm hover:bg-stone-100">Limpiar</button>
+                    <button v-if="search || brand || category || gender || color || size" @click="clear" class="rounded-full border border-stone-300 px-3 py-0.5 text-sm hover:bg-stone-100">Limpiar</button>
                 </div>
             </div>
 

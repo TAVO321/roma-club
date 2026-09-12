@@ -2,10 +2,12 @@
 import { ref, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
+import AppIcon from '../../Components/AppIcon.vue';
+import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 
-const props = defineProps({ products: Object, filters: Object });
+const props = defineProps({ products: Object, filters: Object, brands: Array, categories: Array });
 
 const { money } = useMoney();
 
@@ -18,11 +20,23 @@ watch(search, () => {
     }, 350);
 });
 
+const confirmState = ref({ open: false, message: '', action: null });
+function askConfirm(message, action) {
+    confirmState.value = { open: true, message, action };
+}
+function runConfirm() {
+    confirmState.value.action?.();
+    confirmState.value.open = false;
+}
+function cancelConfirm() {
+    confirmState.value = { open: false, message: '', action: null };
+}
+
 function totalStock(p) { return Object.values(p.sizes ?? {}).reduce((a, b) => a + Number(b), 0); }
 function destroy(p) {
-    if (confirm('¿Eliminar «' + p.name + '»?')) {
+    askConfirm(`¿Eliminar «${p.name}»? Esta acción no se puede deshacer.`, () => {
         router.delete(route('admin.products.destroy', p.id));
-    }
+    });
 }
 
 const restockOpen = ref(false);
@@ -71,6 +85,18 @@ function submitCat() {
     catForm.post(route('admin.catalog.categories.store'), {
         preserveState: true,
         onSuccess: () => { catForm.reset(); catModalOpen.value = false; },
+    });
+}
+
+function destroyBrand(b) {
+    askConfirm(`¿Eliminar la marca «${b.name}»? Solo se puede si no tiene productos.`, () => {
+        router.delete(route('admin.catalog.brands.destroy', b.id), { preserveScroll: true });
+    });
+}
+
+function destroyCategory(c) {
+    askConfirm(`¿Eliminar la categoría «${c.name}»? Solo se puede si no está en uso.`, () => {
+        router.delete(route('admin.catalog.categories.destroy', c.id), { preserveScroll: true });
     });
 }
 </script>
@@ -202,6 +228,16 @@ function submitCat() {
                         <button @click="brandModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
                         <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-bordeaux px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-bordeaux-dark">Agregar</button>
                     </div>
+                    <div v-if="brands.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
+                        <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Marcas existentes</p>
+                        <div v-for="b in brands" :key="b.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
+                            <span class="truncate text-sm text-stone-700">{{ b.name }}</span>
+                            <button @click="destroyBrand(b)" aria-label="Eliminar marca {{ b.name }}"
+                                    class="rounded-full p-1.5 text-stone-400 transition hover:bg-bordeaux/10 hover:text-bordeaux">
+                                <AppIcon name="trash" size="h-4 w-4" />
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -218,8 +254,21 @@ function submitCat() {
                         <button @click="catModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
                         <button @click="submitCat" :disabled="catForm.processing" class="rounded-full bg-bordeaux px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-bordeaux-dark">Agregar</button>
                     </div>
+                    <div v-if="categories.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
+                        <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Categorías existentes</p>
+                        <div v-for="c in categories" :key="c.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
+                            <span class="truncate text-sm text-stone-700">{{ c.name }}</span>
+                            <button @click="destroyCategory(c)" aria-label="Eliminar categoría {{ c.name }}"
+                                    class="rounded-full p-1.5 text-stone-400 transition hover:bg-bordeaux/10 hover:text-bordeaux">
+                                <AppIcon name="trash" size="h-4 w-4" />
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <ConfirmDialog :open="confirmState.open" title="Eliminar" :message="confirmState.message"
+                           @confirm="runConfirm" @cancel="cancelConfirm" />
         </div>
     </StoreLayout>
 </template>

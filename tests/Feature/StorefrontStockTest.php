@@ -119,6 +119,34 @@ class StorefrontStockTest extends TestCase
     }
 
     #[Test]
+    public function filtra_productos_por_talla_disponible(): void
+    {
+        $talla40 = $this->makeProduct(['40' => 2, '41' => 0]);
+        $this->makeProduct(['41' => 3]);
+        $this->makeProduct(['XS' => 2]);
+
+        $this->get(route('products.index', ['size' => '40']))
+            ->assertInertia(fn ($page) => $page
+                ->component('Catalog/Index')
+                ->has('products.data', 1)
+                ->where('products.data.0.id', $talla40->id));
+    }
+
+    #[Test]
+    public function las_tallas_del_filtro_incluyen_ninos_y_adultos(): void
+    {
+        $this->makeProduct(['40' => 2]);
+
+        $this->get(route('products.index'))
+            ->assertInertia(fn ($page) => $page
+                ->component('Catalog/Index')
+                ->where('sizes', fn ($sizes) => $sizes->contains('18')
+                    && $sizes->contains('28')
+                    && $sizes->contains('40')
+                    && $sizes->contains('47')));
+    }
+
+    #[Test]
     public function el_tope_sin_medida_usa_el_stock_total(): void
     {
         $product = $this->makeProduct(['S' => 2, 'L' => 3]);

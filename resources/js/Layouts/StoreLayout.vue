@@ -21,7 +21,12 @@ function logout() {
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
                 <div class="flex items-center gap-6">
                     <Link :href="route('home')" class="flex items-center gap-2 text-xl font-black tracking-tight font-display">
-                        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-ivory">RC</span>
+                        <svg viewBox="0 0 64 64" class="h-8 w-8 shrink-0" aria-hidden="true">
+                            <rect width="64" height="64" rx="14" fill="#1c1917" />
+                            <text x="32" y="43" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="900" text-anchor="middle">
+                                <tspan fill="#fffefc">R</tspan><tspan fill="#8a3441">C</tspan>
+                            </text>
+                        </svg>
                         <span class="whitespace-nowrap text-xl font-black tracking-tight font-display">ROMA <span class="text-bordeaux">CLUB</span></span>
                     </Link>
                     <div class="hidden items-center gap-6 text-sm font-medium uppercase tracking-wide md:flex">
@@ -103,7 +108,12 @@ function logout() {
                     <Link :href="route('products.index')" class="transition hover:text-ink">Catálogo</Link>
                 </div>
                 <p class="flex items-center gap-2">
-                    <span class="grid h-6 w-6 place-items-center rounded-md bg-ink text-xs font-black text-ivory">RC</span>
+                    <svg viewBox="0 0 64 64" class="h-6 w-6 shrink-0" aria-hidden="true">
+                            <rect width="64" height="64" rx="14" fill="#1c1917" />
+                            <text x="32" y="43" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="900" text-anchor="middle">
+                                <tspan fill="#fffefc">R</tspan><tspan fill="#8a3441">C</tspan>
+                            </text>
+                        </svg>
                     Roma Club · Zapatillas y calzados
                 </p>
             </div>
