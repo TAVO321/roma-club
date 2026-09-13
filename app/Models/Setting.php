@@ -40,9 +40,10 @@ class Setting extends Model
         static::migrateLegacyWhatsApp();
 
         $code = preg_replace('/\D+/', '', (string) static::get('whatsapp_code', config('services.whatsapp.code', '+591')));
-        $number = preg_replace('/\D+/', '', (string) static::get('whatsapp_number', config('services.whatsapp.number', '63951262')));
 
-        return $code.$number;
+        $rawNumber = preg_replace('/\D+/', '', (string) static::get('whatsapp_number', config('services.whatsapp.number', '63951262')));
+
+        return $code.static::normalizeNumber($rawNumber, $code);
     }
 
     /**

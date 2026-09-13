@@ -49,6 +49,15 @@ class SettingsTest extends TestCase
     }
 
     #[Test]
+    public function whatsapp_number_no_duplica_el_codigo_cuando_el_numero_lo_incluye(): void
+    {
+        Setting::set('whatsapp_code', '+591');
+        Setting::set('whatsapp_number', '59163951262');
+
+        $this->assertSame('59163951262', Setting::whatsappNumber());
+    }
+
+    #[Test]
     public function valida_el_formato_del_numero(): void
     {
         $this->actingAs($this->admin());
