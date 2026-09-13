@@ -52,13 +52,14 @@ class ApartadoService
     public function releaseStock(Order $order): void
     {
         foreach ($order->items as $item) {
-            if (! $item->product_id || ! $item->size) {
+            if (! $item->product_id) {
                 continue;
             }
 
+            $sizeKey = $item->size ?? '';
             $sizes = $item->product->sizes ?? [];
-            if (isset($sizes[$item->size])) {
-                $sizes[$item->size] += $item->qty;
+            if (isset($sizes[$sizeKey])) {
+                $sizes[$sizeKey] += $item->qty;
                 $item->product->update(['sizes' => $sizes]);
             }
         }

@@ -86,9 +86,10 @@ class OrderController extends Controller
                 'image' => $item->product->image,
             ]);
 
+            $sizeKey = $item->size ?? '';
             $sizes = $item->product->sizes ?? [];
-            if ($item->size && isset($sizes[$item->size])) {
-                $sizes[$item->size] = max(0, $sizes[$item->size] - $item->qty);
+            if (isset($sizes[$sizeKey])) {
+                $sizes[$sizeKey] = max(0, $sizes[$sizeKey] - $item->qty);
                 $item->product->update(['sizes' => $sizes]);
             }
         }
@@ -139,10 +140,11 @@ class OrderController extends Controller
         $order->load('items');
 
         foreach ($order->items as $item) {
-            if ($item->product_id && $item->size) {
+            if ($item->product_id) {
+                $sizeKey = $item->size ?? '';
                 $sizes = $item->product->sizes ?? [];
-                if (isset($sizes[$item->size])) {
-                    $sizes[$item->size] += $item->qty;
+                if (isset($sizes[$sizeKey])) {
+                    $sizes[$sizeKey] += $item->qty;
                     $item->product->update(['sizes' => $sizes]);
                 }
             }
