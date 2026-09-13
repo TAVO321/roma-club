@@ -102,6 +102,27 @@ class NoSizeStockTest extends TestCase
     }
 
     #[Test]
+    public function agregar_al_carrito_sin_enviar_el_campo_medida_se_trata_como_sin_medida(): void
+    {
+        $product = $this->makeNoSizeProduct(5);
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $this->post(route('cart.store'), ['product_id' => $product->id, 'size' => '', 'qty' => 1])
+            ->assertSessionHas('success');
+
+        $this->post(route('cart.store'), ['product_id' => $product->id, 'qty' => 2])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseCount('cart_items', 1);
+        $this->assertDatabaseHas('cart_items', [
+            'product_id' => $product->id,
+            'size' => null,
+            'qty' => 3,
+        ]);
+    }
+
+    #[Test]
     public function expirar_un_apartado_sin_medida_libera_el_stock(): void
     {
         $product = $this->makeNoSizeProduct(5);

@@ -71,7 +71,7 @@ class CartController extends Controller
 
         $product = Product::available()->findOrFail($data['product_id']);
 
-        $stock = $data['size'] ? $product->stockFor($data['size']) : $product->totalStock();
+        $stock = ! empty($data['size']) ? $product->stockFor($data['size']) : $product->totalStock();
 
         if ($stock < 1) {
             return back()->with('error', 'Esa medida no tiene stock disponible.');
@@ -81,7 +81,7 @@ class CartController extends Controller
             return back()->with('error', "Solo hay {$stock} unidades de «{$product->name}» en stock.");
         }
 
-        $this->cart->add($product, $data['size'] ?: null, $data['qty']);
+        $this->cart->add($product, $data['size'] ?? null, $data['qty']);
 
         return redirect()->back()->with('success', 'Agregado al carrito.');
     }
