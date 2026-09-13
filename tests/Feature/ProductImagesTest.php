@@ -106,6 +106,39 @@ class ProductImagesTest extends TestCase
     }
 
     #[Test]
+    public function rechaza_urls_de_imagen_que_no_sean_http_ni_storage(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.products.store'), $this->payload([
+            'images' => [
+                'blob:http://localhost:8000/producto/blob.jpg',
+                'data:image/png;base64,iVBORw0KGgo',
+            ],
+        ]))->assertSessionHasErrors(['images.0', 'images.1']);
+
+        $this->assertDatabaseCount('products', 0);
+    }
+
+    #[Test]
+    public function acepta_urls_https_y_rutas_storage_relativas(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.products.store'), $this->payload([
+            'images' => [
+                'https://picsum.photos/seed/z/600/400',
+                '/storage/productos/mi-imagen.jpg',
+            ],
+        ]))->assertRedirect();
+
+        $product = Product::where('name', 'Artículo Galería')->first();
+
+        $this->assertSame('https://picsum.photos/seed/z/600/400', $product->image);
+        $this->assertCount(2, $product->images);
+    }
+
+    #[Test]
     public function update_sincroniza_categorias_y_precio_anterior(): void
     {
         $this->actingAs($this->admin());

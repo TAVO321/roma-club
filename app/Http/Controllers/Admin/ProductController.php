@@ -139,9 +139,9 @@ class ProductController extends Controller
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0'],
-            'image' => ['nullable', 'url'],
+            'image' => ['nullable', $this->imageUrlRule()],
             'images' => ['nullable', 'array'],
-            'images.*' => ['nullable', 'url'],
+            'images.*' => ['nullable', $this->imageUrlRule()],
             'gallery' => ['nullable', 'array'],
             'sizes' => ['nullable', 'array'],
             'active' => ['nullable', 'boolean'],
@@ -165,6 +165,29 @@ class ProductController extends Controller
         unset($data['brand']);
 
         return $data;
+    }
+
+    /**
+     * Valida que una URL de imagen sea http(s) o una ruta relativa /storage.
+     * Rechaza esquemas inseguros como blob: o data:.
+     */
+    private function imageUrlRule(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            if (is_string($value) && trim($value) === '') {
+                return;
+            }
+
+            $valid = is_string($value) && (
+                str_starts_with($value, '/storage')
+                || str_starts_with($value, 'http://')
+                || str_starts_with($value, 'https://')
+            );
+
+            if (! $valid) {
+                $fail('El campo '.$attribute.' debe ser una URL http(s) o una ruta /storage.');
+            }
+        };
     }
 
     /**
