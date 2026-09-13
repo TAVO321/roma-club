@@ -20,14 +20,13 @@ class Product extends Model
 
     protected $fillable = [
         'name', 'slug', 'brand_id', 'category_id', 'gender', 'color', 'description',
-        'price', 'compare_at_price', 'image', 'gallery', 'sizes',
+        'price', 'compare_at_price', 'image', 'sizes',
         'stock_total', 'active', 'featured',
     ];
 
     protected function casts(): array
     {
         return [
-            'gallery' => 'array',
             'sizes' => 'array',
             'stock_total' => 'integer',
             'active' => 'boolean',

@@ -157,6 +157,7 @@ class CouponTest extends TestCase
         $this->assertDatabaseHas('orders', [
             'user_id' => $user->id,
             'coupon_id' => $coupon->id,
+            'coupon_code' => 'OFERTA20',
             'discount' => 20.0,
             'total' => 80.0,
         ]);

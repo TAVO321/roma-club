@@ -142,7 +142,6 @@ class ProductController extends Controller
             'image' => ['nullable', $this->imageUrlRule()],
             'images' => ['nullable', 'array'],
             'images.*' => ['nullable', $this->imageUrlRule()],
-            'gallery' => ['nullable', 'array'],
             'sizes' => ['nullable', 'array'],
             'active' => ['nullable', 'boolean'],
             'featured' => ['nullable', 'boolean'],

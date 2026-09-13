@@ -25,7 +25,7 @@ class Order extends Model
 
     public const APARTADO_DIAS = 2;
 
-    protected $fillable = ['code', 'user_id', 'status', 'total', 'discount', 'coupon_id', 'expires_at', 'notes'];
+    protected $fillable = ['code', 'user_id', 'status', 'total', 'discount', 'coupon_id', 'coupon_code', 'expires_at', 'notes'];
 
     protected function casts(): array
     {

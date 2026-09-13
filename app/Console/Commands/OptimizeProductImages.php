@@ -24,10 +24,6 @@ class OptimizeProductImages extends Command
                 $product->image,
             ];
 
-            foreach ($product->gallery ?? [] as $galleryUrl) {
-                $urls[] = is_string($galleryUrl) ? $galleryUrl : ($galleryUrl['url'] ?? null);
-            }
-
             foreach ($product->images as $image) {
                 $urls[] = $image->url;
             }

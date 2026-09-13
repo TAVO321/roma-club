@@ -68,6 +68,7 @@ class OrderController extends Controller
             'total' => round(max(0, $total - $discount), 2),
             'discount' => $discount,
             'coupon_id' => $coupon?->id,
+            'coupon_code' => $coupon?->code,
             'notes' => $notes ?: null,
             'expires_at' => now()->addDays(Order::APARTADO_DIAS),
         ]);

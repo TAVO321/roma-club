@@ -29,11 +29,9 @@ const catOpen = ref(false);
 const imageRows = ref(
     props.product?.images?.length
         ? props.product.images.map((i) => i.url)
-        : props.product?.gallery?.length
-            ? props.product.gallery
-            : props.product?.image
-                ? [props.product.image]
-                : [],
+        : props.product?.image
+            ? [props.product.image]
+            : [],
 );
 
 function addImage() { imageRows.value.push(''); }
