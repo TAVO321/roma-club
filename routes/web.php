@@ -24,7 +24,8 @@ Route::get('/talles', [SiteController::class, 'talles'])->name('talles');
 Route::get('/ayuda', [SiteController::class, 'ayuda'])->name('ayuda');
 Route::get('/favoritos', [SiteController::class, 'favorites'])->name('favorites');
 Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
-Route::get('/api/recientes', [SiteController::class, 'recentData']);
+Route::post('/api/favoritos/{product}', [SiteController::class, 'toggleFavorite'])
+    ->name('favorites.toggle')->middleware('auth');
 
 Route::post('/catalogo/{product}/resenas', [ReviewController::class, 'store'])
     ->name('reviews.store')->middleware(['auth', 'throttle:10,1']);

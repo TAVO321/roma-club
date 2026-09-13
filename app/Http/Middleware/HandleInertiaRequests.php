@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Favorite;
 use App\Models\Setting;
 use App\Services\CartService;
 use Illuminate\Http\Request;
@@ -25,6 +26,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'favorites' => $request->user()
+                ? Favorite::where('user_id', $request->user()->id)->pluck('product_id')->all()
+                : [],
             'cart' => [
                 'count' => $request->user() || $request->hasSession()
                     ? $cart->count()

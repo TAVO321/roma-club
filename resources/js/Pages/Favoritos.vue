@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
 import { useFavorites } from '../composables/useLocal';
@@ -9,6 +9,7 @@ const { favorites, toggleFav } = useFavorites();
 const products = ref([]);
 const loading = ref(true);
 const empty = ref(false);
+const isUser = () => Boolean(usePage().props.auth?.user);
 
 async function load() {
     const ids = favorites.value;
@@ -39,9 +40,9 @@ watch(favorites, load, { deep: true });
 <template>
     <StoreLayout>
         <div class="mx-auto max-w-5xl px-4 py-10">
-            <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Guardados en tu navegador</p>
+            <p class="text-xs font-bold uppercase tracking-widest text-stone-400">{{ isUser() ? 'Guardados en tu cuenta' : 'Guardados en tu navegador' }}</p>
             <h1 class="text-4xl font-black tracking-tight">Mis favoritos</h1>
-            <p class="mt-1 text-sm text-stone-500">Se guardan en tu navegador para acceder rápido.</p>
+            <p class="mt-1 text-sm text-stone-500">{{ isUser() ? 'Se guardan en tu cuenta, así no los perdés al cambiar de dispositivo.' : 'Se guardan en tu navegador para acceder rápido.' }}</p>
 
             <p v-if="loading" class="mt-10 text-center text-stone-500">Cargando…</p>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Favorite;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,29 @@ class SiteController extends Controller
     public function favorites(): Response
     {
         return Inertia::render('Favoritos');
+    }
+
+    /**
+     * Marca o desmarca un producto como favorito del usuario logueado.
+     */
+    public function toggleFavorite(Request $request, Product $product): JsonResponse
+    {
+        $favorite = Favorite::where('user_id', $request->user()->id)
+            ->where('product_id', $product->id)
+            ->first();
+
+        if ($favorite) {
+            $favorite->delete();
+            $favorited = false;
+        } else {
+            Favorite::create([
+                'user_id' => $request->user()->id,
+                'product_id' => $product->id,
+            ]);
+            $favorited = true;
+        }
+
+        return response()->json(['favorited' => $favorited]);
     }
 
     /**
