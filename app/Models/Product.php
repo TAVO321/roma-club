@@ -9,10 +9,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
     use HasFactory;
+
+    /** Vías del disco público pendientes de borrar cuando se elimina el producto. */
+    private static array $deletingPaths = [];
 
     protected $fillable = [
         'name', 'slug', 'brand_id', 'category_id', 'gender', 'color', 'description',
@@ -115,9 +119,36 @@ class Product extends Model
             Cache::forget('catalog.home.v2');
         });
 
-        static::deleted(function () {
+        static::deleting(function (Product $product) {
+            $paths = [];
+
+            foreach ($product->images as $image) {
+                if ($path = ImageOptimizer::diskPathFromUrl($image->url)) {
+                    $paths[] = $path;
+                }
+            }
+
+            if ($product->image && ($path = ImageOptimizer::diskPathFromUrl($product->image))) {
+                $paths[] = $path;
+            }
+
+            self::$deletingPaths[$product->id] = $paths;
+        });
+
+        static::deleted(function (Product $product) {
             Cache::forget('catalog.filters.v2');
             Cache::forget('catalog.home.v2');
+
+            $paths = self::$deletingPaths[$product->id] ?? [];
+            unset(self::$deletingPaths[$product->id]);
+
+            foreach ($paths as $path) {
+                $files = [$path];
+                foreach (ImageOptimizer::WIDTHS as $width) {
+                    $files[] = ImageOptimizer::variantPath($path, $width);
+                }
+                Storage::disk('public')->delete($files);
+            }
         });
     }
 
