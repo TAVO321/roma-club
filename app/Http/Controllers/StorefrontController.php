@@ -49,6 +49,8 @@ class StorefrontController extends Controller
                 'colors' => Product::available()->whereNotNull('color')->where('color', '!=', '')
                     ->distinct()->orderBy('color')->pluck('color')->all(),
                 'sizes' => $sizes,
+                'brands' => Brand::orderBy('name')->pluck('name')->all(),
+                'categories' => Category::orderBy('name')->pluck('name')->all(),
             ];
         });
     }
@@ -139,8 +141,8 @@ class StorefrontController extends Controller
         return Inertia::render('Catalog/Index', [
             'products' => $products,
             'filters' => $request->only(['search', 'brand', 'category', 'gender', 'color', 'size', 'sort', 'dir']),
-            'brands' => Brand::orderBy('name')->pluck('name')->all(),
-            'categories' => Category::orderBy('name')->pluck('name')->all(),
+            'brands' => $catalogFilters['brands'],
+            'categories' => $catalogFilters['categories'],
             'genders' => $catalogFilters['genders'],
             'colors' => $catalogFilters['colors'],
             'sizes' => $catalogFilters['sizes'],

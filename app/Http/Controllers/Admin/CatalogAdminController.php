@@ -8,9 +8,16 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CatalogAdminController extends Controller
 {
+    private function forgetCatalogCaches(): void
+    {
+        Cache::forget('catalog.filters.v2');
+        Cache::forget('catalog.home.v2');
+    }
+
     public function storeBrand(Request $request): RedirectResponse
     {
         $name = $request->validate([
@@ -22,6 +29,7 @@ class CatalogAdminController extends Controller
         }
 
         Brand::create(['name' => $name]);
+        $this->forgetCatalogCaches();
 
         return back()->with('success', "Marca «{$name}» agregada.");
     }
@@ -33,6 +41,7 @@ class CatalogAdminController extends Controller
         }
 
         $brand->delete();
+        $this->forgetCatalogCaches();
 
         return back()->with('success', 'Marca eliminada.');
     }
@@ -48,6 +57,7 @@ class CatalogAdminController extends Controller
         }
 
         Category::create(['name' => $name]);
+        $this->forgetCatalogCaches();
 
         return back()->with('success', "Categoría «{$name}» agregada.");
     }
@@ -59,6 +69,7 @@ class CatalogAdminController extends Controller
         }
 
         $category->delete();
+        $this->forgetCatalogCaches();
 
         return back()->with('success', 'Categoría eliminada.');
     }

@@ -34,16 +34,62 @@ const images = computed(() => {
         : [];
 });
 
-const mainImage = ref(galleryItems.value.length
-    ? images.value[0]?.url || props.product?.image_large || props.product?.image || ''
-    : props.product?.image_large || props.product?.image || '');
+const currentImageIndex = ref(0);
+
+const mainImage = computed(() => {
+    if (images.value.length) {
+        return images.value[currentImageIndex.value]?.url || props.product?.image_large || props.product?.image || '';
+    }
+    return props.product?.image_large || props.product?.image || '';
+});
+
+function setImage(url) {
+    const idx = images.value.findIndex((i) => i.url === url);
+    if (idx !== -1) {
+        currentImageIndex.value = idx;
+    }
+}
+
+function prevImage() {
+    if (images.value.length < 2) return;
+    currentImageIndex.value = (currentImageIndex.value - 1 + images.value.length) % images.value.length;
+}
+
+function nextImage() {
+    if (images.value.length < 2) return;
+    currentImageIndex.value = (currentImageIndex.value + 1) % images.value.length;
+}
+
+const swipeStartX = ref(0);
+const swipeStartY = ref(0);
+const swipeActive = ref(false);
+
+function onSwipeStart(e) {
+    if (images.value.length < 2) return;
+    const touch = e.touches?.[0] ?? e;
+    swipeStartX.value = touch.clientX;
+    swipeStartY.value = touch.clientY;
+    swipeActive.value = true;
+}
+
+function onSwipeEnd(e) {
+    if (!swipeActive.value) return;
+    swipeActive.value = false;
+    const touch = e.changedTouches?.[0] ?? e;
+    const dx = touch.clientX - swipeStartX.value;
+    const dy = touch.clientY - swipeStartY.value;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) {
+            nextImage();
+        } else {
+            prevImage();
+        }
+    }
+}
+
 const seoDesc = computed(() => (props.product?.description || `Comprá ${props.product?.name} en Roma Club.`)
     .replace(/\s+/g, ' ')
     .slice(0, 160));
-
-function setImage(url) {
-    mainImage.value = url;
-}
 
 const zoomOpen = ref(false);
 const zoomRef = ref(null);
@@ -158,6 +204,13 @@ function onKeydown(event) {
     if (event.key === 'Escape' && zoomOpen.value) {
         closeZoom();
     }
+    if (!zoomOpen.value && images.value.length > 1) {
+        if (event.key === 'ArrowLeft') {
+            prevImage();
+        } else if (event.key === 'ArrowRight') {
+            nextImage();
+        }
+    }
 }
 
 onMounted(() => {
@@ -238,12 +291,30 @@ function submitReview() {
             <div class="grid gap-8 lg:grid-cols-2">
                 <div>
                     <div class="relative overflow-hidden rounded-2xl border border-stone-200 bg-ivory shadow-sm">
-                        <button type="button" @click="openZoom" class="block w-full cursor-zoom-in" aria-label="Ampliar imagen">
-                            <img :src="mainImage" :alt="product.name" fetchpriority="high" decoding="async" class="aspect-square w-full object-cover" />
-                        </button>
+                        <div class="relative select-none"
+                             @touchstart.passive="onSwipeStart" @touchend="onSwipeEnd">
+                            <button type="button" @click="openZoom" class="block w-full cursor-zoom-in" aria-label="Ampliar imagen">
+                                <img :src="mainImage" :alt="product.name" fetchpriority="high" decoding="async" class="aspect-square w-full object-cover" />
+                            </button>
+                            <button v-if="images.length > 1" @click.stop="prevImage"
+                                    class="absolute left-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-ink/50 text-ivory backdrop-blur transition hover:bg-ink/70 sm:h-10 sm:w-10"
+                                    aria-label="Imagen anterior">
+                                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            <button v-if="images.length > 1" @click.stop="nextImage"
+                                    class="absolute right-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-ink/50 text-ivory backdrop-blur transition hover:bg-ink/70 sm:h-10 sm:w-10"
+                                    aria-label="Imagen siguiente">
+                                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                            <div v-if="images.length > 1" class="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+                                <span v-for="(_, i) in images" :key="i"
+                                      class="h-1.5 rounded-full transition-all"
+                                      :class="i === currentImageIndex ? 'w-4 bg-ivory' : 'w-1.5 bg-ivory/50'"></span>
+                            </div>
+                        </div>
                         <button @click="toggleFav(product.id)"
                                 :class="isFav(product.id) ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
-                                class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow-lg"
+                                class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow-lg z-20"
                                 :title="isFav(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
                                 :aria-label="isFav(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'">
                             <AppIcon name="heart" :filled="isFav(product.id)" />
@@ -252,7 +323,7 @@ function submitReview() {
                     <div v-if="images.length > 1" class="mt-3 flex flex-wrap gap-2">
                         <button v-for="(img, i) in images" :key="i" type="button" @click="setImage(img.url)"
                                 class="overflow-hidden rounded-lg border transition"
-                                :class="mainImage === img.url ? 'border-ink ring-2 ring-ink' : 'border-stone-200 opacity-80 hover:opacity-100'">
+                                :class="currentImageIndex === i ? 'border-ink ring-2 ring-ink' : 'border-stone-200 opacity-80 hover:opacity-100'">
                             <img :src="img.thumb_url || img.url" :alt="`${product.name} ${i + 1}`" loading="lazy" decoding="async" class="h-16 w-16 object-cover" />
                         </button>
                     </div>
