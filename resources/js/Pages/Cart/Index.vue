@@ -70,19 +70,19 @@ function pedirWhatsapp() {
 
             <template v-else>
                 <div class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-ivory shadow-sm">
-                    <div v-for="item in items" :key="item.id" class="flex items-center gap-4 p-4">
-                        <img :src="item.image" :alt="item.name" loading="lazy" decoding="async" class="h-20 w-20 rounded-xl bg-stone-100 object-cover" />
-                        <div class="flex-1">
+                    <div v-for="item in items" :key="item.id" class="flex flex-wrap items-center gap-4 p-4">
+                        <img :src="item.image" :alt="item.name" loading="lazy" decoding="async" class="h-20 w-20 shrink-0 rounded-xl bg-stone-100 object-cover" />
+                        <div class="min-w-0 flex-1">
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ item.brand }}{{ item.size ? ` · Medida ${item.size}` : '' }}</p>
                             <p class="font-bold">{{ item.name }}</p>
                             <p class="text-sm font-black">{{ money(item.line_total) }}</p>
                             <p v-if="item.stock < item.qty" class="text-xs text-bordeaux">Solo quedan {{ item.stock }} en stock</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="ml-auto flex shrink-0 items-center gap-2">
                             <select :value="item.qty" @change="update(item, $event.target.value)" class="w-20 rounded-lg border border-stone-300 px-2 py-1.5 font-bold">
                                 <option v-for="n in Math.max(1, item.stock)" :key="n" :value="n">{{ n }}</option>
                             </select>
-                            <button @click="remove(item)" class="rounded-lg border border-stone-300 p-2 text-stone-500 transition hover:border-bordeaux hover:text-bordeaux" title="Quitar" aria-label="Quitar del carrito">
+                            <button type="button" @click="remove(item)" class="rounded-lg border border-stone-300 p-2 text-stone-500 transition hover:border-bordeaux hover:text-bordeaux" title="Quitar" aria-label="Quitar del carrito">
                                 <AppIcon name="trash" size="h-4 w-4" />
                             </button>
                         </div>
@@ -110,12 +110,12 @@ function pedirWhatsapp() {
                                 <span>
                                     {{ coupon.code }} — {{ coupon.type === 'percent' ? coupon.value + '%' : money(coupon.value) }} de descuento
                                 </span>
-                                <button @click="removeCoupon" class="text-xs underline hover:text-green-900">Quitar</button>
+                                <button type="button" @click="removeCoupon" class="text-xs underline hover:text-green-900">Quitar</button>
                             </div>
-                            <div v-else class="flex gap-2">
+                            <div v-else class="flex flex-wrap gap-2">
                                 <input v-model="code" type="text" placeholder="EJ: BIENVENIDA10"
-                                       class="flex-1 rounded-xl border border-stone-300 px-3 font-bold uppercase focus:border-ink focus:ring-black" />
-                                <button @click="applyCoupon" class="rounded-xl border border-stone-300 px-4 font-bold transition hover:border-ink">Aplicar</button>
+                                       class="min-w-0 flex-1 rounded-xl border border-stone-300 px-3 font-bold uppercase focus:border-ink focus:ring-black" />
+                                <button type="button" @click="applyCoupon" class="shrink-0 rounded-xl border border-stone-300 px-4 font-bold transition hover:border-ink">Aplicar</button>
                             </div>
                         </div>
 
@@ -124,7 +124,7 @@ function pedirWhatsapp() {
                             <textarea v-model="notes" rows="2" placeholder="Ej: retiro el sábado a las 11hs, necesito el 38 de la Hoka Clifton..."
                                       class="w-full rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
                         </div>
-                        <button @click="apartar" class="mt-3 w-full rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">
+                        <button type="button" @click="apartar" class="mt-3 w-full rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">
                             Apartar artículos (sin pagar)
                         </button>
                         <p class="mt-2 text-center text-xs text-stone-500">Tu apartado dura 48 h. Podés tener hasta 3 activos.</p>
