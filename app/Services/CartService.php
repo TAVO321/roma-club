@@ -16,6 +16,12 @@ class CartService
 
     private const COUPON_SESSION_KEY = 'roma_coupon_code';
 
+    private ?Collection $itemsCache = null;
+
+    private bool $couponResolved = false;
+
+    private ?Coupon $couponCache = null;
+
     public function __construct(private Request $request) {}
 
     /* ------------------------------------------------------------------ */
@@ -39,15 +45,17 @@ class CartService
 
     public function items(): Collection
     {
-        $query = CartItem::with('product')->whereNotNull('product_id');
-
-        if ($user = $this->request->user()) {
-            $query->where('user_id', $user->id);
-        } else {
-            $query->where('token', $this->token());
+        if ($this->itemsCache !== null) {
+            return $this->itemsCache;
         }
 
-        return $query->orderBy('id')->get();
+        return $this->itemsCache = CartItem::query()
+            ->with('product.brandRel')
+            ->whereNotNull('product_id')
+            ->when($this->request->user(), fn ($q, $user) => $q->where('user_id', $user->id))
+            ->unless($this->request->user(), fn ($q) => $q->where('token', $this->token()))
+            ->orderBy('id')
+            ->get();
     }
 
     public function count(): int
@@ -99,22 +107,27 @@ class CartService
             ]);
         }
 
+        $this->itemsCache = null;
+
         return $item;
     }
 
     public function update(CartItem $item, int $qty): void
     {
         $item->update(['qty' => max(1, $qty)]);
+        $this->itemsCache = null;
     }
 
     public function remove(CartItem $item): void
     {
         $item->delete();
+        $this->itemsCache = null;
     }
 
     public function clear(): void
     {
         $this->items()->each->delete();
+        $this->itemsCache = null;
     }
 
     /* ------------------------------------------------------------------ */
@@ -130,14 +143,16 @@ class CartService
 
     public function coupon(): ?Coupon
     {
-        $code = $this->couponCode();
-        if (! $code) {
-            return null;
+        if (! $this->couponResolved) {
+            $this->couponResolved = true;
+
+            $code = $this->couponCode();
+            $coupon = $code ? Coupon::where('code', $code)->first() : null;
+
+            $this->couponCache = $coupon?->isValid() ? $coupon : null;
         }
 
-        $coupon = Coupon::where('code', $code)->first();
-
-        return $coupon?->isValid() ? $coupon : null;
+        return $this->couponCache;
     }
 
     /**
@@ -173,12 +188,15 @@ class CartService
 
         session()->put(self::COUPON_SESSION_KEY, $code);
 
+        $this->couponResolved = false;
+
         return [true, 'Cupón aplicado.'];
     }
 
     public function removeCoupon(): void
     {
         session()->forget(self::COUPON_SESSION_KEY);
+        $this->couponResolved = false;
     }
 
     public function discount(): float

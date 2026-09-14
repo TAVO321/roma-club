@@ -12,7 +12,7 @@ class ApartadoService
      */
     public function expireOverdue(): int
     {
-        $orders = Order::with('items')
+        $orders = Order::with('items.product')
             ->where('status', Order::STATUS_APARTADO)
             ->where('expires_at', '<', now())
             ->get();

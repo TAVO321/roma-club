@@ -17,8 +17,8 @@ class CustomerNoteFactory extends Factory
     {
         return [
             'item' => fake()->words(3, true),
-            'brand' => fake()->randomElement(['Tigre', 'Pavco', '3M', 'Trans Electric', 'Corven']),
-            'quantity' => fake()->optional()->randomElement(['1 un', '2 un', '3 rollos', 'pack x 10']),
+            'brand' => fake()->randomElement(['Hoka', 'Crispi', 'Li-Ning', 'Columbia', 'Merrell']),
+            'quantity' => fake()->optional()->randomElement(['1 par', '2 pares', 'talle 38', 'talle 41']),
             'contact' => fake()->optional()->name(),
             'note' => fake()->optional()->sentence(),
             'status' => CustomerNote::STATUS_PENDIENTE,

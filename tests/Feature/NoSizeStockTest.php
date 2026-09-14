@@ -68,6 +68,29 @@ class NoSizeStockTest extends TestCase
     }
 
     #[Test]
+    public function si_el_stock_se_agota_entre_el_carrito_y_el_checkout_el_apartado_se_cancela(): void
+    {
+        $product = $this->makeNoSizeProduct(2);
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $this->post(route('cart.store'), ['product_id' => $product->id, 'size' => '', 'qty' => 2])
+            ->assertRedirect();
+
+        $sizes = $product->sizes;
+        $sizes[''] = 1;
+        $product->update(['sizes' => $sizes]);
+
+        $this->post(route('orders.create'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('error', fn (string $msg) => str_contains($msg, 'Stock insuficiente'));
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('cart_items', 1);
+        $this->assertSame(1, $product->fresh()->stockFor(''));
+    }
+
+    #[Test]
     public function cancelar_un_apartado_sin_medida_devuelve_el_stock(): void
     {
         $product = $this->makeNoSizeProduct(5);

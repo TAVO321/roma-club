@@ -67,11 +67,11 @@ function badge(status) {
             <form class="mt-6 rounded-2xl border border-stone-200 bg-ivory p-5" @submit.prevent="add">
                 <p class="mb-3 text-sm font-bold">Registrar pedido de cliente</p>
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                    <input v-model="form.item" required type="text" placeholder="Artículo pedido (ej: Teflón 1/2') *"
+                    <input v-model="form.item" required type="text" placeholder="Artículo pedido (ej: Zapatilla impermeable) *"
                            class="rounded-xl border-stone-300 bg-bone" />
-                    <input v-model="form.brand" type="text" placeholder="Marca (ej: Tigre)"
+                    <input v-model="form.brand" type="text" placeholder="Marca (ej: Hoka)"
                            class="rounded-xl border-stone-300 bg-bone" />
-                    <input v-model="form.quantity" type="text" placeholder="Cantidad (ej: 3 rollos)"
+                    <input v-model="form.quantity" type="text" placeholder="Cantidad (ej: 1 par)"
                            class="rounded-xl border-stone-300 bg-bone" />
                     <input v-model="form.contact" type="text" placeholder="Quién (teléfono o nombre)"
                            class="rounded-xl border-stone-300 bg-bone" />

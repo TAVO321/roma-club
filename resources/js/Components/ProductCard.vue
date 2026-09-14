@@ -22,7 +22,7 @@ const emit = defineEmits(['toggleFav']);
           class="group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
-            <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
+            <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
         </div>
         <div class="p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ product.brand }}</p>

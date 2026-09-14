@@ -69,6 +69,31 @@ class ImageOptimizerTest extends TestCase
         $this->assertFalse($disk->exists('productos/producto-small-1200w.webp'));
     }
 
+    public function test_imagen_intermedia_omite_la_1200_sin_romper_la_url_del_producto(): void
+    {
+        if (! $this->magickAvailable()) {
+            $this->markTestSkipped('ImageMagick no está disponible en este entorno.');
+        }
+
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+
+        $source = tempnam(sys_get_temp_dir(), 'romamid').'.jpg';
+        exec('magick '.escapeshellarg(dirname(__DIR__).'/fixtures/wide.jpg').' -resize 800x '.escapeshellarg($source).' 2>/dev/null');
+        $disk->put('productos/producto-mid.jpg', file_get_contents($source));
+        @unlink($source);
+
+        ImageOptimizer::optimize('productos/producto-mid.jpg');
+
+        $this->assertTrue($disk->exists('productos/producto-mid-480w.webp'));
+        $this->assertFalse($disk->exists('productos/producto-mid-1200w.webp'));
+
+        $url = rtrim((string) $disk->url(''), '/').'/productos/producto-mid.jpg';
+
+        $this->assertStringEndsWith('-480w.webp', ImageOptimizer::variantUrl($url, 480));
+        $this->assertSame($url, ImageOptimizer::variantUrl($url, 1200));
+    }
+
     public function test_optimize_usa_el_origen_local_sin_re_descargar(): void
     {
         if (! $this->magickAvailable()) {

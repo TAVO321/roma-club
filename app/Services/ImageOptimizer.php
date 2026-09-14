@@ -15,6 +15,9 @@ class ImageOptimizer
     /** Anchos (px) de las variantes que se generan por imagen. */
     public const WIDTHS = [480, 1200];
 
+    /** Las URLs se generan únicas por subida, así que son seguras para cache inmutable. */
+    public const CACHE_CONTROL = 'public, max-age=31536000, immutable';
+
     private const EXIST_CACHE_PREFIX = 'img.opt.v1.';
 
     public static function baseUrl(): string
@@ -50,7 +53,7 @@ class ImageOptimizer
 
     /**
      * Devuelve la URL pública de una variante si existe; si la URL no es
-     * optimizable o la variante no se generó, devuelve la original.
+     * optimizable o la variante de ese ancho no se generó, devuelve la original.
      */
     public static function variantUrl(string $url, int $width): string
     {
@@ -60,18 +63,39 @@ class ImageOptimizer
             return $url;
         }
 
-        if (! static::hasAnyVariant($path)) {
+        if (! static::variantExists($path, $width)) {
             return $url;
         }
 
         return static::baseUrl().'/'.static::variantPath($path, $width);
     }
 
-    public static function hasAnyVariant(string $path): bool
+    /**
+     * Indica si la variante de un ancho concreto existe (cacheada para siempre;
+     * los nombres de archivo son únicos por subida).
+     */
+    public static function variantExists(string $path, int $width): bool
     {
-        return (bool) Cache::rememberForever(static::EXIST_CACHE_PREFIX.Str::lower($path), function () use ($path) {
-            return Storage::disk('public')->exists(static::variantPath($path, self::WIDTHS[0]));
+        return (bool) Cache::rememberForever(static::existsCacheKey($path, $width), function () use ($path, $width) {
+            return Storage::disk('public')->exists(static::variantPath($path, $width));
         });
+    }
+
+    /**
+     * Invalida la caché de existencia de variantes de una imagen.
+     */
+    public static function forgetCache(string $path): void
+    {
+        Cache::forget(static::EXIST_CACHE_PREFIX.Str::lower($path));
+
+        foreach (self::WIDTHS as $width) {
+            Cache::forget(static::existsCacheKey($path, $width));
+        }
+    }
+
+    private static function existsCacheKey(string $path, int $width): string
+    {
+        return static::EXIST_CACHE_PREFIX.Str::lower($path).'.'.$width;
     }
 
     /**
@@ -83,7 +107,7 @@ class ImageOptimizer
      */
     public static function optimize(string $path, ?string $source = null): void
     {
-        Cache::forget(static::EXIST_CACHE_PREFIX.Str::lower($path));
+        static::forgetCache($path);
 
         $disk = Storage::disk('public');
 
@@ -102,9 +126,10 @@ class ImageOptimizer
 
         $sourceWidth = static::imageWidth($source);
 
-        $written = 0;
         foreach (self::WIDTHS as $width) {
             if ($sourceWidth !== null && $sourceWidth <= $width) {
+                Cache::forever(static::existsCacheKey($path, $width), false);
+
                 continue;
             }
 
@@ -117,19 +142,21 @@ class ImageOptimizer
             $exit = 1;
             exec($command.' 2>/dev/null', $outLines, $exit);
 
-            if ($exit === 0 && is_file($output) && filesize($output) > 0) {
-                $disk->put(static::variantPath($path, $width), file_get_contents($output));
-                $written++;
+            $exists = $exit === 0 && is_file($output) && filesize($output) > 0;
+            if ($exists) {
+                $disk->put(
+                    static::variantPath($path, $width),
+                    file_get_contents($output),
+                    ['CacheControl' => self::CACHE_CONTROL],
+                );
             }
 
             @unlink($output);
+
+            Cache::forever(static::existsCacheKey($path, $width), $disk->exists(static::variantPath($path, $width)));
         }
 
         @unlink($source);
-
-        if ($written > 0) {
-            Cache::forever(static::EXIST_CACHE_PREFIX.Str::lower($path), true);
-        }
     }
 
     private static function imageWidth(string $source): ?int

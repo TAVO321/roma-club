@@ -44,6 +44,7 @@ function moveImage(i, dir) {
 }
 
 const uploading = ref(false);
+const uploadError = ref('');
 const fileInput = ref(null);
 
 function resizeImage(file) {
@@ -68,14 +69,16 @@ function resizeImage(file) {
     });
 }
 
-async function prepareFile(file) {
-    if (file.type === 'image/jpeg' && file.size > 200 * 1024) {
-        const resized = await resizeImage(file);
-        if (resized !== file) {
-            return new File([resized], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
-        }
+const BROWSER_DECODABLE = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+function prepareFile(file) {
+    if (BROWSER_DECODABLE.includes(file.type)) {
+        return resizeImage(file).then((blob) => {
+            if (blob === file) return file;
+            return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+        });
     }
-    return file;
+    return Promise.resolve(file);
 }
 
 async function uploadFile(file) {
@@ -96,20 +99,39 @@ async function uploadImage(event) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
     if (!files.length) return;
+
     uploading.value = true;
-    const startIndex = imageRows.value.length;
-    let pending = files.length;
-    const finish = () => {
-        pending -= 1;
-        if (pending === 0) uploading.value = false;
+    uploadError.value = '';
+    const total = files.length;
+    const queue = files.slice();
+    let nextIndex = imageRows.value.length;
+    let failures = 0;
+    let done = 0;
+
+    const worker = async () => {
+        while (queue.length) {
+            const file = queue.shift();
+            const insertAt = nextIndex++;
+            try {
+                const prepared = await prepareFile(file);
+                const url = await uploadFile(prepared);
+                imageRows.value.splice(insertAt, 0, url);
+            } catch (err) {
+                failures += 1;
+            } finally {
+                done += 1;
+            }
+        }
     };
-    files.forEach((file, i) => {
-        prepareFile(file)
-            .then(uploadFile)
-            .then((url) => imageRows.value.splice(startIndex + i, 0, url))
-            .catch(() => {})
-            .finally(finish);
-    });
+
+    await Promise.all(Array.from({ length: Math.min(3, total) }, () => worker()));
+
+    uploading.value = false;
+    if (failures) {
+        uploadError.value = failures === total
+            ? 'No se pudieron subir las imágenes. Volvé a intentarlo.'
+            : `${failures} de ${total} imágenes no se pudieron subir.`;
+    }
 }
 
 const sizeRows = ref(Object.entries(props.product?.sizes ?? {}).map(([size, stock]) => ({ size, stock })));
@@ -246,6 +268,7 @@ function submit() {
                         </div>
                         <input ref="fileInput" type="file" accept="image/*" multiple class="hidden" @change="uploadImage" />
                     </div>
+                    <p v-if="uploadError" class="mt-2 text-xs font-semibold text-bordeaux" role="alert">{{ uploadError }}</p>
                     <div class="space-y-2">
                         <div v-for="(img, i) in imageRows" :key="i" class="flex items-center gap-2 rounded-xl border border-stone-200 bg-bone p-2">
                             <img v-if="img.trim()" :src="img.trim()" alt="vista previa"

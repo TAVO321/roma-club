@@ -121,7 +121,7 @@ function pedirWhatsapp() {
 
                         <div class="mt-4">
                             <label class="mb-1 block text-sm font-bold">Nota para el apartado (opcional)</label>
-                            <textarea v-model="notes" rows="2" placeholder="Ej: retiro el sábado a las 11hs, necesito 3 rollos de teflón..."
+                            <textarea v-model="notes" rows="2" placeholder="Ej: retiro el sábado a las 11hs, necesito el 38 de la Hoka Clifton..."
                                       class="w-full rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
                         </div>
                         <button @click="apartar" class="mt-3 w-full rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Favorite;
 use App\Models\Product;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -109,6 +110,7 @@ class SiteController extends Controller
             'price' => (float) $p->price,
             'compare_at_price' => $p->compare_at_price !== null ? (float) $p->compare_at_price : null,
             'image' => $p->image,
+            'image_webp' => $p->image ? ImageOptimizer::variantUrl($p->image, 480) : null,
             'slug' => $p->slug,
             'stock_total' => $p->totalStock(),
             'gender' => $p->gender,

@@ -11,6 +11,8 @@ class Setting extends Model
 
     protected $fillable = ['key', 'value'];
 
+    private const WA_MIGRATED_KEY = 'settings.wa.migrated';
+
     private static array $resolved = [];
 
     public static function get(string $key, mixed $default = null): mixed
@@ -29,6 +31,7 @@ class Setting extends Model
         static::updateOrCreate(['key' => $key], ['value' => $value]);
         static::$resolved[$key] = $value;
         Cache::forget("settings.{$key}");
+        Cache::forget(self::WA_MIGRATED_KEY);
     }
 
     /**
@@ -63,21 +66,23 @@ class Setting extends Model
 
     private static function migrateLegacyWhatsApp(): void
     {
-        if (static::query()->where('key', 'whatsapp_code')->exists()) {
+        if (Cache::get(self::WA_MIGRATED_KEY, false)) {
             return;
         }
 
         $legacy = (string) (static::query()->where('key', 'whatsapp_number')->value('value') ?? '');
 
-        if ($legacy === '') {
-            return;
+        if ($legacy !== '') {
+            $digits = preg_replace('/\D+/', '', $legacy);
+            $codeDigits = preg_replace('/\D+/', '', (string) config('services.whatsapp.code', '+591'));
+            $number = str_starts_with($digits, $codeDigits) ? substr($digits, strlen($codeDigits)) : $digits;
+
+            static::set('whatsapp_code', config('services.whatsapp.code', '+591'));
+            static::set('whatsapp_number', $number);
         }
 
-        $digits = preg_replace('/\D+/', '', $legacy);
-        $codeDigits = preg_replace('/\D+/', '', (string) config('services.whatsapp.code', '+591'));
-        $number = str_starts_with($digits, $codeDigits) ? substr($digits, strlen($codeDigits)) : $digits;
-
-        static::set('whatsapp_code', config('services.whatsapp.code', '+591'));
-        static::set('whatsapp_number', $number);
+        // Marca el chequeo como hecho: si el código no existe (BD fresca) no hay nada
+        // que migrar, y la lectura siguiente usa el cache normal de Setting::get().
+        Cache::forever(self::WA_MIGRATED_KEY, true);
     }
 }

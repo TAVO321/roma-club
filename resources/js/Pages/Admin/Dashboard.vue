@@ -10,10 +10,7 @@ const props = defineProps({
     stats: Object,
     recentOrders: Array,
     lowStock: Array,
-    expiradosAhora: Number,
 });
-
-function totalStock(p) { return Object.values(p.sizes ?? {}).reduce((a, b) => a + Number(b), 0); }
 </script>
 
 <template>
@@ -23,10 +20,6 @@ function totalStock(p) { return Object.values(p.sizes ?? {}).reduce((a, b) => a 
                 <h1 class="text-3xl font-black">Panel de administración</h1>
                 <Link :href="route('products.index')" class="text-sm text-stone-500 hover:text-ink">Ver tienda →</Link>
             </div>
-
-            <p v-if="expiradosAhora > 0" class="mt-4 rounded-2xl border border-amber-600/40 bg-amber-600/10 px-4 py-3 text-sm text-amber-700">
-                Se expiraron automáticamente {{ expiradosAhora }} apartado(s) vencido(s) y se liberó su stock.
-            </p>
 
             <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
                 <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
@@ -100,7 +93,7 @@ function totalStock(p) { return Object.values(p.sizes ?? {}).reduce((a, b) => a 
                     <div class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-ivory">
                         <div v-for="p in lowStock" :key="p.id" class="flex items-center justify-between p-3 text-sm">
                             <p class="font-semibold">{{ p.name }}</p>
-                            <span class="rounded-full bg-bordeaux/20 px-2 py-0.5 text-xs text-bordeaux-dark">{{ totalStock(p) }} en total</span>
+                            <span class="rounded-full bg-bordeaux/20 px-2 py-0.5 text-xs text-bordeaux-dark">{{ p.stock_total }} en total</span>
                         </div>
                         <p v-if="!lowStock.length" class="p-4 text-sm text-stone-500">Stock en niveles saludables.</p>
                     </div>

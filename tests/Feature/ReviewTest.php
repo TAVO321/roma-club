@@ -113,6 +113,24 @@ class ReviewTest extends TestCase
     }
 
     #[Test]
+    public function el_usuario_ve_su_resena_pendiente_sin_publicarla_otra_vez(): void
+    {
+        $product = $this->makeProduct();
+        $user = User::factory()->create();
+        $this->comprarProducto($product, $user);
+        Review::create(['product_id' => $product->id, 'user_id' => $user->id, 'rating' => 4, 'comment' => 'En revisión', 'approved' => false]);
+
+        $response = $this->actingAs($user)->get(route('products.show', $product->slug));
+
+        $response->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Catalog/Show')
+                ->where('reviewStats.count', 0)
+                ->has('reviews', 0)
+                ->where('myReview.comment', 'En revisión'));
+    }
+
+    #[Test]
     public function el_admin_puede_aprobar_una_resena(): void
     {
         $product = $this->makeProduct();

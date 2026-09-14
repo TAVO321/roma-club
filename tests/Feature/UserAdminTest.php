@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -70,5 +74,94 @@ class UserAdminTest extends TestCase
             'phone' => null,
             'role' => 'cliente',
         ])->assertSessionHasErrors('email');
+    }
+
+    #[Test]
+    public function actualiza_la_contrasena_cuando_se_provee(): void
+    {
+        $this->actingAs($this->admin());
+
+        $user = User::create(['name' => 'X', 'email' => 'x@test.com', 'password' => bcrypt('vieja'), 'role' => 'cliente']);
+
+        $this->patch(route('admin.users.update', $user), [
+            'name' => 'X',
+            'email' => 'x@test.com',
+            'phone' => null,
+            'role' => 'cliente',
+            'password' => 'nueva123',
+        ])->assertRedirect();
+
+        $user->refresh();
+
+        $this->assertTrue(Hash::check('nueva123', $user->password));
+    }
+
+    #[Test]
+    public function no_permite_autoeliminarse(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $admin))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    #[Test]
+    public function no_permite_eliminar_otro_administrador(): void
+    {
+        $admin = $this->admin();
+        $otroAdmin = User::create(['name' => 'Admin2', 'email' => 'admin2@test.com', 'password' => bcrypt('x'), 'role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $otroAdmin))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('users', ['id' => $otroAdmin->id]);
+    }
+
+    #[Test]
+    public function eliminar_usuario_libera_stock_de_apartados(): void
+    {
+        $admin = $this->admin();
+
+        $product = Product::create([
+            'name' => 'Bota',
+            'slug' => 'bota-'.uniqid(),
+            'brand' => 'Crispi',
+            'category' => 'Botas',
+            'description' => 'Test',
+            'price' => 700.0,
+            'image' => '/img/test.jpg',
+            'sizes' => ['41' => 3],
+            'active' => true,
+        ]);
+
+        $user = User::create(['name' => 'C', 'email' => 'c@test.com', 'password' => bcrypt('x'), 'role' => 'cliente']);
+        $order = Order::create([
+            'code' => 'RC-'.uniqid(),
+            'user_id' => $user->id,
+            'status' => Order::STATUS_APARTADO,
+            'total' => 700.0,
+            'expires_at' => now()->addDay(),
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => 'Bota',
+            'size' => '41',
+            'qty' => 2,
+            'price' => 700.0,
+        ]);
+
+        $product->update(['sizes' => ['41' => 1]]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $user))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        $this->assertSame(3, $product->fresh()->stockFor('41'));
     }
 }

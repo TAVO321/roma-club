@@ -24,6 +24,7 @@ Route::get('/talles', [SiteController::class, 'talles'])->name('talles');
 Route::get('/ayuda', [SiteController::class, 'ayuda'])->name('ayuda');
 Route::get('/favoritos', [SiteController::class, 'favorites'])->name('favorites');
 Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
+Route::get('/api/recientes', [SiteController::class, 'recentData']);
 Route::post('/api/favoritos/{product}', [SiteController::class, 'toggleFavorite'])
     ->name('favorites.toggle')->middleware('auth');
 
@@ -83,6 +84,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('/usuarios', [UserAdminController::class, 'index'])->name('users');
     Route::patch('/usuarios/{user}', [UserAdminController::class, 'update'])->name('users.update');
+    Route::delete('/usuarios/{user}', [UserAdminController::class, 'destroy'])->name('users.destroy');
 
     Route::get('/configuracion', [SettingController::class, 'index'])->name('settings');
     Route::patch('/configuracion', [SettingController::class, 'update'])->name('settings.update');

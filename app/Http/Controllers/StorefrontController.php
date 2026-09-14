@@ -154,27 +154,30 @@ class StorefrontController extends Controller
         $product->load([...self::WITH_BRAND_CATEGORY, 'images']);
 
         $product->images->each(function ($image) {
-            $image->url = ImageOptimizer::variantUrl((string) $image->url, 480);
+            $original = (string) $image->url;
+            $image->url = ImageOptimizer::variantUrl($original, 1200);
+            $image->thumb_url = ImageOptimizer::variantUrl($original, 480);
         });
 
         $reviews = Review::with('user:id,name')
             ->where('product_id', $product->id)
-            ->where('approved', true)
+            ->when(auth()->check(), fn ($q) => $q->where(fn ($inner) => $inner
+                ->where('approved', true)
+                ->orWhere('user_id', auth()->id())))
+            ->when(! auth()->check(), fn ($q) => $q->where('approved', true))
             ->orderByDesc('created_at')
             ->get();
 
-        $userReview = null;
+        $approved = $reviews->where('approved', true)->values();
 
         return Inertia::render('Catalog/Show', [
             'product' => $product,
-            'reviews' => $reviews,
+            'reviews' => $approved,
             'reviewStats' => [
-                'avg' => $reviews->count() ? round($reviews->avg('rating'), 1) : 0,
-                'count' => $reviews->count(),
+                'avg' => $approved->count() ? round($approved->avg('rating'), 1) : 0,
+                'count' => $approved->count(),
             ],
-            'myReview' => auth()->check()
-                ? Review::where('product_id', $product->id)->where('user_id', auth()->id())->first()
-                : null,
+            'myReview' => $reviews->first(fn (Review $r) => auth()->check() && $r->user_id === auth()->id()),
             'related' => Product::available()->with(self::WITH_BRAND_CATEGORY)
                 ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
                 ->where('id', '!=', $product->id)

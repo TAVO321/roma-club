@@ -22,12 +22,21 @@ const user = () => page.props.auth?.user ?? null;
 const { isFav, toggleFav } = useFavorites();
 const { money } = useMoney();
 
+const galleryItems = computed(() => (props.product?.images ?? []).filter((i) => i.url));
+
 const images = computed(() => {
-    const urls = (props.product?.images ?? []).map((i) => i.url).filter(Boolean);
-    return urls.length ? urls : props.product?.image ? [props.product.image] : [];
+    if (galleryItems.value.length) {
+        return galleryItems.value;
+    }
+
+    return props.product?.image
+        ? [{ url: props.product.image, thumb_url: props.product.image_webp || props.product.image }]
+        : [];
 });
 
-const mainImage = ref(props.product?.image_large || images.value[0] || props.product?.image || '');
+const mainImage = ref(galleryItems.value.length
+    ? images.value[0]?.url || props.product?.image_large || props.product?.image || ''
+    : props.product?.image_large || props.product?.image || '');
 const seoDesc = computed(() => (props.product?.description || `Comprá ${props.product?.name} en Roma Club.`)
     .replace(/\s+/g, ' ')
     .slice(0, 160));
@@ -40,20 +49,109 @@ const zoomOpen = ref(false);
 const zoomRef = ref(null);
 const zoomOrigin = ref({ x: 50, y: 50 });
 
+const zoomScale = ref(1);
+const zoomPan = ref({ x: 0, y: 0 });
+const touchActive = ref(false);
+const pointers = ref(new Map());
+const pinchStart = ref(null);
+
 function openZoom() {
     zoomOpen.value = true;
+    if (window.matchMedia('(pointer: coarse)').matches) {
+        touchActive.value = true;
+    }
 }
 function closeZoom() {
     zoomOpen.value = false;
-    zoomOrigin.value = { x: 50, y: 50 };
+    resetZoom();
 }
-function onZoomMove(event) {
-    const el = zoomRef.value;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    zoomOrigin.value = {
-        x: ((event.clientX - r.left) / r.width) * 100,
-        y: ((event.clientY - r.top) / r.height) * 100,
+function resetZoom() {
+    zoomOrigin.value = { x: 50, y: 50 };
+    zoomScale.value = 1;
+    zoomPan.value = { x: 0, y: 0 };
+    touchActive.value = false;
+    pointers.value.clear();
+    pinchStart.value = null;
+}
+function onZoomPointerDown(event) {
+    zoomRef.value?.setPointerCapture(event.pointerId);
+    if (event.pointerType !== 'mouse') {
+        touchActive.value = true;
+    }
+    pointers.value.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+        startX: event.clientX,
+        startY: event.clientY,
+        moved: false,
+    });
+    if (pointers.value.size === 2) {
+        const [a, b] = [...pointers.value.values()];
+        pinchStart.value = { dist: Math.hypot(a.x - b.x, a.y - b.y), scale: zoomScale.value };
+    }
+}
+function onZoomPointerMove(event) {
+    if (pointers.value.has(event.pointerId)) {
+        const prev = pointers.value.get(event.pointerId);
+        const dx = event.clientX - prev.x;
+        const dy = event.clientY - prev.y;
+        if (Math.hypot(event.clientX - prev.startX, event.clientY - prev.startY) > 8) {
+            prev.moved = true;
+        }
+        prev.x = event.clientX;
+        prev.y = event.clientY;
+
+        if (pointers.value.size === 2 && pinchStart.value) {
+            const [a, b] = [...pointers.value.values()];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            zoomScale.value = Math.min(3, Math.max(1, pinchStart.value.scale * (dist / pinchStart.value.dist)));
+        } else if (pointers.value.size === 1 && zoomScale.value > 1) {
+            zoomPan.value.x += dx;
+            zoomPan.value.y += dy;
+        }
+
+        return;
+    }
+
+    if (event.pointerType === 'mouse') {
+        const el = zoomRef.value;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        zoomOrigin.value = {
+            x: ((event.clientX - r.left) / r.width) * 100,
+            y: ((event.clientY - r.top) / r.height) * 100,
+        };
+    }
+}
+function onZoomPointerUp(event) {
+    if (pointers.value.has(event.pointerId)) {
+        const p = pointers.value.get(event.pointerId);
+        pointers.value.delete(event.pointerId);
+
+        if (event.pointerType !== 'mouse' && pointers.value.size === 0) {
+            if (!p.moved) {
+                zoomScale.value = zoomScale.value > 1 ? 1 : 2;
+                if (zoomScale.value === 1) {
+                    zoomPan.value = { x: 0, y: 0 };
+                }
+            }
+        }
+        if (pointers.value.size < 2) {
+            pinchStart.value = null;
+        }
+    }
+}
+function zoomImageStyle() {
+    if (touchActive.value) {
+        return {
+            transform: `scale(${zoomScale.value}) translate(${zoomPan.value.x}px, ${zoomPan.value.y}px)`,
+            transformOrigin: 'center center',
+        };
+    }
+
+    return {
+        transform: 'scale(1.8)',
+        transformOrigin: `${zoomOrigin.value.x}% ${zoomOrigin.value.y}%`,
     };
 }
 function onKeydown(event) {
@@ -141,7 +239,7 @@ function submitReview() {
                 <div>
                     <div class="relative overflow-hidden rounded-2xl border border-stone-200 bg-ivory shadow-sm">
                         <button type="button" @click="openZoom" class="block w-full cursor-zoom-in" aria-label="Ampliar imagen">
-                            <img :src="mainImage" :alt="product.name" fetchpriority="high" class="aspect-square w-full object-cover" />
+                            <img :src="mainImage" :alt="product.name" fetchpriority="high" decoding="async" class="aspect-square w-full object-cover" />
                         </button>
                         <button @click="toggleFav(product.id)"
                                 :class="isFav(product.id) ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
@@ -151,11 +249,11 @@ function submitReview() {
                             <AppIcon name="heart" :filled="isFav(product.id)" />
                         </button>
                     </div>
-                    <div v-if="images.length > 1" class="mt-3 flex gap-2">
-                        <button v-for="(img, i) in images" :key="i" type="button" @click="setImage(img)"
+                    <div v-if="images.length > 1" class="mt-3 flex flex-wrap gap-2">
+                        <button v-for="(img, i) in images" :key="i" type="button" @click="setImage(img.url)"
                                 class="overflow-hidden rounded-lg border transition"
-                                :class="mainImage === img ? 'border-ink ring-2 ring-ink' : 'border-stone-200 opacity-80 hover:opacity-100'">
-                            <img :src="img" :alt="`${product.name} ${i + 1}`" loading="lazy" decoding="async" class="h-16 w-16 object-cover" />
+                                :class="mainImage === img.url ? 'border-ink ring-2 ring-ink' : 'border-stone-200 opacity-80 hover:opacity-100'">
+                            <img :src="img.thumb_url || img.url" :alt="`${product.name} ${i + 1}`" loading="lazy" decoding="async" class="h-16 w-16 object-cover" />
                         </button>
                     </div>
                 </div>
@@ -280,16 +378,15 @@ function submitReview() {
         </div>
 
         <Teleport to="body">
-            <div v-if="zoomOpen" class="fixed inset-0 z-50 bg-ink/90 p-4 sm:p-8" @click.self="closeZoom">
-                <div class="flex h-full items-center justify-center">
-                    <div class="relative w-full max-w-4xl">
-                        <button @click="closeZoom" class="absolute -top-10 right-0 rounded-full bg-ivory/10 px-3 py-1 text-sm text-ivory transition hover:bg-ivory/20" aria-label="Cerrar zoom">✕ Cerrar</button>
-                        <div ref="zoomRef" class="cursor-zoom-out overflow-hidden rounded-2xl" @pointermove="onZoomMove">
-                            <img :src="mainImage" :alt="product.name" class="max-h-[85vh] w-full select-none object-contain"
-                                 :style="{ transform: 'scale(1.8)', transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%` }" />
-                        </div>
-                        <p class="mt-3 text-center text-xs text-stone-400">Mové el cursor para ampliar · Esc para cerrar</p>
+            <div v-if="zoomOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 sm:p-8" @click.self="closeZoom">
+                <div class="relative w-full max-w-4xl">
+                    <button @click="closeZoom" class="absolute -top-10 right-0 z-10 rounded-full bg-ivory/10 px-3 py-1 text-sm text-ivory transition hover:bg-ivory/20" aria-label="Cerrar zoom">✕ Cerrar</button>
+                    <div ref="zoomRef" class="touch-none select-none overflow-hidden rounded-2xl"
+                         @pointerdown="onZoomPointerDown" @pointermove="onZoomPointerMove" @pointerup="onZoomPointerUp" @pointercancel="onZoomPointerUp">
+                        <img :src="mainImage" :alt="product.name" draggable="false" class="max-h-[85vh] w-full object-contain"
+                             :style="zoomImageStyle()" />
                     </div>
+                    <p class="mt-3 text-center text-xs text-stone-400">Mové el cursor o tocá para ampliar · Arrastrá para mover · Esc para cerrar</p>
                 </div>
             </div>
         </Teleport>

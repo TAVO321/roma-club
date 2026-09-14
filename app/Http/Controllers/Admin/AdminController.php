@@ -25,11 +25,7 @@ class AdminController extends Controller
 
     public function dashboard(): InertiaResponse
     {
-        $apartados = app(ApartadoService::class);
-        $expiradosAhora = $apartados->expireOverdue();
-
         return Inertia::render('Admin/Dashboard', [
-            'expiradosAhora' => $expiradosAhora,
             'stats' => [
                 'products' => Product::count(),
                 'active' => Product::where('active', true)->count(),
@@ -75,8 +71,6 @@ class AdminController extends Controller
 
     public function orders(Request $request): InertiaResponse
     {
-        app(ApartadoService::class)->expireOverdue();
-
         $query = Order::with('user:id,name')->with('items');
 
         if ($status = $request->input('status')) {
@@ -105,7 +99,7 @@ class AdminController extends Controller
         ])]])['status'];
 
         if ($status === Order::STATUS_CANCELADO || $status === Order::STATUS_EXPIRADO) {
-            $order->load('items');
+            $order->load('items.product');
             app(ApartadoService::class)->releaseStock($order);
         }
 
@@ -302,7 +296,7 @@ class AdminController extends Controller
             ->values();
 
         $productIds = $soldItems->pluck('product_id')->filter()->unique();
-        $catNames = Product::whereIn('id', $productIds)->get()->pluck('category', 'id');
+        $catNames = Product::with('categoryRel')->whereIn('id', $productIds)->get()->pluck('category', 'id');
         $categorySales = $soldItems->groupBy(fn ($i) => $catNames[$i->product_id] ?? 'Sin categoría')
             ->map(fn ($group) => [
                 'category' => $group->first()->product_id

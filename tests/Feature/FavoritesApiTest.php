@@ -35,6 +35,32 @@ class FavoritesApiTest extends TestCase
             ->assertJsonCount(50, 'products');
     }
 
+    #[Test]
+    public function las_tarjetas_incluyen_la_variante_webp_para_cards_ligeras(): void
+    {
+        $a = $this->makeProduct(uniqid());
+
+        $response = $this->get('/api/favoritos?ids='.$a->id);
+
+        $response->assertOk()
+            ->assertJsonPath('products.0.image_webp', '/img/test.jpg');
+    }
+
+    #[Test]
+    public function recientes_preserva_el_orden_pedido(): void
+    {
+        $a = $this->makeProduct('zzz-reciente');
+        $b = $this->makeProduct('aaa-reciente');
+
+        $response = $this->get('/api/recientes?ids='.$a->id.','.$b->id);
+
+        $response->assertOk()
+            ->assertJsonCount(2, 'products')
+            ->assertJsonPath('products.0.id', $a->id)
+            ->assertJsonPath('products.1.id', $b->id)
+            ->assertJsonPath('products.0.image_webp', '/img/test.jpg');
+    }
+
     private function makeProduct(string $slug): Product
     {
         return Product::create([

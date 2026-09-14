@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
+import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 
 const props = defineProps({ users: Object, filters: Object });
 
@@ -19,12 +20,28 @@ const editForm = ref({});
 
 function startEdit(u) {
     editing.value = u.id;
-    editForm.value = { name: u.name, email: u.email, phone: u.phone ?? '', role: u.role };
+    editForm.value = { name: u.name, email: u.email, phone: u.phone ?? '', role: u.role, password: '' };
 }
 
 function save() {
     router.patch(route('admin.users.update', editing.value), editForm.value, { preserveScroll: true });
     editing.value = null;
+}
+
+const deletingUser = ref(null);
+
+function destroyUser(u) {
+    deletingUser.value = u;
+}
+
+function confirmDelete() {
+    if (!deletingUser.value) return;
+    router.delete(route('admin.users.destroy', deletingUser.value.id), { preserveScroll: true });
+    deletingUser.value = null;
+}
+
+function cancelDelete() {
+    deletingUser.value = null;
 }
 
 function roleBadge(role) {
@@ -52,6 +69,7 @@ function roleBadge(role) {
                             <th class="p-3">Teléfono</th>
                             <th class="p-3">Rol</th>
                             <th class="p-3">Apartados</th>
+                            <th class="p-3">Contraseña</th>
                             <th class="p-3"></th>
                         </tr>
                     </thead>
@@ -75,6 +93,10 @@ function roleBadge(role) {
                                 </td>
                                 <td class="p-3 text-stone-500">{{ u.orders_count }}</td>
                                 <td class="p-3">
+                                    <input v-model="editForm.password" type="password" placeholder="Nueva contraseña (opcional)"
+                                           class="w-44 rounded-lg border-stone-300 bg-white text-stone-900" />
+                                </td>
+                                <td class="p-3">
                                     <div class="flex gap-2">
                                         <button @click="save" class="rounded-lg bg-bordeaux px-3 py-1 font-semibold text-white hover:bg-bordeaux-dark">OK</button>
                                         <button @click="editing = null" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Cancelar</button>
@@ -89,12 +111,16 @@ function roleBadge(role) {
                                     <span class="rounded-full px-2 py-0.5 text-xs" :class="roleBadge(u.role)">{{ u.role }}</span>
                                 </td>
                                 <td class="p-3 text-stone-500">{{ u.orders_count }}</td>
+                                <td class="p-3 text-stone-400">••••</td>
                                 <td class="p-3">
-                                    <button @click="startEdit(u)" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Editar</button>
+                                    <div class="flex gap-2">
+                                        <button @click="startEdit(u)" class="rounded-lg border border-stone-300 px-3 py-1 text-xs font-bold hover:border-stone-400">Editar</button>
+                                        <button v-if="u.role !== 'admin'" @click="destroyUser(u)" class="rounded-lg bg-bordeaux px-3 py-1 text-xs font-bold text-ivory hover:bg-bordeaux-dark">Eliminar</button>
+                                    </div>
                                 </td>
                             </template>
                         </tr>
-                        <tr v-if="!users.data.length"><td colspan="6" class="p-6 text-center text-stone-500">Sin usuarios.</td></tr>
+                        <tr v-if="!users.data.length"><td colspan="7" class="p-6 text-center text-stone-500">Sin usuarios.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -107,5 +133,12 @@ function roleBadge(role) {
                 </Link>
             </div>
         </div>
+
+        <ConfirmDialog :open="!!deletingUser"
+                       :title="`Eliminar a «${deletingUser?.name ?? ''}»`"
+                       message="Se borran sus apartados y reseñas."
+                       confirm-text="Eliminar"
+                       @confirm="confirmDelete"
+                       @cancel="cancelDelete" />
     </StoreLayout>
 </template>

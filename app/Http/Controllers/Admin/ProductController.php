@@ -120,7 +120,10 @@ class ProductController extends Controller
 
         $file = $request->file('image');
         $name = 'producto-'.Str::random(20).'.'.$file->guessExtension();
-        $path = $file->storeAs('productos', $name, 'public');
+        $path = $file->storeAs('productos', $name, [
+            'disk' => 'public',
+            'CacheControl' => ImageOptimizer::CACHE_CONTROL,
+        ]);
 
         ImageOptimizer::optimize($path, $file->getRealPath());
 
@@ -207,7 +210,12 @@ class ProductController extends Controller
         $product->update(['image' => $urls[0] ?? null]);
 
         foreach ($this->removedLocalPaths($old, $urls) as $path) {
-            Storage::disk('public')->delete($path);
+            $files = [$path];
+            foreach (ImageOptimizer::WIDTHS as $width) {
+                $files[] = ImageOptimizer::variantPath($path, $width);
+            }
+            ImageOptimizer::forgetCache($path);
+            Storage::disk('public')->delete($files);
         }
     }
 
