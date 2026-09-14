@@ -16,7 +16,7 @@ class StorefrontController extends Controller
 {
     private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel'];
 
-    private const FILTERS_CACHE_KEY = 'catalog.filters.v2';
+    private const FILTERS_CACHE_KEY = 'catalog.filters.v3';
 
     private const HOME_CACHE_KEY = 'catalog.home.v2';
 

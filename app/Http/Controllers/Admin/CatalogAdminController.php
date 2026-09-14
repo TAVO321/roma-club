@@ -14,7 +14,7 @@ class CatalogAdminController extends Controller
 {
     private function forgetCatalogCaches(): void
     {
-        Cache::forget('catalog.filters.v2');
+        Cache::forget('catalog.filters.v3');
         Cache::forget('catalog.home.v2');
     }
 
