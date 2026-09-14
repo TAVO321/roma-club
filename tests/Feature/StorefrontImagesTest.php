@@ -52,10 +52,12 @@ class StorefrontImagesTest extends TestCase
 
         $response->assertOk()
             ->assertInertia(fn ($page) => $page->component('Catalog/Show')
-                ->where('product.images.0.url', $base.'/productos/gal-1-1200w.webp')
-                ->where('product.images.0.thumb_url', $base.'/productos/gal-1-480w.webp')
+                ->where('product.images.0.url', $base.'/productos/gal-1.jpg')
+                ->where('product.images.0.url_large', $base.'/productos/gal-1-1200w.webp')
+                ->where('product.images.0.url_webp', $base.'/productos/gal-1-480w.webp')
                 ->where('product.images.1.url', $base.'/productos/gal-2.jpg')
-                ->where('product.images.1.thumb_url', $base.'/productos/gal-2-480w.webp'));
+                ->where('product.images.1.url_large', $base.'/productos/gal-2.jpg')
+                ->where('product.images.1.url_webp', $base.'/productos/gal-2-480w.webp'));
     }
 
     private function magickAvailable(): bool

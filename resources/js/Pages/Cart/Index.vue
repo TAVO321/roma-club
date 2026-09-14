@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
-import { waLink } from '../../composables/useWhatsApp';
+import { formatCartLines, waLink } from '../../composables/useWhatsApp';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import AppIcon from '../../Components/AppIcon.vue';
 
@@ -43,7 +43,7 @@ function apartar() {
 }
 
 function pedirWhatsapp() {
-    const lines = props.items.map(i => `- ${i.name}${i.size ? ` (Medida ${i.size})` : ''} x${i.qty} — ${money(i.line_total)}`).join('\n');
+    const lines = formatCartLines(props.items, (i) => money(i.line_total));
     let msg = `Hola Roma Club! Quiero pedir estos artículos:\n${lines}`;
     if (props.coupon) {
         msg += `\n\nCupón ${props.coupon.code}: descuento ${money(props.discount)}`;

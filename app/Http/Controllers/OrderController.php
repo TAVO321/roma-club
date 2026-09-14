@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\ApartadoService;
 use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,9 +28,8 @@ class OrderController extends Controller
             return redirect()->route('cart.index')->with('error', 'Tu carrito está vacío.');
         }
 
-        $apartadosActivos = Order::where('user_id', $request->user()->id)
-            ->where('status', Order::STATUS_APARTADO)
-            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+        $apartadosActivos = Order::activeApartados()
+            ->where('user_id', $request->user()->id)
             ->count();
 
         if ($apartadosActivos >= 3) {
@@ -161,17 +161,7 @@ class OrderController extends Controller
         }
 
         $order->load('items.product');
-
-        foreach ($order->items as $item) {
-            if ($item->product_id) {
-                $sizeKey = $item->size ?? '';
-                $sizes = $item->product->sizes ?? [];
-                if (isset($sizes[$sizeKey])) {
-                    $sizes[$sizeKey] += $item->qty;
-                    $item->product->update(['sizes' => $sizes]);
-                }
-            }
-        }
+        app(ApartadoService::class)->releaseStock($order);
 
         $order->update(['status' => Order::STATUS_CANCELADO]);
 

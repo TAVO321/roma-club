@@ -30,11 +30,9 @@ class AdminController extends Controller
                 'products' => Product::count(),
                 'active' => Product::where('active', true)->count(),
                 'apartados' => Order::where('status', Order::STATUS_APARTADO)->count(),
-                'apartadosActivos' => Order::where('status', Order::STATUS_APARTADO)
-                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-                    ->count(),
+                'apartadosActivos' => Order::activeApartados()->count(),
                 'ordersTotal' => Order::count(),
-                'revenue' => Order::whereIn('status', [Order::STATUS_CONFIRMADO, Order::STATUS_ENVIADO, Order::STATUS_ENTREGADO])->sum('total'),
+                'revenue' => Order::whereIn('status', Order::SOLD_STATUSES)->sum('total'),
                 'pendingReviews' => Review::where('approved', false)->count(),
                 'activeCoupons' => Coupon::where('active', true)->count(),
                 'pendingNotes' => CustomerNote::where('status', CustomerNote::STATUS_PENDIENTE)->count(),
@@ -87,18 +85,11 @@ class AdminController extends Controller
         ]);
     }
 
-    public function updateOrderStatus(Request $request, Order $order)
+    public function updateOrderStatus(Request $request, Order $order): RedirectResponse
     {
-        $status = $request->validate(['status' => ['required', 'in:'.implode(',', [
-            Order::STATUS_APARTADO,
-            Order::STATUS_CONFIRMADO,
-            Order::STATUS_ENVIADO,
-            Order::STATUS_ENTREGADO,
-            Order::STATUS_CANCELADO,
-            Order::STATUS_EXPIRADO,
-        ])]])['status'];
+        $status = $request->validate(['status' => ['required', 'in:'.implode(',', Order::STATUSES)]])['status'];
 
-        if ($status === Order::STATUS_CANCELADO || $status === Order::STATUS_EXPIRADO) {
+        if ($order->isActiveApartado() && in_array($status, Order::LOST_STATUSES, true)) {
             $order->load('items.product');
             app(ApartadoService::class)->releaseStock($order);
         }
@@ -128,18 +119,19 @@ class AdminController extends Controller
     /* Reporte mensual */
     /* ------------------------------------------------------------------ */
 
-    private const SOLD_STATUSES = [Order::STATUS_CONFIRMADO, Order::STATUS_ENVIADO, Order::STATUS_ENTREGADO];
-
-    private const LOST_STATUSES = [Order::STATUS_CANCELADO, Order::STATUS_EXPIRADO];
-
     public function report(Request $request): InertiaResponse
     {
         $month = $this->normalizeMonth($request->input('month'));
         $start = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+        $data = $this->reportData($start, (clone $start)->endOfMonth());
 
         return Inertia::render('Admin/Report', [
             'month' => $month,
-            ...$this->reportData($start, (clone $start)->endOfMonth()),
+            'summary' => $data['summary'],
+            'daily' => $data['daily'],
+            'topSold' => $data['topSold'],
+            'pedidos' => $data['pedidos'],
+            'ofertas' => $data['ofertas'],
         ]);
     }
 
@@ -148,10 +140,7 @@ class AdminController extends Controller
         [$start, $end, $label] = $this->reportPeriod($request);
         $data = $this->reportData($start, $end);
 
-        return Response::streamDownload(function () use ($label, $data) {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
-
+        return $this->streamCsv('roma-club-reporte-'.$label.'.csv', function ($handle) use ($label, $data) {
             fputcsv($handle, ['Roma Club — reporte '.$label]);
             fputcsv($handle, []);
 
@@ -215,9 +204,7 @@ class AdminController extends Controller
             foreach ($data['ofertas'] as $item) {
                 fputcsv($handle, [$item['name'], $item['price'], $item['compare'], $item['discount']]);
             }
-
-            fclose($handle);
-        }, 'roma-club-reporte-'.$label.'.csv', ['Content-Type' => 'text/csv']);
+        });
     }
 
     /**
@@ -260,17 +247,17 @@ class AdminController extends Controller
      */
     private function reportData(Carbon $start, Carbon $end): array
     {
-        $soldOrders = Order::with(['items.product', 'coupon'])->whereIn('status', self::SOLD_STATUSES)
+        $soldOrders = Order::with(['items.product', 'coupon'])->whereIn('status', Order::SOLD_STATUSES)
             ->whereBetween('created_at', [$start, $end])->get();
         $apartados = Order::with('items.product')->where('status', Order::STATUS_APARTADO)
             ->whereBetween('created_at', [$start, $end])->get();
-        $lostOrders = Order::with('items.product')->whereIn('status', self::LOST_STATUSES)
+        $lostOrders = Order::with('items.product')->whereIn('status', Order::LOST_STATUSES)
             ->whereBetween('created_at', [$start, $end])->get();
 
         $soldItems = $soldOrders->flatMap->items;
         $apartadoItems = $apartados->flatMap->items;
 
-        $ofertas = Product::whereColumn('compare_at_price', '>', 'price')->get();
+        $ofertas = Product::with('brandRel')->whereColumn('compare_at_price', '>', 'price')->get();
         $offeredIds = $ofertas->pluck('id');
         $offerSales = $soldItems->whereIn('product_id', $offeredIds);
         $offerSaved = round($offerSales->sum(fn ($i) => max(0, (float) ($i->product?->compare_at_price ?? 0) - (float) $i->price) * $i->qty), 2);
@@ -379,11 +366,22 @@ class AdminController extends Controller
     /* Exports */
     /* ------------------------------------------------------------------ */
 
-    public function productsExport(): StreamedResponse
+    /**
+     * Stream de un CSV con BOM UTF-8. `$writer` recibe el handle abierto.
+     */
+    private function streamCsv(string $filename, \Closure $writer): StreamedResponse
     {
-        return Response::streamDownload(function () {
+        return Response::streamDownload(function () use ($writer) {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
+            $writer($handle);
+            fclose($handle);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    public function productsExport(): StreamedResponse
+    {
+        return $this->streamCsv('roma-club-productos-'.date('Ymd-His').'.csv', function ($handle) {
             fputcsv($handle, ['ID', 'Nombre', 'Marca', 'Categoria', 'Precio', 'Stock total', 'Activo', 'Destacado']);
             Product::with('brandRel', 'categoryRel')->orderBy('id')->chunk(500, function ($products) use ($handle) {
                 foreach ($products as $p) {
@@ -394,15 +392,12 @@ class AdminController extends Controller
                     ]);
                 }
             });
-            fclose($handle);
-        }, 'roma-club-productos-'.date('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
+        });
     }
 
     public function ordersExport(): StreamedResponse
     {
-        return Response::streamDownload(function () {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
+        return $this->streamCsv('roma-club-apartados-'.date('Ymd-His').'.csv', function ($handle) {
             fputcsv($handle, ['Codigo', 'Cliente', 'Estado', 'Total', 'Descuento', 'Cupon', 'Creado', 'Vence', 'Items']);
             Order::with(['user:id,name', 'items', 'coupon'])->latest()->chunk(500, function ($orders) use ($handle) {
                 foreach ($orders as $o) {
@@ -415,7 +410,6 @@ class AdminController extends Controller
                     ]);
                 }
             });
-            fclose($handle);
-        }, 'roma-club-apartados-'.date('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
+        });
     }
 }

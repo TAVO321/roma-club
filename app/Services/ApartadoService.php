@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Order;
-use App\Models\Product;
 
 class ApartadoService
 {
@@ -63,13 +62,5 @@ class ApartadoService
                 $item->product->update(['sizes' => $sizes]);
             }
         }
-    }
-
-    /**
-     * Verifica si un producto tiene stock disponible para una medida.
-     */
-    public function hasStock(Product $product, ?string $size): bool
-    {
-        return $size ? $product->stockFor($size) > 0 : $product->totalStock() > 0;
     }
 }

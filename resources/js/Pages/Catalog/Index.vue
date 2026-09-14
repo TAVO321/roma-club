@@ -1,8 +1,10 @@
 <script setup>
 import { ref, watch } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
+import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ProductCard from '../../Components/ProductCard.vue';
+import Pagination from '../../Components/Pagination.vue';
 import { useFavorites } from '../../composables/useLocal';
 
 const props = defineProps({
@@ -17,7 +19,6 @@ const props = defineProps({
 
 const { isFav, toggleFav } = useFavorites();
 
-const search = ref(props.filters?.search ?? '');
 const brand = ref(props.filters?.brand ?? '');
 const category = ref(props.filters?.category ?? '');
 const gender = ref(props.filters?.gender ?? '');
@@ -26,8 +27,6 @@ const size = ref(props.filters?.size ?? '');
 const sort = ref(props.filters?.sort ?? 'latest');
 const dir = ref(props.filters?.dir ?? 'desc');
 const isFiltering = ref(false);
-
-let timeout = null;
 
 function apply() {
     isFiltering.value = true;
@@ -50,7 +49,7 @@ function clear() {
     apply();
 }
 
-watch(search, () => { clearTimeout(timeout); timeout = setTimeout(apply, 350); });
+const { search } = useDebouncedSearch(props.filters?.search ?? '', apply);
 
 watch(() => props.products.data, () => { isFiltering.value = false; });
 
@@ -115,14 +114,14 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                 <p class="text-sm text-stone-500">Probá quitar algún filtro o cambiar la búsqueda.</p>
             </div>
 
-            <div v-if="products.last_page > 1" class="mt-10 flex justify-center gap-2">
-                <Link v-for="page in products.last_page" :key="page"
-                      :href="products.links[page]?.url ?? '#'" prefetch
-                      class="grid h-9 w-9 place-items-center rounded-full border text-sm"
-                      :class="page === products.current_page ? 'border-ink bg-ink text-ivory' : 'border-stone-300 hover:border-ink'">
-                    {{ page }}
-                </Link>
-            </div>
+            <Pagination
+                v-if="products.last_page > 1"
+                :last-page="products.last_page"
+                :current-page="products.current_page"
+                :links="products.links"
+                active-class="border-ink bg-ink text-ivory"
+                inactive-class="border-stone-300 hover:border-ink"
+            />
         </div>
     </StoreLayout>
 </template>

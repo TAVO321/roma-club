@@ -8,7 +8,6 @@ const props = defineProps({
     featured: Array,
     latest: Array,
     stats: Object,
-    recent: Array,
 });
 
 const recentProducts = ref([]);

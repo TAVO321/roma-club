@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
-import { waLink } from '../../composables/useWhatsApp';
+import { formatCartLines, waLink } from '../../composables/useWhatsApp';
 import { statusClass, statusEs } from '../../utils/orderStatuses';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 
@@ -28,7 +28,7 @@ function doCancel() {
 }
 
 function intercambio(o) {
-    const items = o.items.map(it => `- ${it.product_name}${it.size ? ` (medida ${it.size})` : ''} x${it.qty}`).join('\n');
+    const items = formatCartLines(o.items);
     return waLink(`Hola Roma Club! Mi apartado es ${o.code}. Quiero coordinar un intercambio de:\n${items}`);
 }
 </script>

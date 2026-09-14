@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
-import { waLink, shareLink } from '../../composables/useWhatsApp';
+import { formatCartLines, shareLink, waLink } from '../../composables/useWhatsApp';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ProductCard from '../../Components/ProductCard.vue';
 import AppIcon from '../../Components/AppIcon.vue';
@@ -30,7 +30,11 @@ const images = computed(() => {
     }
 
     return props.product?.image
-        ? [{ url: props.product.image, thumb_url: props.product.image_webp || props.product.image }]
+        ? [{
+            url: props.product.image,
+            url_large: props.product.image_large || props.product.image,
+            url_webp: props.product.image_webp || props.product.image,
+        }]
         : [];
 });
 
@@ -38,7 +42,7 @@ const currentImageIndex = ref(0);
 
 const mainImage = computed(() => {
     if (images.value.length) {
-        return images.value[currentImageIndex.value]?.url || props.product?.image_large || props.product?.image || '';
+        return images.value[currentImageIndex.value]?.url_large || images.value[currentImageIndex.value]?.url || props.product?.image_large || props.product?.image || '';
     }
     return props.product?.image_large || props.product?.image || '';
 });
@@ -244,7 +248,9 @@ function compartir() {
 
 function pedirWhatsapp() {
     const size = sizeEntries.value.length ? selectedSize.value : null;
-    const msg = `Hola Roma Club! Quiero pedir:\n- ${props.product?.name}${size ? ` (Medida ${size})` : ''} x${qty.value} — ${money((props.product?.price ?? 0) * qty.value)}\n\n${window.location.href}`;
+    const item = [{ name: props.product?.name, size, qty: qty.value }];
+    const lines = formatCartLines(item, () => money((props.product?.price ?? 0) * qty.value));
+    const msg = `Hola Roma Club! Quiero pedir:\n${lines}\n\n${window.location.href}`;
     return waLink(msg);
 }
 
@@ -324,7 +330,7 @@ function submitReview() {
                         <button v-for="(img, i) in images" :key="i" type="button" @click="setImage(img.url)"
                                 class="overflow-hidden rounded-lg border transition"
                                 :class="currentImageIndex === i ? 'border-ink ring-2 ring-ink' : 'border-stone-200 opacity-80 hover:opacity-100'">
-                            <img :src="img.thumb_url || img.url" :alt="`${product.name} ${i + 1}`" loading="lazy" decoding="async" class="h-16 w-16 object-cover" />
+                            <img :src="img.url_webp || img.url" :alt="`${product.name} ${i + 1}`" loading="lazy" decoding="async" class="h-16 w-16 object-cover" />
                         </button>
                     </div>
                 </div>

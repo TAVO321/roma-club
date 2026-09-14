@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\StorefrontController;
 use App\Services\ImageOptimizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -114,8 +115,8 @@ class Product extends Model
         });
 
         static::saved(function () {
-            Cache::forget('catalog.filters.v2');
-            Cache::forget('catalog.home.v2');
+            Cache::forget(StorefrontController::FILTERS_CACHE_KEY);
+            Cache::forget(StorefrontController::HOME_CACHE_KEY);
         });
 
         static::deleting(function (Product $product) {
@@ -135,8 +136,8 @@ class Product extends Model
         });
 
         static::deleted(function (Product $product) {
-            Cache::forget('catalog.filters.v2');
-            Cache::forget('catalog.home.v2');
+            Cache::forget(StorefrontController::FILTERS_CACHE_KEY);
+            Cache::forget(StorefrontController::HOME_CACHE_KEY);
 
             $paths = self::$deletingPaths[$product->id] ?? [];
             unset(self::$deletingPaths[$product->id]);
@@ -149,10 +150,5 @@ class Product extends Model
                 Storage::disk('public')->delete($files);
             }
         });
-    }
-
-    public function path(): string
-    {
-        return route('products.show', $this);
     }
 }

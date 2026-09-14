@@ -23,6 +23,26 @@ class Order extends Model
 
     public const STATUS_EXPIRADO = 'expirado';
 
+    public const STATUSES = [
+        self::STATUS_APARTADO,
+        self::STATUS_CONFIRMADO,
+        self::STATUS_ENVIADO,
+        self::STATUS_ENTREGADO,
+        self::STATUS_CANCELADO,
+        self::STATUS_EXPIRADO,
+    ];
+
+    public const SOLD_STATUSES = [
+        self::STATUS_CONFIRMADO,
+        self::STATUS_ENVIADO,
+        self::STATUS_ENTREGADO,
+    ];
+
+    public const LOST_STATUSES = [
+        self::STATUS_CANCELADO,
+        self::STATUS_EXPIRADO,
+    ];
+
     public const APARTADO_DIAS = 2;
 
     protected $fillable = ['code', 'user_id', 'status', 'total', 'discount', 'coupon_id', 'coupon_code', 'expires_at', 'notes'];
@@ -55,5 +75,11 @@ class Order extends Model
     {
         return $this->status === self::STATUS_APARTADO
             && (! $this->expires_at || $this->expires_at->isFuture());
+    }
+
+    public function scopeActiveApartados($query)
+    {
+        return $query->where('status', self::STATUS_APARTADO)
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
     }
 }

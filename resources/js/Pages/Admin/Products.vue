@@ -1,23 +1,20 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import AppIcon from '../../Components/AppIcon.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
+import Pagination from '../../Components/Pagination.vue';
 import { useMoney } from '../../composables/useMoney.js';
+import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 
 const props = defineProps({ products: Object, filters: Object, brands: Array, categories: Array });
 
 const { money } = useMoney();
 
-const search = ref(props.filters?.search ?? '');
-let timeout = null;
-watch(search, () => {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-        router.get(route('admin.products'), { search: search.value || undefined }, { preserveState: true, replace: true });
-    }, 350);
+const { search } = useDebouncedSearch(props.filters?.search ?? '', () => {
+    router.get(route('admin.products'), { search: search.value || undefined }, { preserveState: true, replace: true });
 });
 
 const confirmState = ref({ open: false, message: '', action: null });
@@ -181,13 +178,12 @@ function destroyCategory(c) {
                 </table>
             </div>
 
-            <div v-if="products.last_page > 1" class="mt-6 flex justify-center gap-2">
-                <Link v-for="page in products.last_page" :key="page" :href="products.links[page]?.url ?? '#'"
-                      class="grid h-9 w-9 place-items-center rounded-full border text-sm"
-                      :class="page === products.current_page ? 'border-bordeaux bg-bordeaux text-ivory' : 'border-stone-300 hover:border-stone-400'">
-                    {{ page }}
-                </Link>
-            </div>
+            <Pagination
+                v-if="products.last_page > 1"
+                :last-page="products.last_page"
+                :current-page="products.current_page"
+                :links="products.links"
+            />
 
             <div v-if="restockOpen" class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" @click.self="restockOpen = false">
                 <div class="w-full max-w-lg rounded-2xl border border-stone-200 bg-ivory p-6 shadow-2xl">

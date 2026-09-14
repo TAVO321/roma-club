@@ -1,9 +1,11 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
+import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
-import { STATUS_ES, statusEs } from '../../utils/orderStatuses';
+import Pagination from '../../Components/Pagination.vue';
+import { STATUS_ES, statusClass, statusEs } from '../../utils/orderStatuses';
 
 const props = defineProps({ orders: Object, filters: Object });
 
@@ -11,14 +13,7 @@ const { money } = useMoney();
 
 const ROUTES = ['apartado', 'confirmado', 'enviado', 'entregado'];
 
-const search = ref(props.filters?.search ?? '');
 const status = ref(props.filters?.status ?? '');
-let timeout = null;
-
-watch(search, () => {
-    clearTimeout(timeout);
-    timeout = setTimeout(apply, 350);
-});
 
 function apply() {
     router.get(route('admin.orders'), {
@@ -26,6 +21,8 @@ function apply() {
         status: status.value || undefined,
     }, { preserveState: true, replace: true });
 }
+
+const { search } = useDebouncedSearch(props.filters?.search ?? '', apply);
 
 function setStatus(o, s) {
     router.patch(route('admin.orders.status', o.id), { status: s }, { preserveScroll: true });
@@ -40,7 +37,6 @@ function expireAll() {
     router.post(route('admin.orders.expire'), {}, { preserveScroll: true });
 }
 
-function badge(s) { return 'status-chip-' + s; }
 function isApartado(o) { return o.status === 'apartado'; }
 </script>
 
@@ -79,7 +75,7 @@ function isApartado(o) { return o.status === 'apartado'; }
                             </p>
                         </div>
                         <div class="flex items-center gap-3">
-                            <span class="rounded-full bg-stone-200/40 px-3 py-1 text-xs">{{ statusEs(o.status) }}</span>
+                            <span class="rounded-full px-3 py-1 text-xs font-bold" :class="statusClass(o.status)">{{ statusEs(o.status) }}</span>
                             <div class="text-right">
                                 <p class="font-bold text-bordeaux">{{ money(o.total) }}</p>
                                 <p v-if="o.discount > 0" class="text-xs text-green-400">−{{ money(o.discount) }}
@@ -126,13 +122,13 @@ function isApartado(o) { return o.status === 'apartado'; }
                 <p v-if="!orders.data.length" class="rounded-2xl border border-stone-200 py-16 text-center text-stone-500">Sin apartados para estos filtros.</p>
             </div>
 
-            <div v-if="orders.last_page > 1" class="mt-6 flex justify-center gap-2">
-                <button v-for="page in orders.last_page" :key="page" @click="page !== orders.current_page && router.get(orders.links[page]?.url ?? '#')"
-                        class="grid h-9 w-9 place-items-center rounded-full border text-sm"
-                        :class="page === orders.current_page ? 'border-bordeaux bg-bordeaux text-ivory' : 'border-stone-300 hover:border-stone-400'">
-                    {{ page }}
-                </button>
-            </div>
+            <Pagination
+                v-if="orders.last_page > 1"
+                :last-page="orders.last_page"
+                :current-page="orders.current_page"
+                :links="orders.links"
+                :navigate="(url) => router.get(url)"
+            />
         </div>
     </StoreLayout>
 </template>

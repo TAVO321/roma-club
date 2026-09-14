@@ -69,17 +69,6 @@ export function useFavorites() {
     return { favorites, isFav, toggleFav };
 }
 
-export function useRecentView() {
-    const recent = useLocalStorage('roma_recent', []);
-
-    function addRecentlyViewed(id) {
-        if (!id) return;
-        recent.value = [id, ...recent.value.filter(i => i !== id)].slice(0, 12);
-    }
-
-    return { recent, addRecentlyViewed };
-}
-
 export function addRecentlyViewed(id) {
     if (!id) return;
     try {

@@ -1,18 +1,15 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
+import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
+import Pagination from '../../Components/Pagination.vue';
 
 const props = defineProps({ users: Object, filters: Object });
 
-const search = ref(props.filters?.search ?? '');
-let timeout = null;
-watch(search, () => {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-        router.get(route('admin.users'), { search: search.value || undefined }, { preserveState: true, replace: true });
-    }, 350);
+const { search } = useDebouncedSearch(props.filters?.search ?? '', () => {
+    router.get(route('admin.users'), { search: search.value || undefined }, { preserveState: true, replace: true });
 });
 
 const editing = ref(null);
@@ -125,13 +122,12 @@ function roleBadge(role) {
                 </table>
             </div>
 
-            <div v-if="users.last_page > 1" class="mt-6 flex justify-center gap-2">
-                <Link v-for="page in users.last_page" :key="page" :href="users.links[page]?.url ?? '#'"
-                      class="grid h-9 w-9 place-items-center rounded-full border text-sm"
-                      :class="page === users.current_page ? 'border-bordeaux bg-bordeaux text-ivory' : 'border-stone-300 hover:border-stone-400'">
-                    {{ page }}
-                </Link>
-            </div>
+            <Pagination
+                v-if="users.last_page > 1"
+                :last-page="users.last_page"
+                :current-page="users.current_page"
+                :links="users.links"
+            />
         </div>
 
         <ConfirmDialog :open="!!deletingUser"

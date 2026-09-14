@@ -10,11 +10,7 @@ const props = defineProps({
     summary: Object,
     daily: Array,
     topSold: Array,
-    productSales: Array,
-    brandSales: Array,
-    categorySales: Array,
     pedidos: Array,
-    coupons: Array,
     ofertas: Array,
 });
 

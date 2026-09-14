@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Order;
 use App\Models\User;
 use App\Services\ApartadoService;
 use Illuminate\Http\RedirectResponse;
@@ -60,10 +59,7 @@ class UserAdminController extends Controller
             return back()->with('error', 'No se puede eliminar a un administrador.');
         }
 
-        $apartados = $user->orders()
-            ->where('status', Order::STATUS_APARTADO)
-            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-            ->get();
+        $apartados = $user->orders()->activeApartados()->get();
 
         foreach ($apartados as $order) {
             app(ApartadoService::class)->releaseStock($order->load('items.product'));

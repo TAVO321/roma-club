@@ -2,7 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
-import { statusEs } from '../../utils/orderStatuses';
+import { statusClass, statusEs } from '../../utils/orderStatuses';
 
 const { money, moneyK } = useMoney();
 
@@ -80,7 +80,7 @@ const props = defineProps({
                                 <p class="text-xs text-stone-500">{{ o.user?.name }} · {{ o.items.length }} ítems</p>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="rounded-full bg-amber-600/20 px-2 py-0.5 text-xs text-amber-700">{{ statusEs(o.status) }}</span>
+                                <span class="rounded-full px-2 py-0.5 text-xs font-bold" :class="statusClass(o.status)">{{ statusEs(o.status) }}</span>
                                 <span class="font-bold">{{ money(o.total) }}</span>
                             </div>
                         </div>

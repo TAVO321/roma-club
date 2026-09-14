@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
@@ -43,38 +44,43 @@ class CartService
         return $token;
     }
 
+    /**
+     * Filtra una query de CartItem por propietario (usuario o token de invitado).
+     */
+    public function cartScope(Builder $query): Builder
+    {
+        if ($user = $this->request->user()) {
+            return $query->where('user_id', $user->id);
+        }
+
+        return $query->where('token', $this->token());
+    }
+
     public function items(): Collection
     {
         if ($this->itemsCache !== null) {
             return $this->itemsCache;
         }
 
-        return $this->itemsCache = CartItem::query()
+        $query = CartItem::query()
             ->with('product.brandRel')
             ->whereNotNull('product_id')
-            ->when($this->request->user(), fn ($q, $user) => $q->where('user_id', $user->id))
-            ->unless($this->request->user(), fn ($q) => $q->where('token', $this->token()))
-            ->orderBy('id')
-            ->get();
+            ->orderBy('id');
+
+        return $this->itemsCache = $this->cartScope($query)->get();
     }
 
     public function count(): int
     {
         $query = CartItem::whereNotNull('product_id')->where('qty', '>', 0);
 
-        if ($user = $this->request->user()) {
-            $query->where('user_id', $user->id);
-        } else {
-            $query->where('token', $this->token());
-        }
-
-        return (int) $query->sum('qty');
+        return (int) $this->cartScope($query)->sum('qty');
     }
 
     public function owns(CartItem $item): bool
     {
-        if ($this->request->user()) {
-            return $item->user_id === $this->request->user()->id;
+        if ($user = $this->request->user()) {
+            return $item->user_id === $user->id;
         }
 
         return $item->token !== null && $item->token === $this->token();
@@ -87,13 +93,11 @@ class CartService
         }
 
         $size = $size ?: null;
-        $item = CartItem::query()
-            ->where('product_id', $product->id)
-            ->where('size', $size)
-            ->where(fn ($q) => $this->request->user()
-                ? $q->where('user_id', $this->request->user()->id)
-                : $q->where('token', $this->token()))
-            ->first();
+        $item = $this->cartScope(
+            CartItem::query()
+                ->where('product_id', $product->id)
+                ->where('size', $size),
+        )->first();
 
         if ($item) {
             $item->update(['qty' => min($item->qty + $qty, max(1, $product->stockFor($size ?? '')))]);

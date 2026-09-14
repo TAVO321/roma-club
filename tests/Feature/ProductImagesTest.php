@@ -187,35 +187,15 @@ class ProductImagesTest extends TestCase
     }
 
     #[Test]
-    public function home_incluye_productos_recientemente_vistos(): void
+    public function home_no_envia_recientes_en_el_prop(): void
     {
-        $product = Product::create([
-            'name' => 'Reciente',
-            'slug' => 'reciente-'.uniqid(),
-            'price' => 99,
-            'sizes' => ['40' => 5],
-            'active' => true,
-        ]);
-
-        $this->get(route('home', ['recent' => $product->id]))
+        $this->get(route('home'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Home')
-                ->has('recent', 1)
-                ->where('recent.0.id', $product->id));
-    }
-
-    #[Test]
-    public function home_mantiene_el_orden_de_los_recientes(): void
-    {
-        $a = Product::create(['name' => 'A', 'slug' => 'a-'.uniqid(), 'price' => 1, 'sizes' => ['1 un' => 5], 'active' => true]);
-        $b = Product::create(['name' => 'B', 'slug' => 'b-'.uniqid(), 'price' => 2, 'sizes' => ['1 un' => 5], 'active' => true]);
-
-        $this->get(route('home', ['recent' => "{$b->id},{$a->id}"]))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('recent', 2)
-                ->where('recent.0.id', $b->id)
-                ->where('recent.1.id', $a->id));
+                ->has('featured')
+                ->has('latest')
+                ->has('stats')
+                ->missing('recent'));
     }
 }

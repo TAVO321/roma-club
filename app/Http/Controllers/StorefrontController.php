@@ -6,7 +6,6 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Review;
-use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -16,9 +15,9 @@ class StorefrontController extends Controller
 {
     private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel'];
 
-    private const FILTERS_CACHE_KEY = 'catalog.filters.v3';
+    public const FILTERS_CACHE_KEY = 'catalog.filters.v3';
 
-    private const HOME_CACHE_KEY = 'catalog.home.v2';
+    public const HOME_CACHE_KEY = 'catalog.home.v2';
 
     private const HOME_CACHE_TTL = 600;
 
@@ -55,22 +54,8 @@ class StorefrontController extends Controller
         });
     }
 
-    public function home(Request $request): Response
+    public function home(): Response
     {
-        $recent = [];
-
-        if ($request->filled('recent')) {
-            $ids = array_filter(array_map('intval', explode(',', (string) $request->input('recent'))));
-
-            $ordered = Product::available()->with(self::WITH_BRAND_CATEGORY)->whereIn('id', $ids)->get()->keyBy('id');
-            $recent = collect($ids)
-                ->map(fn ($id) => $ordered->get($id))
-                ->filter()
-                ->take(8)
-                ->values()
-                ->all();
-        }
-
         ['featured' => $featured, 'latest' => $latest, 'stats' => $stats] = Cache::remember(
             self::HOME_CACHE_KEY,
             self::HOME_CACHE_TTL,
@@ -90,7 +75,6 @@ class StorefrontController extends Controller
         return Inertia::render('Home', [
             'featured' => $featured,
             'latest' => $latest,
-            'recent' => $recent,
             'stats' => $stats,
         ]);
     }
@@ -154,12 +138,6 @@ class StorefrontController extends Controller
         abort_unless($product->active && $product->totalStock() > 0, 404);
 
         $product->load([...self::WITH_BRAND_CATEGORY, 'images']);
-
-        $product->images->each(function ($image) {
-            $original = (string) $image->url;
-            $image->url = ImageOptimizer::variantUrl($original, 1200);
-            $image->thumb_url = ImageOptimizer::variantUrl($original, 480);
-        });
 
         $reviews = Review::with('user:id,name')
             ->where('product_id', $product->id)

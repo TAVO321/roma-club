@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Favorite;
 use App\Models\Product;
-use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -51,39 +50,28 @@ class SiteController extends Controller
     }
 
     /**
-     * Devuelve productos por IDs para la página de favoritos (frontend localStorage).
+     * Devuelve productos por IDs para favoritos (frontend localStorage).
      */
     public function favoritesData(Request $request): JsonResponse
     {
-        $ids = collect(explode(',', (string) $request->query('ids', '')))
-            ->map(fn ($id) => (int) $id)
-            ->filter(fn ($id) => $id > 0)
-            ->unique()
-            ->take(50)
-            ->values();
-
-        $products = Product::available()
-            ->with('brandRel', 'categoryRel')
-            ->whereIn('id', $ids)
-            ->orderByDesc('id')
-            ->limit(50)
-            ->get()
-            ->map($this->cardShape(...));
-
-        return response()->json(['products' => $products]);
+        return $this->productsByIds($request, 50, false);
     }
 
     /**
-     * Devuelve productos por IDs preservando el orden, para "recientemente vistos"
-     * (frontend localStorage). Equal al mapeo de ProductCard.
+     * Devuelve productos por IDs preservando el orden, para "recientemente vistos".
      */
     public function recentData(Request $request): JsonResponse
+    {
+        return $this->productsByIds($request, 8, true);
+    }
+
+    private function productsByIds(Request $request, int $limit, bool $preserveOrder): JsonResponse
     {
         $ids = collect(explode(',', (string) $request->query('ids', '')))
             ->map(fn ($id) => (int) $id)
             ->filter(fn ($id) => $id > 0)
             ->unique()
-            ->take(8)
+            ->take($limit)
             ->values();
 
         $byId = Product::available()
@@ -92,11 +80,9 @@ class SiteController extends Controller
             ->get()
             ->keyBy('id');
 
-        $products = collect($ids)
-            ->map(fn ($id) => $byId->get($id))
-            ->filter()
-            ->values()
-            ->map($this->cardShape(...));
+        $products = $preserveOrder
+            ? collect($ids)->map(fn ($id) => $byId->get($id))->filter()->values()->map($this->cardShape(...))
+            : $byId->sortKeysDesc()->take($limit)->values()->map($this->cardShape(...));
 
         return response()->json(['products' => $products]);
     }
@@ -110,7 +96,7 @@ class SiteController extends Controller
             'price' => (float) $p->price,
             'compare_at_price' => $p->compare_at_price !== null ? (float) $p->compare_at_price : null,
             'image' => $p->image,
-            'image_webp' => $p->image ? ImageOptimizer::variantUrl($p->image, 480) : null,
+            'image_webp' => $p->image_webp,
             'slug' => $p->slug,
             'stock_total' => $p->totalStock(),
             'gender' => $p->gender,

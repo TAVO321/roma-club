@@ -2,8 +2,8 @@
 import { Link } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
-import { waLink } from '../../composables/useWhatsApp';
-import { statusEs } from '../../utils/orderStatuses';
+import { formatCartLines, waLink } from '../../composables/useWhatsApp';
+import { statusClass, statusEs } from '../../utils/orderStatuses';
 import AppIcon from '../../Components/AppIcon.vue';
 
 const props = defineProps({ order: Object });
@@ -11,7 +11,7 @@ const props = defineProps({ order: Object });
 const { money } = useMoney();
 
 function consultar() {
-    const items = props.order.items.map(it => `- ${it.product_name}${it.size ? ` (medida ${it.size})` : ''} x${it.qty} — ${money(it.qty * it.price)}`).join('\n');
+    const items = formatCartLines(props.order.items, (it) => money(it.qty * it.price));
     return waLink(`Hola Roma Club! Mi apartado es ${props.order.code} (${statusEs(props.order.status)}):\n${items}\n\nTotal: ${money(props.order.total)}`);
 }
 </script>
@@ -27,7 +27,7 @@ function consultar() {
                         <h1 class="text-3xl font-black tracking-tight">{{ order.code }}</h1>
                         <p class="text-sm text-stone-500">{{ new Date(order.created_at).toLocaleString('es-ES') }}</p>
                     </div>
-                    <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-700">{{ statusEs(order.status) }}</span>
+                    <span class="rounded-full px-3 py-1 text-sm font-bold" :class="statusClass(order.status)">{{ statusEs(order.status) }}</span>
                 </div>
 
                 <p v-if="order.expires_at" class="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800">
