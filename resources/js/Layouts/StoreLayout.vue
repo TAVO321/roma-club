@@ -20,8 +20,12 @@ function logout() {
         <nav class="sticky top-0 z-40 border-b border-ink-soft bg-ink text-ivory md:bg-ink/95 md:backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
                 <div class="flex items-center gap-6">
-                    <Link :href="route('home')" class="flex items-center gap-2">
-                        <img src="/logo/roma-club.jpg" alt="ROM'A CLUB" class="h-10 w-10 shrink-0 rounded-xl object-cover" />
+                    <Link :href="route('home')" class="flex items-center gap-3">
+                        <img src="/logo/roma-club.jpg" alt="ROM'A CLUB" class="h-11 w-11 shrink-0 rounded-xl object-cover" />
+                        <span class="leading-none">
+                            <span class="font-display text-xl font-black tracking-tight text-ivory sm:text-2xl">ROM'A</span>
+                            <span class="mt-1 block text-[10px] font-bold uppercase tracking-[0.45em] text-verde sm:text-xs">Club</span>
+                        </span>
                     </Link>
                     <div class="hidden items-center gap-6 text-sm font-medium uppercase tracking-wide md:flex">
                         <Link :href="route('products.index')" prefetch class="text-ivory/70 transition hover:text-ivory">Catálogo</Link>
