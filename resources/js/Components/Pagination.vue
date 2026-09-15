@@ -5,7 +5,7 @@ defineProps({
     lastPage: { type: Number, required: true },
     currentPage: { type: Number, required: true },
     links: { type: Array, default: () => [] },
-    activeClass: { type: String, default: 'border-bordeaux bg-bordeaux text-ivory' },
+    activeClass: { type: String, default: 'border-verde bg-verde text-ivory' },
     inactiveClass: { type: String, default: 'border-stone-300 hover:border-stone-400' },
     navigate: { type: Function, default: null },
 });

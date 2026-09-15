@@ -1,5 +1,4 @@
 <script setup>
-import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import { Link } from '@inertiajs/vue3';
 </script>
 
@@ -9,11 +8,11 @@ import { Link } from '@inertiajs/vue3';
     >
         <div>
             <Link href="/">
-                <ApplicationLogo class="h-20 w-20 fill-current text-stone-800" />
+                <img src="/logo/roma-club.jpg" alt="ROM'A CLUB" class="h-20 w-20 rounded-2xl object-cover" />
             </Link>
         </div>
 
-        <Link href="/" class="mt-3 text-sm font-semibold text-bordeaux hover:text-bordeaux-dark">
+        <Link href="/" class="mt-3 text-sm font-semibold text-verde hover:text-verde-dark">
             ← Volver a la tienda
         </Link>
 

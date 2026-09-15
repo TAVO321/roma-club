@@ -77,7 +77,7 @@ function isApartado(o) { return o.status === 'apartado'; }
                         <div class="flex items-center gap-3">
                             <span class="rounded-full px-3 py-1 text-xs font-bold" :class="statusClass(o.status)">{{ statusEs(o.status) }}</span>
                             <div class="text-right">
-                                <p class="font-bold text-bordeaux">{{ money(o.total) }}</p>
+                                <p class="font-bold text-verde">{{ money(o.total) }}</p>
                                 <p v-if="o.discount > 0" class="text-xs text-green-400">−{{ money(o.discount) }}
                                     <span class="text-stone-500">({{ o.coupon ? o.coupon.code : 'cupón' }})</span>
                                 </p>
@@ -102,13 +102,13 @@ function isApartado(o) { return o.status === 'apartado'; }
                                 @click="setStatus(o, s)"
                                 :disabled="o.status === s || ['cancelado', 'expirado'].includes(o.status) && s !== o.status"
                                 class="rounded-full border px-3 py-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
-                                :class="o.status === s ? 'border-bordeaux bg-bordeaux text-ivory' : 'border-stone-300 hover:border-stone-400'">
+                                :class="o.status === s ? 'border-verde bg-verde text-ivory' : 'border-stone-300 hover:border-stone-400'">
                             {{ statusEs(s) }}
                         </button>
                         <button v-for="s in ['cancelado', 'expirado']" :key="s"
                                 @click="setStatus(o, s)"
                                 :disabled="o.status === s"
-                                class="rounded-full border border-bordeaux/50 px-3 py-1 text-xs font-semibold text-bordeaux-dark hover:bg-bordeaux-dark/10 disabled:cursor-not-allowed disabled:opacity-40">
+                                class="rounded-full border border-verde/50 px-3 py-1 text-xs font-semibold text-verde-dark hover:bg-verde-dark/10 disabled:cursor-not-allowed disabled:opacity-40">
                             {{ statusEs(s) }}
                         </button>
                         <span v-if="isApartado(o)" class="ml-2 border-l border-stone-200 pl-3">

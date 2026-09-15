@@ -61,7 +61,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        session()->flash('success', "¡Bienvenido a Roma Club! Tu cupón de 10% de descuento es: {$code} (válido 7 días en tu primer apartado).");
+        session()->flash('success', "¡Bienvenido a ROM'A CLUB! Tu cupón de 10% de descuento es: {$code} (válido 7 días en tu primer apartado).");
 
         return redirect(route('home', absolute: false));
     }

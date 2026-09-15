@@ -141,7 +141,7 @@ class AdminController extends Controller
         $data = $this->reportData($start, $end);
 
         return $this->streamCsv('roma-club-reporte-'.$label.'.csv', function ($handle) use ($label, $data) {
-            fputcsv($handle, ['Roma Club — reporte '.$label]);
+            fputcsv($handle, ["ROM'A CLUB — reporte ".$label]);
             fputcsv($handle, []);
 
             fputcsv($handle, ['Sección', 'Detalle', 'Valor']);

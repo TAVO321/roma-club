@@ -38,13 +38,13 @@ class SettingsTest extends TestCase
         $response = $this->patch(route('admin.settings.update'), [
             'whatsapp_code' => '+591',
             'whatsapp_number' => '63951262',
-            'store_name' => 'Roma Club',
+            'store_name' => "ROM'A CLUB",
         ]);
 
         $response->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame('+591', Setting::get('whatsapp_code'));
         $this->assertSame('63951262', Setting::get('whatsapp_number'));
-        $this->assertSame('Roma Club', Setting::get('store_name'));
+        $this->assertSame("ROM'A CLUB", Setting::get('store_name'));
         $this->assertSame('59163951262', Setting::whatsappNumber());
     }
 
@@ -101,7 +101,7 @@ class SettingsTest extends TestCase
         $this->patch(route('admin.settings.update'), [
             'whatsapp_code' => '+591',
             'whatsapp_number' => '59163951262',
-            'store_name' => 'Roma Club',
+            'store_name' => "ROM'A CLUB",
         ])->assertSessionHasNoErrors();
 
         $this->assertSame('63951262', Setting::get('whatsapp_number'));

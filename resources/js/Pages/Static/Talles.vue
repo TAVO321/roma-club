@@ -31,7 +31,7 @@ const tabla = {
 };
 
 function consultar() {
-    return waLink('Hola! Necesito ayuda para elegir mi talla en Roma Club.');
+    return waLink(`Hola! Necesito ayuda para elegir mi talla en ROM'A CLUB.`);
 }
 </script>
 
@@ -72,7 +72,7 @@ function consultar() {
 
             <div class="mt-8 rounded-2xl border border-stone-200 bg-ivory p-6 text-sm shadow-sm">
                 <p class="font-medium text-stone-600">¿Todavía no estás seguro? Mandanos la medida de tu pie o tu talla habitual y te lo confirmamos.</p>
-                <a :href="consultar()" target="_blank" rel="noopener" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">
+                <a :href="consultar()" target="_blank" rel="noopener" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">
                     Consultar por WhatsApp
                 </a>
             </div>

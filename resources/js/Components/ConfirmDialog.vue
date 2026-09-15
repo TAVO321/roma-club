@@ -21,7 +21,7 @@ const emit = defineEmits(['confirm', 'cancel']);
             <div class="mt-5 flex flex-wrap justify-end gap-2">
                 <button type="button" class="rounded-full border border-stone-300 px-4 py-2.5 text-sm font-semibold hover:bg-stone-100"
                         @click="emit('cancel')">Cancelar</button>
-                <button type="button" class="rounded-full bg-bordeaux px-4 py-2.5 text-sm font-semibold text-ivory hover:bg-bordeaux-dark"
+                <button type="button" class="rounded-full bg-verde px-4 py-2.5 text-sm font-semibold text-ivory hover:bg-verde-dark"
                         @click="emit('confirm')">{{ confirmText }}</button>
             </div>
         </div>

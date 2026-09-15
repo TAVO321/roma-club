@@ -95,7 +95,7 @@ function roleBadge(role) {
                                 </td>
                                 <td class="p-3">
                                     <div class="flex gap-2">
-                                        <button @click="save" class="rounded-lg bg-bordeaux px-3 py-1 font-semibold text-white hover:bg-bordeaux-dark">OK</button>
+                                        <button @click="save" class="rounded-lg bg-verde px-3 py-1 font-semibold text-white hover:bg-verde-dark">OK</button>
                                         <button @click="editing = null" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Cancelar</button>
                                     </div>
                                 </td>
@@ -112,7 +112,7 @@ function roleBadge(role) {
                                 <td class="p-3">
                                     <div class="flex gap-2">
                                         <button @click="startEdit(u)" class="rounded-lg border border-stone-300 px-3 py-1 text-xs font-bold hover:border-stone-400">Editar</button>
-                                        <button v-if="u.role !== 'admin'" @click="destroyUser(u)" class="rounded-lg bg-bordeaux px-3 py-1 text-xs font-bold text-ivory hover:bg-bordeaux-dark">Eliminar</button>
+                                        <button v-if="u.role !== 'admin'" @click="destroyUser(u)" class="rounded-lg bg-verde px-3 py-1 text-xs font-bold text-ivory hover:bg-verde-dark">Eliminar</button>
                                     </div>
                                 </td>
                             </template>

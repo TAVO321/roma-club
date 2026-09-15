@@ -33,16 +33,16 @@ onMounted(async () => {
             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_45%_at_80%_5%,rgba(138,52,65,0.28),transparent_70%)]"></div>
             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_8%_110%,rgba(138,52,65,0.2),transparent_70%)]"></div>
             <div class="mx-auto max-w-7xl px-4 py-20 md:py-28">
-                <p class="text-sm font-bold uppercase tracking-[0.3em] text-bordeaux-light">Zapatillas y calzados</p>
+                <p class="text-sm font-bold uppercase tracking-[0.3em] text-verde-light">Zapatillas y calzados</p>
                 <h1 class="mt-4 max-w-3xl text-5xl font-black leading-[1.05] tracking-tight md:text-7xl">
                     Tu estilo, tu talla,
-                    <span class="block text-bordeaux">en un solo lugar.</span>
+                    <span class="block text-verde">en un solo lugar.</span>
                 </h1>
                 <p class="mt-6 max-w-xl text-lg text-stone-300">
                     Zapatillas, botas y sandalias para hombre, mujer y niños. Apartá lo que te guste y retiralo en 48 h sin pago online.
                 </p>
                 <div class="mt-10 flex flex-wrap gap-3">
-                    <Link :href="route('products.index')" class="rounded-full bg-bordeaux px-7 py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">
+                    <Link :href="route('products.index')" class="rounded-full bg-verde px-7 py-3 font-bold text-ivory transition hover:bg-verde-dark">
                         Ver catálogo
                     </Link>
                     <Link :href="route('cart.index')" class="rounded-full border border-ivory/25 px-7 py-3 font-bold transition hover:border-ivory hover:bg-ivory/10">

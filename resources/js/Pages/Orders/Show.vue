@@ -12,7 +12,7 @@ const { money } = useMoney();
 
 function consultar() {
     const items = formatCartLines(props.order.items, (it) => money(it.qty * it.price));
-    return waLink(`Hola Roma Club! Mi apartado es ${props.order.code} (${statusEs(props.order.status)}):\n${items}\n\nTotal: ${money(props.order.total)}`);
+    return waLink(`Hola ROM'A CLUB! Mi apartado es ${props.order.code} (${statusEs(props.order.status)}):\n${items}\n\nTotal: ${money(props.order.total)}`);
 }
 </script>
 

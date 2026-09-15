@@ -115,7 +115,7 @@ function destroyCategory(c) {
                     <button @click="brandModalOpen = true" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Marca</button>
                     <button @click="catModalOpen = true" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Categoría</button>
                     <a :href="route('admin.export.products')" class="rounded-full border border-emerald-600/50 px-3 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-600/10 sm:px-4 sm:py-2.5 sm:text-sm">Exportar CSV</a>
-                    <Link :href="route('admin.products.create')" class="rounded-full bg-bordeaux px-3 py-2 text-xs font-semibold hover:bg-bordeaux-dark sm:px-5 sm:py-2.5 sm:text-sm">+ Nuevo producto</Link>
+                    <Link :href="route('admin.products.create')" class="rounded-full bg-verde px-3 py-2 text-xs font-semibold hover:bg-verde-dark sm:px-5 sm:py-2.5 sm:text-sm">+ Nuevo producto</Link>
                 </div>
             </div>
 
@@ -169,7 +169,7 @@ function destroyCategory(c) {
                                 <div class="flex gap-2">
                                     <button @click="openRestock(p)" class="rounded-lg border border-amber-600/50 px-3 py-1 text-amber-700 hover:bg-amber-600/10">Recargar</button>
                                     <Link :href="route('admin.products.edit', p.id)" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Editar</Link>
-                                    <button @click="destroy(p)" class="rounded-lg border border-bordeaux/50 px-3 py-1 text-bordeaux hover:bg-bordeaux-dark/10">Eliminar</button>
+                                    <button @click="destroy(p)" class="rounded-lg border border-verde/50 px-3 py-1 text-verde hover:bg-verde-dark/10">Eliminar</button>
                                 </div>
                             </td>
                         </tr>
@@ -212,7 +212,7 @@ function destroyCategory(c) {
                     <div class="mt-6 flex justify-end gap-2">
                         <button @click="restockOpen = false" class="rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
                         <button @click="submitRestock" :disabled="restockPosting"
-                                class="rounded-full bg-bordeaux px-5 py-2 text-sm font-semibold text-ivory hover:bg-bordeaux-dark disabled:opacity-50">Recargar stock</button>
+                                class="rounded-full bg-verde px-5 py-2 text-sm font-semibold text-ivory hover:bg-verde-dark disabled:opacity-50">Recargar stock</button>
                     </div>
                 </div>
             </div>
@@ -228,14 +228,14 @@ function destroyCategory(c) {
                     <InputError class="mt-1" :message="brandForm.errors.name" />
                     <div class="mt-4 flex justify-end gap-2">
                         <button @click="brandModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                        <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-bordeaux px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-bordeaux-dark">Agregar</button>
+                        <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">Agregar</button>
                     </div>
                     <div v-if="brands.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
                         <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Marcas existentes</p>
                         <div v-for="b in brands" :key="b.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
                             <span class="truncate text-sm text-stone-700">{{ b.name }}</span>
                             <button @click="destroyBrand(b)" aria-label="Eliminar marca {{ b.name }}"
-                                    class="rounded-full p-1.5 text-stone-400 transition hover:bg-bordeaux/10 hover:text-bordeaux">
+                                    class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
                                 <AppIcon name="trash" size="h-4 w-4" />
                             </button>
                         </div>
@@ -254,14 +254,14 @@ function destroyCategory(c) {
                     <InputError class="mt-1" :message="catForm.errors.name" />
                     <div class="mt-4 flex justify-end gap-2">
                         <button @click="catModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                        <button @click="submitCat" :disabled="catForm.processing" class="rounded-full bg-bordeaux px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-bordeaux-dark">Agregar</button>
+                        <button @click="submitCat" :disabled="catForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">Agregar</button>
                     </div>
                     <div v-if="categories.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
                         <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Categorías existentes</p>
                         <div v-for="c in categories" :key="c.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
                             <span class="truncate text-sm text-stone-700">{{ c.name }}</span>
                             <button @click="destroyCategory(c)" aria-label="Eliminar categoría {{ c.name }}"
-                                    class="rounded-full p-1.5 text-stone-400 transition hover:bg-bordeaux/10 hover:text-bordeaux">
+                                    class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
                                 <AppIcon name="trash" size="h-4 w-4" />
                             </button>
                         </div>

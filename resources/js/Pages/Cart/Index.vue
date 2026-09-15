@@ -44,7 +44,7 @@ function apartar() {
 
 function pedirWhatsapp() {
     const lines = formatCartLines(props.items, (i) => money(i.line_total));
-    let msg = `Hola Roma Club! Quiero pedir estos artículos:\n${lines}`;
+    let msg = `Hola ROM'A CLUB! Quiero pedir estos artículos:\n${lines}`;
     if (props.coupon) {
         msg += `\n\nCupón ${props.coupon.code}: descuento ${money(props.discount)}`;
     }
@@ -63,7 +63,7 @@ function pedirWhatsapp() {
 
             <div v-if="items.length === 0" class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center shadow-sm">
                 <p class="text-lg font-bold">Tu carrito está vacío</p>
-                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">
+                <Link :href="route('products.index')" class="mt-4 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-verde-dark">
                     Ir al catálogo
                 </Link>
             </div>
@@ -76,13 +76,13 @@ function pedirWhatsapp() {
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ item.brand }}{{ item.size ? ` · Medida ${item.size}` : '' }}</p>
                             <p class="font-bold">{{ item.name }}</p>
                             <p class="text-sm font-black">{{ money(item.line_total) }}</p>
-                            <p v-if="item.stock < item.qty" class="text-xs text-bordeaux">Solo quedan {{ item.stock }} en stock</p>
+                            <p v-if="item.stock < item.qty" class="text-xs text-verde">Solo quedan {{ item.stock }} en stock</p>
                         </div>
                         <div class="ml-auto flex shrink-0 items-center gap-2">
                             <select :value="item.qty" @change="update(item, $event.target.value)" class="h-10 w-20 rounded-lg border border-stone-300 px-2 text-base font-bold">
                                 <option v-for="n in Math.max(1, item.stock)" :key="n" :value="n">{{ n }}</option>
                             </select>
-                            <button type="button" @click="remove(item)" class="grid h-10 w-10 place-items-center rounded-lg border border-stone-300 text-stone-500 transition hover:border-bordeaux hover:text-bordeaux" title="Quitar" aria-label="Quitar del carrito">
+                            <button type="button" @click="remove(item)" class="grid h-10 w-10 place-items-center rounded-lg border border-stone-300 text-stone-500 transition hover:border-verde hover:text-verde" title="Quitar" aria-label="Quitar del carrito">
                                 <AppIcon name="trash" size="h-5 w-5" />
                             </button>
                         </div>
@@ -124,7 +124,7 @@ function pedirWhatsapp() {
                             <textarea v-model="notes" rows="2" placeholder="Ej: retiro el sábado a las 11hs, necesito el 38 de la Hoka Clifton..."
                                       class="w-full resize-y rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
                         </div>
-                        <button type="button" @click="apartar" class="mt-3 w-full rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">
+                        <button type="button" @click="apartar" class="mt-3 w-full rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-verde-dark">
                             Apartar artículos (sin pagar)
                         </button>
                         <p class="mt-2 text-center text-xs text-stone-500">Tu apartado dura 48 h. Podés tener hasta 3 activos.</p>
@@ -141,7 +141,7 @@ function pedirWhatsapp() {
                         </a>
                         <div class="mt-3 grid gap-3 sm:grid-cols-2">
                             <Link :href="route('login')" class="rounded-full border border-stone-300 py-3 text-center font-bold transition hover:border-ink">Ingresar</Link>
-                            <Link :href="route('register')" class="rounded-full bg-ink py-3 text-center font-bold text-ivory transition hover:bg-bordeaux-dark">Crear cuenta</Link>
+                            <Link :href="route('register')" class="rounded-full bg-ink py-3 text-center font-bold text-ivory transition hover:bg-verde-dark">Crear cuenta</Link>
                         </div>
                     </template>
                 </div>

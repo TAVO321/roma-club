@@ -17,13 +17,16 @@ export default {
                 display: ['Fraunces', 'Georgia', 'serif'],
             },
             colors: {
-                bone: '#F7F4EF',
-                ivory: '#FFFEFC',
-                ink: '#161310',
-                bordeaux: {
-                    DEFAULT: '#6E1E2A',
-                    light: '#8A3441',
-                    dark: '#5A1620',
+                bone: '#F4EBDD',
+                ivory: '#FBF8F2',
+                beige: '#E4D5BF',
+                ink: '#080B09',
+                'ink-soft': '#151A17',
+                verde: {
+                    DEFAULT: '#10C970',
+                    light: '#5BE6A0',
+                    dark: '#087A46',
+                    deep: '#063B26',
                 },
             },
         },
