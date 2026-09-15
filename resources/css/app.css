@@ -20,4 +20,17 @@
         appearance: auto;
         -webkit-appearance: auto;
     }
+
+    .img-fade {
+        animation: imgFade 0.35s ease;
+    }
+
+    @keyframes imgFade {
+        from {
+            opacity: 0.4;
+        }
+        to {
+            opacity: 1;
+        }
+    }
 }

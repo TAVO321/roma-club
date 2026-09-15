@@ -1,10 +1,26 @@
 <script setup>
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
+import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 
 const { money } = useMoney();
+
+const confirmState = ref({ open: false, message: '', action: null });
+
+function openConfirm(message, action) {
+    confirmState.value = { open: true, message, action };
+}
+
+function runConfirm() {
+    confirmState.value.action?.();
+    confirmState.value = { open: false, message: '', action: null };
+}
+
+function cancelConfirm() {
+    confirmState.value = { open: false, message: '', action: null };
+}
 
 const props = defineProps({
     coupons: Object,
@@ -55,8 +71,9 @@ function toggle(c) {
 }
 
 function remove(c) {
-    if (!confirm(`¿Eliminar el cupón ${c.code}?`)) return;
-    router.delete(route('admin.coupons.destroy', c.id), { preserveScroll: true });
+    openConfirm(`¿Eliminar el cupón ${c.code}?`, () => {
+        router.delete(route('admin.coupons.destroy', c.id), { preserveScroll: true });
+    });
 }
 
 function search() {
@@ -193,5 +210,8 @@ function formatExpiry(c) {
 
             <p v-if="!coupons.data.length" class="mt-10 text-center text-sm text-stone-500">No hay cupones todavía. Creá el primero arriba.</p>
         </div>
+
+        <ConfirmDialog :open="confirmState.open" title="Eliminar" :message="confirmState.message"
+                       @confirm="runConfirm" @cancel="cancelConfirm" />
     </StoreLayout>
 </template>

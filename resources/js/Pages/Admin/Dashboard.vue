@@ -74,12 +74,12 @@ const props = defineProps({
                 <section>
                     <h2 class="mb-3 text-lg font-bold">Apartados recientes</h2>
                     <div class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-ivory">
-                        <div v-for="o in recentOrders" :key="o.id" class="flex items-center justify-between p-3 text-sm">
-                            <div>
-                                <p class="font-semibold">{{ o.code }}</p>
-                                <p class="text-xs text-stone-500">{{ o.user?.name }} · {{ o.items.length }} ítems</p>
+                        <div v-for="o in recentOrders" :key="o.id" class="flex items-center justify-between gap-2 p-3 text-sm">
+                            <div class="min-w-0">
+                                <p class="truncate font-semibold">{{ o.code }}</p>
+                                <p class="truncate text-xs text-stone-500">{{ o.user?.name }} · {{ o.items.length }} ítems</p>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center justify-end gap-2 text-right">
                                 <span class="rounded-full px-2 py-0.5 text-xs font-bold" :class="statusClass(o.status)">{{ statusEs(o.status) }}</span>
                                 <span class="font-bold">{{ money(o.total) }}</span>
                             </div>
@@ -91,9 +91,9 @@ const props = defineProps({
                 <section>
                     <h2 class="mb-3 text-lg font-bold">Stock bajo</h2>
                     <div class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-ivory">
-                        <div v-for="p in lowStock" :key="p.id" class="flex items-center justify-between p-3 text-sm">
-                            <p class="font-semibold">{{ p.name }}</p>
-                            <span class="rounded-full bg-bordeaux/20 px-2 py-0.5 text-xs text-bordeaux-dark">{{ p.stock_total }} en total</span>
+                        <div v-for="p in lowStock" :key="p.id" class="flex items-center justify-between gap-2 p-3 text-sm">
+                            <p class="min-w-0 truncate font-semibold">{{ p.name }}</p>
+                            <span class="whitespace-nowrap rounded-full bg-bordeaux/20 px-2 py-0.5 text-xs text-bordeaux-dark">{{ p.stock_total }} en total</span>
                         </div>
                         <p v-if="!lowStock.length" class="p-4 text-sm text-stone-500">Stock en niveles saludables.</p>
                     </div>

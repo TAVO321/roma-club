@@ -1,18 +1,36 @@
 <script setup>
-import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 
 const props = defineProps({
     reviews: Object,
 });
 
+const confirmState = ref({ open: false, message: '', action: null });
+
+function openConfirm(message, action) {
+    confirmState.value = { open: true, message, action };
+}
+
+function runConfirm() {
+    confirmState.value.action?.();
+    confirmState.value = { open: false, message: '', action: null };
+}
+
+function cancelConfirm() {
+    confirmState.value = { open: false, message: '', action: null };
+}
+
 function toggle(r) {
     router.patch(route('admin.reviews.toggle', r.id), {}, { preserveScroll: true });
 }
 
 function remove(r) {
-    if (!confirm('¿Eliminar esta reseña?')) return;
-    router.delete(route('admin.reviews.destroy', r.id), { preserveScroll: true });
+    openConfirm(`¿Eliminar la reseña de ${r.user?.name ?? 'este usuario'}?`, () => {
+        router.delete(route('admin.reviews.destroy', r.id), { preserveScroll: true });
+    });
 }
 
 function stars(n) {
@@ -27,7 +45,10 @@ function fmt(d) {
 <template>
     <StoreLayout>
         <div class="mx-auto max-w-7xl px-4 py-8">
-        <h1 class="text-2xl font-bold">Reseñas</h1>
+        <div>
+            <Link :href="route('admin.dashboard')" class="text-sm text-stone-500 hover:text-ink">← Panel</Link>
+            <h1 class="mt-1 text-2xl font-bold">Reseñas</h1>
+        </div>
         <p class="mt-1 text-sm text-stone-500">Moderá los comentarios de los clientes antes de que se publiquen en la ficha del producto.</p>
 
         <div class="mt-6 grid gap-4 lg:grid-cols-2">
@@ -59,6 +80,9 @@ function fmt(d) {
         </div>
 
         <p v-if="!reviews.data.length" class="mt-10 text-center text-sm text-stone-500">No hay reseñas todavía.</p>
+
+        <ConfirmDialog :open="confirmState.open" title="Eliminar" :message="confirmState.message"
+                       @confirm="runConfirm" @cancel="cancelConfirm" />
         </div>
     </StoreLayout>
 </template>

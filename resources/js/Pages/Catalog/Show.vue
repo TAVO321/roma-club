@@ -47,6 +47,23 @@ const mainImage = computed(() => {
     return props.product?.image_large || props.product?.image || '';
 });
 
+function preloadImages() {
+    images.value.forEach((img) => {
+        const src = img.url_large || img.url;
+        if (src) {
+            const link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.href = src;
+            document.head.appendChild(link);
+        }
+    });
+}
+
+onMounted(() => {
+    preloadImages();
+});
+
 function setImage(url) {
     const idx = images.value.findIndex((i) => i.url === url);
     if (idx !== -1) {
@@ -302,7 +319,7 @@ function submitReview() {
                         <div class="relative select-none"
                              @touchstart.passive="onSwipeStart" @touchend="onSwipeEnd">
                             <button type="button" @click="openZoom" class="block w-full cursor-zoom-in" aria-label="Ampliar imagen">
-                                <img :src="mainImage" :alt="product.name" fetchpriority="high" decoding="async" width="1200" height="1200" class="aspect-square w-full object-cover" />
+                                <img :key="currentImageIndex" :src="mainImage" :alt="product.name" fetchpriority="high" decoding="async" width="1200" height="1200" class="img-fade aspect-square w-full object-cover" />
                             </button>
                             <button v-if="images.length > 1" @click.stop="prevImage"
                                     class="absolute left-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/50 text-ivory backdrop-blur transition hover:bg-ink/70"
