@@ -6,6 +6,7 @@ import { formatCartLines, shareLink, waLink } from '../../composables/useWhatsAp
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ProductCard from '../../Components/ProductCard.vue';
 import AppIcon from '../../Components/AppIcon.vue';
+import CategoryIcon from '../../Components/CategoryIcon.vue';
 import { useFavorites, addRecentlyViewed } from '../../composables/useLocal';
 
 const props = defineProps({
@@ -23,6 +24,8 @@ const { isFav, toggleFav } = useFavorites();
 const { money } = useMoney();
 
 const galleryItems = computed(() => (props.product?.images ?? []).filter((i) => i.url));
+
+const withIconCategories = computed(() => (props.product?.categories ?? []).filter((c) => c.icon));
 
 const images = computed(() => {
     if (galleryItems.value.length) {
@@ -337,6 +340,19 @@ function submitReview() {
                                       :class="i === currentImageIndex ? 'w-4 bg-ivory' : 'w-1.5 bg-ivory/50'"></span>
                             </div>
                         </div>
+                        <div v-if="withIconCategories.length" class="absolute bottom-3 left-3 z-20 flex flex-col gap-1.5">
+                            <div v-for="c in withIconCategories" :key="c.id"
+                                 class="flex items-center gap-2.5 rounded-2xl bg-ivory/85 px-3.5 py-2 shadow-lg backdrop-blur"
+                                 :title="c.name">
+                                <span class="grid h-10 w-10 place-items-center rounded-xl bg-verde/10 text-verde">
+                                    <CategoryIcon :icon="c.icon" class="h-6 w-6" icon-size="h-6 w-6" />
+                                </span>
+                                <div class="leading-tight">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Uso</p>
+                                    <p class="text-sm font-black text-ink">{{ c.name }}</p>
+                                </div>
+                            </div>
+                        </div>
                         <button @click="toggleFav(product.id)"
                                 :class="isFav(product.id) ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
                                 class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow-lg z-20"
@@ -356,7 +372,11 @@ function submitReview() {
 
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">{{ product.brand }} · {{ product.category }}</p>
-                    <div class="mt-1 flex flex-wrap gap-1.5">
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <span v-if="product.category_icon" class="inline-flex items-center gap-1.5 rounded-full bg-bone px-2.5 py-1 text-xs font-bold text-ink">
+                            <CategoryIcon :icon="product.category_icon" class="shrink-0 text-verde" />
+                            Uso: {{ product.category }}
+                        </span>
                         <span v-if="product.gender" class="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">{{ product.gender }}</span>
                         <span v-if="product.color" class="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">{{ product.color }}</span>
                     </div>

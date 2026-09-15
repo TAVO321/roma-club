@@ -78,8 +78,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/notas/{note}', [CustomerNoteController::class, 'destroy'])->name('customer-notes.destroy');
 
     Route::post('/marcas', [CatalogAdminController::class, 'storeBrand'])->name('catalog.brands.store');
+    Route::patch('/marcas/{brand}', [CatalogAdminController::class, 'updateBrand'])->name('catalog.brands.update');
     Route::delete('/marcas/{brand}', [CatalogAdminController::class, 'destroyBrand'])->name('catalog.brands.destroy');
+    Route::post('/colores', [CatalogAdminController::class, 'storeColor'])->name('catalog.colors.store');
+    Route::patch('/colores/{color}', [CatalogAdminController::class, 'updateColor'])->name('catalog.colors.update');
+    Route::delete('/colores/{color}', [CatalogAdminController::class, 'destroyColor'])->name('catalog.colors.destroy');
     Route::post('/categorias', [CatalogAdminController::class, 'storeCategory'])->name('catalog.categories.store');
+    Route::post('/categorias/icono', [CatalogAdminController::class, 'uploadCategoryIcon'])->name('catalog.categories.icon-upload');
+    Route::patch('/categorias/{category}', [CatalogAdminController::class, 'updateCategory'])->name('catalog.categories.update');
     Route::delete('/categorias/{category}', [CatalogAdminController::class, 'destroyCategory'])->name('catalog.categories.destroy');
 
     Route::get('/usuarios', [UserAdminController::class, 'index'])->name('users');

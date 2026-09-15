@@ -1,7 +1,9 @@
 <script setup>
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useMoney } from '../composables/useMoney.js';
 import AppIcon from './AppIcon.vue';
+import CategoryIcon from './CategoryIcon.vue';
 
 const props = defineProps({
     product: { type: Object, required: true },
@@ -13,6 +15,8 @@ const props = defineProps({
 
 const { money } = useMoney();
 
+const withIcons = computed(() => (props.product?.categories ?? []).filter((c) => c.icon));
+
 const emit = defineEmits(['toggleFav']);
 </script>
 
@@ -20,8 +24,15 @@ const emit = defineEmits(['toggleFav']);
     <Link :href="route('products.show', product.slug)"
           class="group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
-        <div class="overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
+        <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
+            <div v-if="withIcons.length" class="absolute bottom-2 left-2 flex gap-1">
+                <span v-for="c in withIcons" :key="c.id"
+                      class="grid h-7 w-7 place-items-center rounded-full bg-ivory/80 text-ink shadow-sm backdrop-blur"
+                      :title="c.name" :aria-label="c.name">
+                    <CategoryIcon :icon="c.icon" size="h-4 w-4" icon-size="h-4 w-4" />
+                </span>
+            </div>
         </div>
         <div class="p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ product.brand }}</p>

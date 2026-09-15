@@ -75,7 +75,7 @@ class SiteController extends Controller
             ->values();
 
         $byId = Product::available()
-            ->with('brandRel', 'categoryRel')
+            ->with('brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name')
             ->whereIn('id', $ids)
             ->get()
             ->keyBy('id');

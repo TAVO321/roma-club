@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Color;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -46,16 +47,11 @@ class ProductSeeder extends Seeder
                     'brand_id' => Brand::firstOrCreate(['name' => $data['brand']])->id,
                     'category_id' => Category::firstOrCreate(['name' => $data['category']])->id,
                     'gender' => $data['gender'] ?? null,
-                    'color' => $data['color'] ?? null,
+                    'color_id' => $data['color'] ? Color::firstOrCreate(['name' => $data['color']])->id : null,
                     'description' => "Calzado {$data['category']} de alta calidad para el día a día. Marca {$data['brand']}, confort y estilo en cada paso. Disponible en varias tallas.",
                     'price' => $data['price'],
                     'compare_at_price' => $data['compare_at_price'] ?? null,
                     'image' => "https://picsum.photos/seed/roma{$i}/600/400",
-                    'gallery' => [
-                        "https://picsum.photos/seed/roma{$i}a/600/400",
-                        "https://picsum.photos/seed/roma{$i}b/600/400",
-                        "https://picsum.photos/seed/roma{$i}c/600/400",
-                    ],
                     'sizes' => $sizesMap,
                     'active' => true,
                     'featured' => $data['featured'],

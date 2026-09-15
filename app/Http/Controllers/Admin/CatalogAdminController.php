@@ -3,19 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\StorefrontController;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Color;
 use App\Models\Product;
+use App\Services\ImageOptimizer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class CatalogAdminController extends Controller
 {
     private function forgetCatalogCaches(): void
     {
-        Cache::forget('catalog.filters.v3');
-        Cache::forget('catalog.home.v2');
+        Cache::forget(StorefrontController::FILTERS_CACHE_KEY);
+        Cache::forget(StorefrontController::HOME_CACHE_KEY);
     }
 
     public function storeBrand(Request $request): RedirectResponse
@@ -46,20 +51,115 @@ class CatalogAdminController extends Controller
         return back()->with('success', 'Marca eliminada.');
     }
 
-    public function storeCategory(Request $request): RedirectResponse
+    public function updateBrand(Request $request, Brand $brand): RedirectResponse
     {
         $name = $request->validate([
             'name' => ['required', 'string', 'max:60'],
         ])['name'];
 
-        if (Category::where('name', $name)->exists()) {
+        if ($name !== $brand->name && Brand::where('name', $name)->exists()) {
+            return back()->withErrors(['name' => 'Esa marca ya existe.']);
+        }
+
+        $brand->update(['name' => $name]);
+        $this->forgetCatalogCaches();
+
+        return back()->with('success', "Marca «{$brand->name}» actualizada.");
+    }
+
+    public function storeColor(Request $request): RedirectResponse
+    {
+        $name = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+        ])['name'];
+
+        if (Color::where('name', $name)->exists()) {
+            return back()->withErrors(['name' => 'Ese color ya existe.']);
+        }
+
+        Color::create(['name' => $name]);
+        $this->forgetCatalogCaches();
+
+        return back()->with('success', "Color «{$name}» agregado.");
+    }
+
+    public function updateColor(Request $request, Color $color): RedirectResponse
+    {
+        $name = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+        ])['name'];
+
+        if ($name !== $color->name && Color::where('name', $name)->exists()) {
+            return back()->withErrors(['name' => 'Ese color ya existe.']);
+        }
+
+        $color->update(['name' => $name]);
+        $this->forgetCatalogCaches();
+
+        return back()->with('success', "Color «{$color->name}» actualizado.");
+    }
+
+    public function destroyColor(Color $color): RedirectResponse
+    {
+        if ($color->products()->exists()) {
+            return back()->with('error', 'No podés eliminar un color que está en uso por productos.');
+        }
+
+        $color->delete();
+        $this->forgetCatalogCaches();
+
+        return back()->with('success', 'Color eliminado.');
+    }
+
+    public function storeCategory(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'icon' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if (Category::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa categoría ya existe.']);
         }
 
-        Category::create(['name' => $name]);
+        Category::create($data);
         $this->forgetCatalogCaches();
 
-        return back()->with('success', "Categoría «{$name}» agregada.");
+        return back()->with('success', "Categoría «{$data['name']}» agregada.");
+    }
+
+    public function uploadCategoryIcon(Request $request): JsonResponse
+    {
+        $request->validate([
+            'icon' => ['required', 'image', 'mimes:jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $file = $request->file('icon');
+        $name = 'icono-'.Str::random(20).'.'.$file->guessExtension();
+        $path = $file->storeAs('iconos', $name, [
+            'disk' => 'public',
+            'CacheControl' => ImageOptimizer::CACHE_CONTROL,
+        ]);
+
+        return response()->json(['url' => '/storage/'.$path]);
+    }
+
+    public function updateCategory(Request $request, Category $category): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['nullable', 'string', 'max:60'],
+            'icon' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if (isset($data['name']) && $data['name'] !== $category->name && Category::where('name', $data['name'])->exists()) {
+            return back()->withErrors(['name' => 'Esa categoría ya existe.']);
+        }
+
+        $category->update(array_filter($data, fn ($value) => $value !== null));
+
+        $this->forgetCatalogCaches();
+
+        return back()->with('success', "Categoría «{$category->name}» actualizada.");
     }
 
     public function destroyCategory(Category $category): RedirectResponse

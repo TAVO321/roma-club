@@ -8,6 +8,7 @@ import Pagination from '../../Components/Pagination.vue';
 import { useMoney } from '../../composables/useMoney.js';
 import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
+import CategoryIcon from '../../Components/CategoryIcon.vue';
 
 const props = defineProps({ products: Object, filters: Object, brands: Array, categories: Array });
 
@@ -72,22 +73,83 @@ function submitRestock() {
 
 const brandModalOpen = ref(false);
 const brandForm = useForm({ name: '' });
+const brandEditId = ref(null);
+
+function newBrand() {
+    brandForm.reset();
+    brandEditId.value = null;
+    brandModalOpen.value = true;
+}
+
+function editBrand(b) {
+    brandForm.reset();
+    brandForm.name = b.name;
+    brandEditId.value = b.id;
+    brandModalOpen.value = true;
+}
+
 function submitBrand() {
     if (!brandForm.name.trim()) return;
-    brandForm.post(route('admin.catalog.brands.store'), {
+    const routeName = brandEditId.value ? 'admin.catalog.brands.update' : 'admin.catalog.brands.store';
+    const method = brandEditId.value ? 'patch' : 'post';
+    brandForm[method](route(routeName, brandEditId.value ?? undefined), {
         preserveState: true,
-        onSuccess: () => { brandForm.reset(); brandModalOpen.value = false; },
+        onSuccess: () => { brandForm.reset(); brandEditId.value = null; brandModalOpen.value = false; },
     });
 }
 
 const catModalOpen = ref(false);
-const catForm = useForm({ name: '' });
+const catForm = useForm({ name: '', icon: '' });
+const catEditId = ref(null);
+const catIconUploading = ref(false);
+const catIconInput = ref(null);
+
+function newCat() {
+    catForm.reset();
+    catEditId.value = null;
+    catModalOpen.value = true;
+}
+
+function editCat(c) {
+    catForm.reset();
+    catForm.name = c.name;
+    catForm.icon = c.icon ?? '';
+    catEditId.value = c.id;
+    catModalOpen.value = true;
+}
+
 function submitCat() {
     if (!catForm.name.trim()) return;
-    catForm.post(route('admin.catalog.categories.store'), {
+    const routeName = catEditId.value ? 'admin.catalog.categories.update' : 'admin.catalog.categories.store';
+    const method = catEditId.value ? 'patch' : 'post';
+    catForm[method](route(routeName, catEditId.value ?? undefined), {
         preserveState: true,
-        onSuccess: () => { catForm.reset(); catModalOpen.value = false; },
+        onSuccess: () => { catForm.reset(); catEditId.value = null; catModalOpen.value = false; },
     });
+}
+
+async function uploadCatIcon(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+    const body = new FormData();
+    body.append('icon', file);
+    catIconUploading.value = true;
+    try {
+        const res = await fetch(route('admin.catalog.categories.icon-upload'), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf },
+            body,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.url) throw new Error('upload failed');
+        catForm.icon = data.url;
+    } catch (err) {
+        catForm.setError('icon', 'No se pudo subir el icono.');
+    } finally {
+        catIconUploading.value = false;
+    }
 }
 
 function destroyBrand(b) {
@@ -112,8 +174,8 @@ function destroyCategory(c) {
                     <h1 class="mt-1 text-3xl font-black">Productos</h1>
                 </div>
                                 <div class="flex flex-wrap items-center justify-end gap-2">
-                    <button @click="brandModalOpen = true" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Marca</button>
-                    <button @click="catModalOpen = true" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Categoría</button>
+                    <button @click="newBrand" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Marca</button>
+                    <button @click="newCat" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Categoría</button>
                     <a :href="route('admin.export.products')" class="rounded-full border border-emerald-600/50 px-3 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-600/10 sm:px-4 sm:py-2.5 sm:text-sm">Exportar CSV</a>
                     <Link :href="route('admin.products.create')" class="rounded-full bg-verde px-3 py-2 text-xs font-semibold hover:bg-verde-dark sm:px-5 sm:py-2.5 sm:text-sm">+ Nuevo producto</Link>
                 </div>
@@ -220,7 +282,7 @@ function destroyCategory(c) {
             <div v-if="brandModalOpen" class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" @click.self="brandModalOpen = false">
                 <div class="w-full max-w-sm rounded-2xl border border-stone-200 bg-ivory p-6 shadow-2xl">
                     <div class="flex items-start justify-between gap-4">
-                        <h2 class="text-lg font-black">Nueva marca</h2>
+                        <h2 class="text-lg font-black">{{ brandEditId ? 'Editar marca' : 'Nueva marca' }}</h2>
                         <button @click="brandModalOpen = false" class="rounded-full px-2 py-0.5 text-stone-400 hover:bg-stone-100 hover:text-ink">✕</button>
                     </div>
                     <input v-model="brandForm.name" type="text" placeholder="Nombre de la marca" class="mt-4 w-full rounded-xl border-stone-300 bg-ivory text-sm"
@@ -228,16 +290,24 @@ function destroyCategory(c) {
                     <InputError class="mt-1" :message="brandForm.errors.name" />
                     <div class="mt-4 flex justify-end gap-2">
                         <button @click="brandModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                        <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">Agregar</button>
+                        <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">
+                            {{ brandEditId ? (brandForm.processing ? 'Guardando…' : 'Guardar') : 'Agregar' }}
+                        </button>
                     </div>
                     <div v-if="brands.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
                         <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Marcas existentes</p>
                         <div v-for="b in brands" :key="b.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
                             <span class="truncate text-sm text-stone-700">{{ b.name }}</span>
-                            <button @click="destroyBrand(b)" aria-label="Eliminar marca {{ b.name }}"
-                                    class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
-                                <AppIcon name="trash" size="h-4 w-4" />
-                            </button>
+                            <span class="flex shrink-0 items-center gap-1">
+                                <button @click="editBrand(b)" aria-label="Editar marca {{ b.name }}"
+                                        class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                </button>
+                                <button @click="destroyBrand(b)" aria-label="Eliminar marca {{ b.name }}"
+                                        class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
+                                    <AppIcon name="trash" size="h-4 w-4" />
+                                </button>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -246,24 +316,49 @@ function destroyCategory(c) {
             <div v-if="catModalOpen" class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" @click.self="catModalOpen = false">
                 <div class="w-full max-w-sm rounded-2xl border border-stone-200 bg-ivory p-6 shadow-2xl">
                     <div class="flex items-start justify-between gap-4">
-                        <h2 class="text-lg font-black">Nueva categoría</h2>
+                        <h2 class="text-lg font-black">{{ catEditId ? 'Editar categoría' : 'Nueva categoría' }}</h2>
                         <button @click="catModalOpen = false" class="rounded-full px-2 py-0.5 text-stone-400 hover:bg-stone-100 hover:text-ink">✕</button>
                     </div>
                     <input v-model="catForm.name" type="text" placeholder="Nombre de la categoría" class="mt-4 w-full rounded-xl border-stone-300 bg-ivory text-sm"
                            @keyup.enter="submitCat" autofocus />
                     <InputError class="mt-1" :message="catForm.errors.name" />
+
+                    <p class="mt-4 text-xs font-bold uppercase tracking-wider text-stone-400">Icono de uso</p>
+
+                    <div class="mt-3 flex items-center gap-2">
+                        <input ref="catIconInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" @change="uploadCatIcon" />
+                        <button type="button" @click="catIconInput?.click()" :disabled="catIconUploading"
+                                class="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:bg-stone-100 disabled:opacity-50">
+                            {{ catIconUploading ? 'Subiendo…' : 'Subir icono propio' }}
+                        </button>
+                        <CategoryIcon v-if="catForm.icon" :icon="catForm.icon" size="h-8 w-8" icon-size="h-5 w-5" />
+                    </div>
+                    <InputError class="mt-1" :message="catForm.errors.icon" />
+
                     <div class="mt-4 flex justify-end gap-2">
                         <button @click="catModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                        <button @click="submitCat" :disabled="catForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">Agregar</button>
+                        <button @click="submitCat" :disabled="catForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">
+                            {{ catEditId ? (catForm.processing ? 'Guardando…' : 'Guardar') : 'Agregar' }}
+                        </button>
                     </div>
+
                     <div v-if="categories.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
                         <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Categorías existentes</p>
                         <div v-for="c in categories" :key="c.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
-                            <span class="truncate text-sm text-stone-700">{{ c.name }}</span>
-                            <button @click="destroyCategory(c)" aria-label="Eliminar categoría {{ c.name }}"
-                                    class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
-                                <AppIcon name="trash" size="h-4 w-4" />
-                            </button>
+                            <span class="flex min-w-0 items-center gap-2">
+                                <CategoryIcon v-if="c.icon" :icon="c.icon" class="shrink-0 text-verde" />
+                                <span class="truncate text-sm text-stone-700">{{ c.name }}</span>
+                            </span>
+                            <span class="flex shrink-0 items-center gap-1">
+                                <button @click="editCat(c)" aria-label="Editar categoría {{ c.name }}"
+                                        class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                </button>
+                                <button @click="destroyCategory(c)" aria-label="Eliminar categoría {{ c.name }}"
+                                        class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
+                                    <AppIcon name="trash" size="h-4 w-4" />
+                                </button>
+                            </span>
                         </div>
                     </div>
                 </div>

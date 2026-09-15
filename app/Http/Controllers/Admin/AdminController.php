@@ -43,14 +43,15 @@ class AdminController extends Controller
                 ->whereBetween('stock_total', [1, self::LOW_STOCK_THRESHOLD])
                 ->orderBy('stock_total')
                 ->take(8)
-                ->get(['id', 'name', 'stock_total', 'color']),
+                ->with('colorRel:id,name')
+                ->get(['id', 'name', 'stock_total', 'color_id']),
         ]);
     }
 
     public function products(Request $request): InertiaResponse
     {
         $query = Product::withCount('cartItems')
-            ->with(['categories:id,name', 'brandRel:id,name', 'categoryRel:id,name']);
+            ->with(['categories:id,name', 'brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name']);
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -63,7 +64,7 @@ class AdminController extends Controller
             'products' => $query->orderBy('id', 'desc')->paginate(12)->withQueryString(),
             'filters' => $request->only(['search']),
             'brands' => Brand::orderBy('name')->get(['id', 'name']),
-            'categories' => Category::orderBy('name')->get(['id', 'name']),
+            'categories' => Category::orderBy('name')->get(['id', 'name', 'icon']),
         ]);
     }
 

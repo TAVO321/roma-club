@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Color;
 use App\Models\Product;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
@@ -21,10 +22,12 @@ class ProductController extends Controller
     {
         $brands = Brand::orderBy('name')->get();
         $categories = Category::orderBy('name')->get();
+        $colors = Color::orderBy('name')->get();
 
         return [
             'brands' => $brands->pluck('name')->all(),
-            'categories' => $categories->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->name])->all(),
+            'categories' => $categories->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->name, 'icon' => $c->icon])->all(),
+            'colors' => $colors->map(fn (Color $c) => ['id' => $c->id, 'name' => $c->name])->values()->all(),
         ];
     }
 
@@ -138,7 +141,7 @@ class ProductController extends Controller
             'category_ids' => ['nullable', 'array'],
             'category_ids.*' => ['integer', 'exists:categories,id'],
             'gender' => ['nullable', 'string', 'in:hombre,mujer,niños,unisex'],
-            'color' => ['nullable', 'string', 'max:50'],
+            'color' => ['nullable', 'string', 'max:60'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0'],
@@ -165,6 +168,11 @@ class ProductController extends Controller
         $data['category_id'] = $data['category_ids'][0] ?? null;
 
         unset($data['brand']);
+
+        $data['color_id'] = isset($data['color']) && $data['color'] !== null
+            ? Color::firstOrCreate(['name' => trim($data['color'])])->id
+            : null;
+        unset($data['color']);
 
         return $data;
     }

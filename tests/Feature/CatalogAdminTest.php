@@ -4,9 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Color;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -79,5 +82,127 @@ class CatalogAdminTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseMissing('categories', ['name' => 'Seguridad']);
+    }
+
+    #[Test]
+    public function agrega_una_categoria_con_icono(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.catalog.categories.store'), ['name' => 'Senderismo', 'icon' => 'mountain'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('categories', ['name' => 'Senderismo', 'icon' => 'mountain']);
+    }
+
+    #[Test]
+    public function actualiza_el_icono_de_una_categoria(): void
+    {
+        $this->actingAs($this->admin());
+
+        $category = Category::create(['name' => 'Trekking', 'icon' => 'mountain']);
+
+        $this->patch(route('admin.catalog.categories.update', $category), ['icon' => 'trail'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Trekking', 'icon' => 'trail']);
+    }
+
+    #[Test]
+    public function renombra_una_marca(): void
+    {
+        $this->actingAs($this->admin());
+
+        $brand = Brand::create(['name' => '3M']);
+
+        $this->patch(route('admin.catalog.brands.update', $brand), ['name' => '3M Eléctrica'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('brands', ['id' => $brand->id, 'name' => '3M Eléctrica']);
+    }
+
+    #[Test]
+    public function no_renombra_una_marca_a_un_nombre_repetido(): void
+    {
+        $this->actingAs($this->admin());
+
+        Brand::create(['name' => 'Stanley']);
+        $brand = Brand::create(['name' => 'DeWalt']);
+
+        $this->patch(route('admin.catalog.brands.update', $brand), ['name' => 'Stanley'])
+            ->assertRedirect()
+            ->assertSessionHasErrors('name');
+
+        $this->assertDatabaseHas('brands', ['id' => $brand->id, 'name' => 'DeWalt']);
+    }
+
+    #[Test]
+    public function sube_un_icono_propio_de_categoria(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin());
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $icon = UploadedFile::fake()->createWithContent('bota.png', $png);
+
+        $response = $this->post(route('admin.catalog.categories.icon-upload'), ['icon' => $icon]);
+
+        $response->assertOk();
+        $this->assertStringContainsString('/storage/iconos/', $response->json('url'));
+
+        Storage::disk('public')->assertExists('iconos/'.basename($response->json('url')));
+    }
+
+    #[Test]
+    public function agrega_un_color(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.catalog.colors.store'), ['name' => 'Turquesa'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('colors', ['name' => 'Turquesa']);
+    }
+
+    #[Test]
+    public function no_agrega_un_color_repetido(): void
+    {
+        $this->actingAs($this->admin());
+
+        Color::create(['name' => 'Rojo']);
+
+        $this->post(route('admin.catalog.colors.store'), ['name' => 'Rojo'])
+            ->assertRedirect()
+            ->assertSessionHasErrors('name');
+
+        $this->assertSame(1, Color::where('name', 'Rojo')->count());
+    }
+
+    #[Test]
+    public function renombra_un_color(): void
+    {
+        $this->actingAs($this->admin());
+
+        $color = Color::create(['name' => 'Rojo']);
+
+        $this->patch(route('admin.catalog.colors.update', $color), ['name' => 'Rojo oscuro'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('colors', ['id' => $color->id, 'name' => 'Rojo oscuro']);
+    }
+
+    #[Test]
+    public function no_elimina_un_color_en_uso(): void
+    {
+        $this->actingAs($this->admin());
+
+        $color = Color::create(['name' => 'Rojo']);
+        Product::create(['name' => 'Bota roja', 'slug' => 'bota-roja', 'price' => 10, 'color_id' => $color->id, 'sizes' => ['40' => 3]]);
+
+        $this->delete(route('admin.catalog.colors.destroy', $color))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('colors', ['name' => 'Rojo']);
     }
 }

@@ -77,7 +77,7 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                 </select>
                 <select v-model="category" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
                     <option value="">Categoría</option>
-                    <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+                    <option v-for="c in categories" :key="c.id" :value="c.name">{{ c.name }}</option>
                 </select>
                 <select v-model="gender" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
                     <option value="">Género</option>

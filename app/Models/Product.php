@@ -20,7 +20,7 @@ class Product extends Model
     private static array $deletingPaths = [];
 
     protected $fillable = [
-        'name', 'slug', 'brand_id', 'category_id', 'gender', 'color', 'description',
+        'name', 'slug', 'brand_id', 'category_id', 'color_id', 'gender', 'description',
         'price', 'compare_at_price', 'image', 'sizes',
         'stock_total', 'active', 'featured',
     ];
@@ -38,10 +38,10 @@ class Product extends Model
     }
 
     protected $hidden = [
-        'brandRel', 'categoryRel',
+        'brandRel', 'categoryRel', 'colorRel',
     ];
 
-    protected $appends = ['brand', 'category', 'image_webp', 'image_large'];
+    protected $appends = ['brand', 'category', 'category_icon', 'color', 'image_webp', 'image_large'];
 
     public function cartItems(): HasMany
     {
@@ -68,6 +68,11 @@ class Product extends Model
         return $this->belongsTo(Category::class, 'category_id');
     }
 
+    public function colorRel(): BelongsTo
+    {
+        return $this->belongsTo(Color::class, 'color_id');
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class)->withTimestamps();
@@ -81,6 +86,16 @@ class Product extends Model
     protected function getCategoryAttribute(): ?string
     {
         return $this->categoryRel?->name;
+    }
+
+    protected function getCategoryIconAttribute(): ?string
+    {
+        return $this->categoryRel?->icon;
+    }
+
+    protected function getColorAttribute(): ?string
+    {
+        return $this->colorRel?->name;
     }
 
     protected function getImageWebpAttribute(): ?string

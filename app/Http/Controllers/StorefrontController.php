@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Color;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\Request;
@@ -13,11 +14,11 @@ use Inertia\Response;
 
 class StorefrontController extends Controller
 {
-    private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel'];
+    private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel', 'colorRel:id,name', 'categories:id,name,icon'];
 
-    public const FILTERS_CACHE_KEY = 'catalog.filters.v3';
+    public const FILTERS_CACHE_KEY = 'catalog.filters.v5';
 
-    public const HOME_CACHE_KEY = 'catalog.home.v2';
+    public const HOME_CACHE_KEY = 'catalog.home.v5';
 
     private const HOME_CACHE_TTL = 600;
 
@@ -45,11 +46,10 @@ class StorefrontController extends Controller
             return [
                 'genders' => Product::available()->whereNotNull('gender')->where('gender', '!=', '')
                     ->distinct()->orderBy('gender')->pluck('gender')->all(),
-                'colors' => Product::available()->whereNotNull('color')->where('color', '!=', '')
-                    ->distinct()->orderBy('color')->pluck('color')->all(),
+                'colors' => Color::whereHas('products', fn ($q) => $q->available())->orderBy('name')->pluck('name')->all(),
                 'sizes' => $sizes,
                 'brands' => Brand::orderBy('name')->pluck('name')->all(),
-                'categories' => Category::orderBy('name')->pluck('name')->all(),
+                'categories' => Category::orderBy('name')->get(['id', 'name', 'icon'])->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->name, 'icon' => $c->icon])->all(),
             ];
         });
     }
@@ -104,7 +104,7 @@ class StorefrontController extends Controller
         }
 
         if ($color = $request->input('color')) {
-            $query->where('color', $color);
+            $query->whereHas('colorRel', fn ($q) => $q->where('name', $color));
         }
 
         if ($size = $request->input('size')) {
