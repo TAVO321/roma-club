@@ -148,9 +148,10 @@ class CatalogAdminTest extends TestCase
         $response = $this->post(route('admin.catalog.categories.icon-upload'), ['icon' => $icon]);
 
         $response->assertOk();
-        $this->assertStringContainsString('/storage/iconos/', $response->json('url'));
+        $path = 'iconos/'.basename($response->json('url'));
+        $this->assertSame(Storage::disk('public')->url($path), $response->json('url'));
 
-        Storage::disk('public')->assertExists('iconos/'.basename($response->json('url')));
+        Storage::disk('public')->assertExists($path);
     }
 
     #[Test]

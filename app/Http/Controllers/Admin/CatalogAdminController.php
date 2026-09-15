@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CatalogAdminController extends Controller
@@ -141,7 +142,7 @@ class CatalogAdminController extends Controller
             'CacheControl' => ImageOptimizer::CACHE_CONTROL,
         ]);
 
-        return response()->json(['url' => '/storage/'.$path]);
+        return response()->json(['url' => Storage::disk('public')->url($path)]);
     }
 
     public function updateCategory(Request $request, Category $category): RedirectResponse
