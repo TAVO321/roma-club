@@ -87,7 +87,7 @@ function isApartado(o) { return o.status === 'apartado'; }
 
                     <div class="mt-3 flex flex-wrap gap-2">
                         <div v-for="it in o.items" :key="it.id" class="flex items-center gap-2 rounded-xl border border-stone-200 p-1.5 pr-3 text-sm">
-                            <img :src="it.image" :alt="it.product_name" loading="lazy" decoding="async" class="h-9 w-9 rounded-lg object-cover" />
+                            <img :src="it.image_webp || it.image" :alt="it.product_name" loading="lazy" decoding="async" class="h-9 w-9 rounded-lg object-cover" />
                             <span>{{ it.product_name }} ×{{ it.qty }}{{ it.size ? ` (t. ${it.size})` : '' }}</span>
                         </div>
                     </div>

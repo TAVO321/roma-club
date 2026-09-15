@@ -34,7 +34,7 @@ async function load() {
     }
 }
 
-watch(favorites, load, { deep: true });
+watch(favorites, load, { deep: true, immediate: true });
 </script>
 
 <template>

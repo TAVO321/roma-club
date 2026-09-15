@@ -33,11 +33,11 @@ function consultar() {
                 <p v-if="order.expires_at" class="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800">
                     Apartado válido hasta el {{ new Date(order.expires_at).toLocaleString('es-ES') }}
                 </p>
-                <p v-if="order.notes" class="mt-3 text-sm text-stone-600">{{ order.notes }}</p>
+                <p v-if="order.notes" class="mt-3 break-words text-sm text-stone-600">{{ order.notes }}</p>
 
                 <div class="mt-6 divide-y divide-stone-200">
                     <div v-for="it in order.items" :key="it.id" class="flex items-center gap-4 py-3">
-                        <img :src="it.image" :alt="it.product_name" loading="lazy" decoding="async" class="h-16 w-16 rounded-xl bg-stone-100 object-cover" />
+                        <img :src="it.image_webp || it.image" :alt="it.product_name" loading="lazy" decoding="async" class="h-16 w-16 rounded-xl bg-stone-100 object-cover" />
                         <div class="flex-1">
                             <p class="font-bold">{{ it.product_name }}</p>
                             <p class="text-xs text-stone-500">{{ it.brand }}{{ it.size ? ` · Medida ${it.size}` : '' }} · {{ it.qty }} × {{ money(it.price) }}</p>

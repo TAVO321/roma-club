@@ -22,24 +22,24 @@ const props = defineProps({
             </div>
 
             <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs text-stone-500">Productos totales</p>
-                    <p class="mt-1 text-3xl font-black">{{ stats.products }}</p>
+                    <p class="mt-1 text-2xl font-black sm:text-3xl">{{ stats.products }}</p>
                     <p class="text-xs text-green-400">{{ stats.active }} activos</p>
                 </div>
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs text-stone-500">Apartados activos</p>
-                    <p class="mt-1 text-3xl font-black text-amber-700">{{ stats.apartadosActivos }}</p>
+                    <p class="mt-1 text-2xl font-black text-amber-700 sm:text-3xl">{{ stats.apartadosActivos }}</p>
                     <p class="text-xs text-stone-500">{{ stats.apartados }} totales</p>
                 </div>
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs text-stone-500">Pedidos (total)</p>
-                    <p class="mt-1 text-3xl font-black">{{ stats.ordersTotal }}</p>
+                    <p class="mt-1 text-2xl font-black sm:text-3xl">{{ stats.ordersTotal }}</p>
                     <p class="text-xs text-stone-500">apartados + confirmados</p>
                 </div>
-                <div class="rounded-2xl border border-stone-200 bg-ivory p-5">
+                <div class="min-w-0 rounded-2xl border border-stone-200 bg-ivory p-5">
                     <p class="text-xs text-stone-500">Confirmado/entregado</p>
-                    <p class="mt-1 text-3xl font-black text-bordeaux">{{ moneyK(stats.revenue) }}</p>
+                    <p class="mt-1 break-words text-2xl font-black text-bordeaux sm:text-3xl">{{ moneyK(stats.revenue) }}</p>
                     <p class="text-xs text-stone-500">sin pagos online</p>
                 </div>
             </div>

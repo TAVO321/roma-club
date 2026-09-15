@@ -24,7 +24,7 @@ class CartController extends Controller
                 'slug' => $item->product->slug,
                 'name' => $item->product->name,
                 'brand' => $item->product->brand,
-                'image' => $item->product->image,
+                'image' => $item->product->image_webp ?? $item->product->image,
                 'price' => (float) $item->product->price,
                 'stock' => $item->size ? $item->product->stockFor($item->size) : $item->product->totalStock(),
                 'line_total' => round($item->qty * (float) $item->product->price, 2),

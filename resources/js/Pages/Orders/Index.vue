@@ -60,7 +60,7 @@ function intercambio(o) {
 
                     <div class="mt-3 flex flex-wrap gap-3">
                         <div v-for="it in o.items" :key="it.id" class="flex items-center gap-3 rounded-xl border border-stone-200 p-2 pr-4">
-                            <img :src="it.image" :alt="it.product_name" loading="lazy" decoding="async" class="h-12 w-12 rounded-lg bg-stone-100 object-cover" />
+                            <img :src="it.image_webp || it.image" :alt="it.product_name" loading="lazy" decoding="async" class="h-12 w-12 rounded-lg bg-stone-100 object-cover" />
                             <div class="text-sm">
                                 <p class="font-bold">{{ it.product_name }} <span class="text-stone-400">×{{ it.qty }}</span></p>
                                 <p class="text-xs text-stone-500">{{ it.brand }}{{ it.size ? ` · Medida ${it.size}` : '' }}</p>

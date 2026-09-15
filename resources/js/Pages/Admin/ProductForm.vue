@@ -240,7 +240,7 @@ function submit() {
                 <div>
                     <label class="mb-1 block text-sm font-semibold">Descripción</label>
                     <textarea v-model="form.description" rows="3" placeholder="Material, usos, presentación..."
-                              class="w-full rounded-xl border-stone-300 bg-ivory text-stone-900"></textarea>
+                              class="w-full resize-y rounded-xl border-stone-300 bg-ivory text-stone-900"></textarea>
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -325,12 +325,12 @@ function submit() {
                             </button>
                         </div>
                         <div class="space-y-2">
-                            <div v-for="(row, i) in sizeRows" :key="i" class="flex items-center gap-2">
+                            <div v-for="(row, i) in sizeRows" :key="i" class="flex flex-wrap items-center gap-2">
                                 <input v-model="row.size" type="text" placeholder="Medida (ej: 1/2')"
-                                       class="w-32 rounded-lg border-stone-300 bg-ivory text-stone-900" />
+                                       class="min-w-0 flex-1 rounded-lg border-stone-300 bg-ivory text-stone-900 sm:w-32 sm:flex-none" />
                                 <input v-model.number="row.stock" type="number" min="0" placeholder="Stock"
-                                       class="w-28 rounded-lg border-stone-300 bg-ivory text-stone-900" />
-                                <button type="button" @click="removeSize(i)" class="rounded-lg border border-bordeaux/50 px-2 py-1 text-bordeaux hover:bg-bordeaux-dark/10">Quitar</button>
+                                       class="min-w-0 flex-1 rounded-lg border-stone-300 bg-ivory text-stone-900 sm:w-28 sm:flex-none" />
+                                <button type="button" @click="removeSize(i)" class="rounded-lg border border-bordeaux/50 px-3 py-2 text-sm text-bordeaux hover:bg-bordeaux-dark/10">Quitar</button>
                             </div>
                             <button type="button" @click="addSize" class="text-xs text-bordeaux hover:underline">+ Agregar medida manual</button>
                         </div>

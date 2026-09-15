@@ -43,7 +43,7 @@ function fmt(d) {
                         {{ r.approved ? 'Publicada' : 'Pendiente' }}
                     </span>
                 </div>
-                <p v-if="r.comment" class="mt-3 text-sm text-stone-600">{{ r.comment }}</p>
+                <p v-if="r.comment" class="mt-3 break-words text-sm text-stone-600">{{ r.comment }}</p>
                 <div class="mt-4 flex items-center justify-between">
                     <p class="text-xs text-stone-600">{{ fmt(r.created_at) }}</p>
                     <div class="flex gap-2">

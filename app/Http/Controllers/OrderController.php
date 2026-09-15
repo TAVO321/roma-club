@@ -103,6 +103,7 @@ class OrderController extends Controller
                         'qty' => $item->qty,
                         'price' => $product->price,
                         'image' => $product->image,
+                        'image_webp' => $product->image_webp,
                     ]);
 
                     $sizes = $product->sizes ?? [];

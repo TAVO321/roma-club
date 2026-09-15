@@ -105,14 +105,18 @@ const touchActive = ref(false);
 const pointers = ref(new Map());
 const pinchStart = ref(null);
 
+let zoomRect = null;
+
 function openZoom() {
     zoomOpen.value = true;
+    zoomRect = zoomRef.value ? zoomRef.value.getBoundingClientRect() : null;
     if (window.matchMedia('(pointer: coarse)').matches) {
         touchActive.value = true;
     }
 }
 function closeZoom() {
     zoomOpen.value = false;
+    zoomRect = null;
     resetZoom();
 }
 function resetZoom() {
@@ -164,12 +168,10 @@ function onZoomPointerMove(event) {
     }
 
     if (event.pointerType === 'mouse') {
-        const el = zoomRef.value;
-        if (!el) return;
-        const r = el.getBoundingClientRect();
+        if (!zoomRect) return;
         zoomOrigin.value = {
-            x: ((event.clientX - r.left) / r.width) * 100,
-            y: ((event.clientY - r.top) / r.height) * 100,
+            x: ((event.clientX - zoomRect.left) / zoomRect.width) * 100,
+            y: ((event.clientY - zoomRect.top) / zoomRect.height) * 100,
         };
     }
 }
@@ -300,16 +302,16 @@ function submitReview() {
                         <div class="relative select-none"
                              @touchstart.passive="onSwipeStart" @touchend="onSwipeEnd">
                             <button type="button" @click="openZoom" class="block w-full cursor-zoom-in" aria-label="Ampliar imagen">
-                                <img :src="mainImage" :alt="product.name" fetchpriority="high" decoding="async" class="aspect-square w-full object-cover" />
+                                <img :src="mainImage" :alt="product.name" fetchpriority="high" decoding="async" width="1200" height="1200" class="aspect-square w-full object-cover" />
                             </button>
                             <button v-if="images.length > 1" @click.stop="prevImage"
-                                    class="absolute left-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-ink/50 text-ivory backdrop-blur transition hover:bg-ink/70 sm:h-10 sm:w-10"
-                                    aria-label="Imagen anterior">
+                                    class="absolute left-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/50 text-ivory backdrop-blur transition hover:bg-ink/70"
+                                    :aria-label="'Imagen anterior'">
                                 <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 19l-7-7 7-7"/></svg>
                             </button>
                             <button v-if="images.length > 1" @click.stop="nextImage"
-                                    class="absolute right-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-ink/50 text-ivory backdrop-blur transition hover:bg-ink/70 sm:h-10 sm:w-10"
-                                    aria-label="Imagen siguiente">
+                                    class="absolute right-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/50 text-ivory backdrop-blur transition hover:bg-ink/70"
+                                    :aria-label="'Imagen siguiente'">
                                 <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
                             </button>
                             <div v-if="images.length > 1" class="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
@@ -350,7 +352,7 @@ function submitReview() {
                         <span class="text-amber-500">{{ stars(reviewStats.avg) }}</span>
                         <span class="ml-1">{{ reviewStats.count ? reviewStats.avg + ' (' + reviewStats.count + ' reseñas)' : 'Sin reseñas todavía' }}</span>
                     </p>
-                    <p class="mt-5 leading-relaxed text-stone-600">{{ product.description }}</p>
+                    <p class="mt-5 break-words leading-relaxed text-stone-600">{{ product.description }}</p>
 
                     <div v-if="sizeEntries.length" class="mt-7">
                         <p class="mb-2 text-sm font-bold">Medida</p>
@@ -415,7 +417,7 @@ function submitReview() {
                                 <p class="text-sm font-bold text-stone-900">{{ r.user?.name }}</p>
                                 <p class="text-sm text-amber-500">{{ stars(r.rating) }}</p>
                             </div>
-                            <p v-if="r.comment" class="mt-2 text-sm text-stone-600">{{ r.comment }}</p>
+                            <p v-if="r.comment" class="mt-2 break-words text-sm text-stone-600">{{ r.comment }}</p>
                         </div>
                     </div>
                     <p v-else class="mt-4 text-sm text-stone-500">Todavía no hay reseñas para este artículo.</p>
@@ -428,11 +430,11 @@ function submitReview() {
                             <p class="mb-1 text-sm font-bold">Puntuación</p>
                             <div class="flex gap-1 text-2xl">
                                 <button v-for="n in 5" :key="n" type="button" @click="rating = n"
-                                        class="text-amber-500" :class="n <= rating ? '' : 'opacity-25'">★</button>
+                                        class="grid h-10 w-10 place-items-center text-amber-500" :class="n <= rating ? '' : 'opacity-25'">★</button>
                             </div>
                         </div>
                         <textarea v-model="comment" rows="3" placeholder="¿Cómo te fue con la medida, el material, la durabilidad?"
-                                  class="w-full rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
+                                  class="w-full resize-y rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
                         <button type="submit" class="rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-bordeaux-dark">Publicar reseña</button>
                         <p class="text-xs text-stone-500">Tu reseña se publicará cuando la revisemos.</p>
                     </form>
@@ -457,7 +459,7 @@ function submitReview() {
         <Teleport to="body">
             <div v-if="zoomOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 sm:p-8" @click.self="closeZoom">
                 <div class="relative w-full max-w-4xl">
-                    <button @click="closeZoom" class="absolute -top-10 right-0 z-10 rounded-full bg-ivory/10 px-3 py-1 text-sm text-ivory transition hover:bg-ivory/20" aria-label="Cerrar zoom">✕ Cerrar</button>
+                    <button @click="closeZoom" class="absolute right-2 top-2 z-10 grid h-10 w-10 place-items-center rounded-full bg-ivory/10 text-sm text-ivory transition hover:bg-ivory/20" aria-label="Cerrar zoom">✕</button>
                     <div ref="zoomRef" class="touch-none select-none overflow-hidden rounded-2xl"
                          @pointerdown="onZoomPointerDown" @pointermove="onZoomPointerMove" @pointerup="onZoomPointerUp" @pointercancel="onZoomPointerUp">
                         <img :src="mainImage" :alt="product.name" draggable="false" class="max-h-[85vh] w-full object-contain"

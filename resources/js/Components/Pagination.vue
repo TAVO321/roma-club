@@ -12,16 +12,15 @@ defineProps({
 </script>
 
 <template>
-    <div v-if="lastPage > 1" class="mt-6 flex justify-center gap-2">
+    <div v-if="lastPage > 1" class="mt-6 flex flex-wrap justify-center gap-2">
         <component
             :is="navigate ? 'button' : Link"
             v-for="page in lastPage"
             :key="page"
             :href="navigate ? undefined : (links[page]?.url ?? '#')"
-            :prefetch="navigate ? undefined : true"
             :disabled="navigate && page === currentPage ? true : undefined"
             @click="navigate && page !== currentPage && navigate(links[page]?.url ?? '#')"
-            class="grid h-9 w-9 place-items-center rounded-full border text-sm"
+            class="grid h-10 w-10 place-items-center rounded-full border text-sm"
             :class="page === currentPage ? activeClass : inactiveClass"
         >
             {{ page }}

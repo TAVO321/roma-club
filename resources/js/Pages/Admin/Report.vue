@@ -55,10 +55,10 @@ function barHeight(d) {
                     <div class="flex items-center gap-1 text-sm text-stone-500">
                         <span>o rango:</span>
                         <input v-model="fromInput" type="date" title="Desde"
-                               class="rounded-xl border-stone-300 bg-ivory px-2 py-2 text-sm" />
+                               class="rounded-xl border-stone-300 bg-ivory px-2 py-2 text-base md:text-sm" />
                         <span>→</span>
                         <input v-model="toInput" type="date" title="Hasta"
-                               class="rounded-xl border-stone-300 bg-ivory px-2 py-2 text-sm" />
+                               class="rounded-xl border-stone-300 bg-ivory px-2 py-2 text-base md:text-sm" />
                     </div>
                     <a :href="exportUrl"
                        class="rounded-full border border-emerald-600/50 px-4 py-2.5 text-sm font-semibold text-emerald-600 hover:bg-emerald-600/10">

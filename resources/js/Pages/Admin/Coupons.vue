@@ -76,7 +76,7 @@ function formatExpiry(c) {
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="text-2xl font-bold">Cupones de descuento</h1>
                 <input v-model="filters.search" @keyup.enter="search" placeholder="Buscar código…"
-                       class="rounded-xl border-stone-300 bg-ivory px-4 py-2 text-sm text-stone-900" />
+                       class="w-full rounded-xl border-stone-300 bg-ivory px-4 py-2 text-base text-stone-900 sm:w-auto md:text-sm" />
             </div>
 
             <form @submit.prevent="create" class="mt-6 grid gap-3 rounded-2xl border border-stone-200 bg-ivory p-5 md:grid-cols-4">
@@ -129,7 +129,7 @@ function formatExpiry(c) {
                             </select>
                             <input v-model="editForm.value" type="number" step="0.01" placeholder="Valor" class="w-24 rounded-lg border-stone-300 bg-ivory" />
                         </div>
-                        <div class="flex gap-2 text-sm">
+                        <div class="flex flex-wrap gap-2 text-sm">
                             <input v-model="editForm.min_total" type="number" step="0.01" min="0" placeholder="Mínimo" class="w-24 rounded-lg border-stone-300 bg-ivory" />
                             <input v-model="editForm.max_uses" type="number" min="1" placeholder="Usos" class="w-24 rounded-lg border-stone-300 bg-ivory" />
                             <input v-model="editForm.per_user" type="number" min="1" placeholder="Por user" class="w-24 rounded-lg border-stone-300 bg-ivory" />

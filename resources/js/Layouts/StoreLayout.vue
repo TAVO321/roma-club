@@ -17,7 +17,7 @@ function logout() {
 
 <template>
     <div class="min-h-screen bg-bone text-ink">
-        <nav class="sticky top-0 z-40 border-b border-stone-200 bg-ivory/85 backdrop-blur">
+        <nav class="sticky top-0 z-40 border-b border-stone-200 bg-ivory md:bg-ivory/85 md:backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
                 <div class="flex items-center gap-6">
                     <Link :href="route('home')" class="flex items-center gap-2 text-xl font-black tracking-tight font-display">
@@ -40,17 +40,17 @@ function logout() {
 
                 <div class="flex items-center gap-1 sm:gap-2">
                     <button
-                        class="rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink md:hidden"
+                        class="grid h-10 w-10 place-items-center rounded-full text-stone-500 transition hover:bg-stone-100 hover:text-ink md:hidden"
                         :aria-label="menuOpen ? 'Cerrar menú' : 'Abrir menú'"
                         @click="menuOpen = !menuOpen"
                     >
-                        <AppIcon v-if="!menuOpen" name="menu" size="h-6 w-6" />
-                        <AppIcon v-else name="x" size="h-6 w-6" />
+                        <AppIcon v-if="!menuOpen" name="menu" size="h-5 w-5" />
+                        <AppIcon v-else name="x" size="h-5 w-5" />
                     </button>
-                    <Link :href="route('favorites')" class="rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink" title="Favoritos" aria-label="Mis favoritos">
+                    <Link :href="route('favorites')" class="grid h-10 w-10 place-items-center rounded-full text-stone-500 transition hover:bg-stone-100 hover:text-ink" title="Favoritos" aria-label="Mis favoritos">
                         <AppIcon name="heart" />
                     </Link>
-                    <Link :href="route('cart.index')" class="relative rounded-full p-2 text-stone-500 transition hover:bg-stone-100 hover:text-ink" title="Carrito" aria-label="Mi carrito">
+                    <Link :href="route('cart.index')" class="relative grid h-10 w-10 place-items-center rounded-full text-stone-500 transition hover:bg-stone-100 hover:text-ink" title="Carrito" aria-label="Mi carrito">
                         <AppIcon name="cart" />
                         <span v-if="cartCount > 0" class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-xs font-bold text-ivory">{{ cartCount }}</span>
                     </Link>
@@ -60,8 +60,8 @@ function logout() {
                         <Link :href="route('register')" class="hidden rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory transition hover:bg-bordeaux-dark md:inline-block">Crear cuenta</Link>
                     </template>
                     <template v-else>
-                        <span class="hidden text-sm font-medium text-stone-600 sm:block">{{ user().name }}</span>
-                        <button @click="logout" aria-label="Cerrar sesión" class="text-sm font-medium text-stone-500 transition hover:text-bordeaux">Salir</button>
+                        <span class="hidden text-sm font-medium text-stone-600 md:block">{{ user().name }}</span>
+                        <button @click="logout" aria-label="Cerrar sesión" class="hidden text-sm font-medium text-stone-500 transition hover:text-bordeaux md:block">Salir</button>
                     </template>
                 </div>
             </div>
@@ -121,8 +121,8 @@ function logout() {
 
         <a :href="waLink('Hola Roma Club! Quiero hacer una consulta.')"
            target="_blank" rel="noopener"
-           class="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-ivory shadow-lg shadow-emerald-500/30 transition hover:scale-105 hover:bg-emerald-400"
-           aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp">
+           class="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-ivory shadow-lg shadow-emerald-500/30 transition hover:scale-105 hover:bg-emerald-400 bottom-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+           :aria-label="'Escríbenos por WhatsApp'" title="Escríbenos por WhatsApp">
             <AppIcon name="whatsapp" filled />
         </a>
     </div>

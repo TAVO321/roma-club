@@ -18,7 +18,6 @@ const emit = defineEmits(['toggleFav']);
 
 <template>
     <Link :href="route('products.show', product.slug)"
-          prefetch
           class="group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
@@ -43,7 +42,7 @@ const emit = defineEmits(['toggleFav']);
         </div>
         <button v-if="showFav" @click.prevent="emit('toggleFav', product.id)"
                 :class="isFav ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
-                class="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full shadow"
+                class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow"
                 :title="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'"
                 :aria-label="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'">
             <AppIcon name="heart" :filled="isFav" />

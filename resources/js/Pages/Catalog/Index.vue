@@ -46,10 +46,11 @@ function clear() {
     search.value = ''; brand.value = ''; category.value = '';
     gender.value = ''; color.value = ''; size.value = '';
     sort.value = 'latest'; dir.value = 'desc';
+    cancel();
     apply();
 }
 
-const { search } = useDebouncedSearch(props.filters?.search ?? '', apply);
+const { search, cancel } = useDebouncedSearch(props.filters?.search ?? '', apply);
 
 watch(() => props.products.data, () => { isFiltering.value = false; });
 
@@ -69,29 +70,29 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
 
             <div class="mb-8 flex flex-col gap-3 border-b border-stone-200 pb-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 lg:flex-nowrap">
                 <input v-model="search" type="text" placeholder="Buscar por nombre, marca..."
-                       class="w-full border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0 sm:w-52" />
-                <select v-model="brand" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                       class="w-full border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 sm:w-52 md:text-sm" />
+                <select v-model="brand" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
                     <option value="">Marca</option>
                     <option v-for="b in brands" :key="b" :value="b">{{ b }}</option>
                 </select>
-                <select v-model="category" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                <select v-model="category" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
                     <option value="">Categoría</option>
                     <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
                 </select>
-                <select v-model="gender" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                <select v-model="gender" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
                     <option value="">Género</option>
                     <option v-for="g in genders" :key="g" :value="g">{{ g }}</option>
                 </select>
-                <select v-model="color" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                <select v-model="color" @change="apply" class="cursor-pointer capitalize border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
                     <option value="">Color</option>
                     <option v-for="c in colors" :key="c" :value="c">{{ c }}</option>
                 </select>
-                <select v-model="size" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                <select v-model="size" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
                     <option value="">Talla</option>
                     <option v-for="s in sizes" :key="s" :value="s">{{ s }}</option>
                 </select>
                 <div class="flex items-center gap-2">
-                    <select v-model="sort" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-sm focus:border-ink focus:outline-none focus:ring-0">
+                    <select v-model="sort" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
                         <option value="latest">Más nuevos</option>
                         <option value="price">Precio</option>
                         <option value="name">Nombre</option>

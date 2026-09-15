@@ -13,7 +13,11 @@ export function useDebouncedSearch(initial = '', apply, delay = 350) {
         timeout = setTimeout(apply, delay);
     });
 
-    onBeforeUnmount(() => clearTimeout(timeout));
+    function cancel() {
+        clearTimeout(timeout);
+    }
 
-    return { search };
+    onBeforeUnmount(() => cancel());
+
+    return { search, cancel };
 }

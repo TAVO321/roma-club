@@ -78,7 +78,7 @@ function badge(status) {
                     <button type="submit" class="rounded-xl bg-bordeaux py-2 font-bold text-ivory transition hover:bg-bordeaux-dark">+ Guardar nota</button>
                 </div>
                 <textarea v-model="form.note" rows="2" placeholder="Detalle (opcional): quiere que le avisemos, lo encargó a medida, etc."
-                          class="mt-3 w-full rounded-xl border-stone-300 bg-bone"></textarea>
+                          class="mt-3 w-full resize-y rounded-xl border-stone-300 bg-bone"></textarea>
             </form>
 
             <div class="mt-6 flex flex-wrap gap-2">

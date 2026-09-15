@@ -79,11 +79,11 @@ function pedirWhatsapp() {
                             <p v-if="item.stock < item.qty" class="text-xs text-bordeaux">Solo quedan {{ item.stock }} en stock</p>
                         </div>
                         <div class="ml-auto flex shrink-0 items-center gap-2">
-                            <select :value="item.qty" @change="update(item, $event.target.value)" class="w-20 rounded-lg border border-stone-300 px-2 py-1.5 font-bold">
+                            <select :value="item.qty" @change="update(item, $event.target.value)" class="h-10 w-20 rounded-lg border border-stone-300 px-2 text-base font-bold">
                                 <option v-for="n in Math.max(1, item.stock)" :key="n" :value="n">{{ n }}</option>
                             </select>
-                            <button type="button" @click="remove(item)" class="rounded-lg border border-stone-300 p-2 text-stone-500 transition hover:border-bordeaux hover:text-bordeaux" title="Quitar" aria-label="Quitar del carrito">
-                                <AppIcon name="trash" size="h-4 w-4" />
+                            <button type="button" @click="remove(item)" class="grid h-10 w-10 place-items-center rounded-lg border border-stone-300 text-stone-500 transition hover:border-bordeaux hover:text-bordeaux" title="Quitar" aria-label="Quitar del carrito">
+                                <AppIcon name="trash" size="h-5 w-5" />
                             </button>
                         </div>
                     </div>
@@ -122,7 +122,7 @@ function pedirWhatsapp() {
                         <div class="mt-4">
                             <label class="mb-1 block text-sm font-bold">Nota para el apartado (opcional)</label>
                             <textarea v-model="notes" rows="2" placeholder="Ej: retiro el sábado a las 11hs, necesito el 38 de la Hoka Clifton..."
-                                      class="w-full rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
+                                      class="w-full resize-y rounded-xl border border-stone-300 px-3 focus:border-ink focus:ring-black"></textarea>
                         </div>
                         <button type="button" @click="apartar" class="mt-3 w-full rounded-full bg-ink py-3 font-bold text-ivory transition hover:bg-bordeaux-dark">
                             Apartar artículos (sin pagar)

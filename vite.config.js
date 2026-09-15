@@ -18,18 +18,14 @@ export default defineConfig({
         }),
     ],
     build: {
-        rollupOptions: {
+        rolldownOptions: {
             output: {
-                manualChunks(id) {
-                    if (id.includes('node_modules/vue') || id.includes('node_modules/@vue')) {
-                        return 'vue';
-                    }
-                    if (id.includes('node_modules/@inertiajs')) {
-                        return 'inertia';
-                    }
-                    if (id.includes('vendor/tightenco/ziggy')) {
-                        return 'ziggy';
-                    }
+                codeSplitting: {
+                    groups: [
+                        { name: 'vue', test: /node_modules\/(vue|@vue)\// },
+                        { name: 'inertia', test: /node_modules\/@inertiajs\// },
+                        { name: 'ziggy', test: /(vendor\/tightenco\/ziggy|node_modules\/ziggy-js)\// },
+                    ],
                 },
             },
         },
