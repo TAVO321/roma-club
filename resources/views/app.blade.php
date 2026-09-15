@@ -6,8 +6,7 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" href="/favicon.ico">
+        <link rel="icon" type="image/png" href="/favicon.png" />
 
         <!-- Scripts -->
         @routes
