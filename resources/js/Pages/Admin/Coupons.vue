@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 
@@ -73,8 +73,11 @@ function formatExpiry(c) {
 <template>
     <StoreLayout>
         <div class="mx-auto max-w-7xl px-4 py-8">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <h1 class="text-2xl font-bold">Cupones de descuento</h1>
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <Link :href="route('admin.dashboard')" class="text-sm text-stone-500 hover:text-ink">← Panel</Link>
+                    <h1 class="mt-1 text-2xl font-bold">Cupones de descuento</h1>
+                </div>
                 <input v-model="filters.search" @keyup.enter="search" placeholder="Buscar código…"
                        class="w-full rounded-xl border-stone-300 bg-ivory px-4 py-2 text-base text-stone-900 sm:w-auto md:text-sm" />
             </div>

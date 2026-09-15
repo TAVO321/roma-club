@@ -11,4 +11,13 @@
     body {
         @apply bg-bone text-ink antialiased;
     }
+
+    input[type='date'],
+    input[type='datetime-local'],
+    input[type='month'],
+    input[type='time'],
+    input[type='week'] {
+        appearance: auto;
+        -webkit-appearance: auto;
+    }
 }
