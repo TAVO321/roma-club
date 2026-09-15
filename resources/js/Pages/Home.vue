@@ -30,8 +30,8 @@ onMounted(async () => {
 <template>
     <StoreLayout>
         <section class="relative overflow-hidden bg-ink text-ivory">
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_45%_at_80%_5%,rgba(138,52,65,0.28),transparent_70%)]"></div>
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_8%_110%,rgba(138,52,65,0.2),transparent_70%)]"></div>
+            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_45%_at_80%_5%,rgba(8,122,70,0.35),transparent_70%)]"></div>
+            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_8%_110%,rgba(16,201,112,0.22),transparent_70%)]"></div>
             <div class="mx-auto max-w-7xl px-4 py-20 md:py-28">
                 <p class="text-sm font-bold uppercase tracking-[0.3em] text-verde-light">Zapatillas y calzados</p>
                 <h1 class="mt-4 max-w-3xl text-5xl font-black leading-[1.05] tracking-tight md:text-7xl">
