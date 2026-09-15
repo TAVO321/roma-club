@@ -22,9 +22,8 @@ function logout() {
                 <div class="flex items-center gap-6">
                     <Link :href="route('home')" class="flex items-center gap-3">
                         <img src="/logo/roma-club.jpg" alt="ROM'A CLUB" class="h-11 w-11 shrink-0 rounded-xl object-cover" />
-                        <span class="leading-none">
-                            <span class="font-display text-xl font-black tracking-tight text-ivory sm:text-2xl">ROM'A</span>
-                            <span class="mt-1 block text-[10px] font-bold uppercase tracking-[0.45em] text-verde sm:text-xs">Club</span>
+                        <span class="whitespace-nowrap font-display text-xl font-black tracking-tight text-ivory sm:text-2xl">
+                            ROM'A <span class="text-verde">CLUB</span>
                         </span>
                     </Link>
                     <div class="hidden items-center gap-6 text-sm font-medium uppercase tracking-wide md:flex">
