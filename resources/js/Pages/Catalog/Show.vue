@@ -354,8 +354,8 @@ function submitReview() {
                             <span v-for="c in shownIconCategories" :key="c.id"
                                   class="flex items-center gap-1.5 rounded-full bg-ivory/90 px-2.5 py-1 text-xs font-bold text-ink shadow-lg backdrop-blur"
                                   :title="c.name">
-                                <span class="grid h-7 w-7 place-items-center rounded-full bg-verde/10 text-verde">
-                                    <CategoryIcon :icon="c.icon" class="h-6 w-6" size="h-6 w-6" icon-size="h-6 w-6" />
+                                <span class="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-verde/10 text-verde">
+                                    <CategoryIcon :icon="c.icon" class="h-8 w-8 object-cover" size="h-8 w-8" icon-size="h-8 w-8" />
                                 </span>
                                 {{ c.name }}
                             </span>
