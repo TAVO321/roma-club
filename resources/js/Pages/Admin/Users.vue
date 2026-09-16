@@ -1,9 +1,10 @@
 <script setup>
 import { ref } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
+import InputError from '../../Components/InputError.vue';
 import Pagination from '../../Components/Pagination.vue';
 
 const props = defineProps({ users: Object, filters: Object });
@@ -13,16 +14,27 @@ const { search } = useDebouncedSearch(props.filters?.search ?? '', () => {
 });
 
 const editing = ref(null);
-const editForm = ref({});
+const editForm = ref(null);
 
 function startEdit(u) {
     editing.value = u.id;
-    editForm.value = { name: u.name, email: u.email, phone: u.phone ?? '', role: u.role, password: '' };
+    editForm.value = useForm({ name: u.name, email: u.email, phone: u.phone ?? '', role: u.role, password: '' });
 }
 
 function save() {
-    router.patch(route('admin.users.update', editing.value), editForm.value, { preserveScroll: true });
+    editForm.value.patch(route('admin.users.update', editing.value), {
+        preserveScroll: true,
+        onSuccess: () => {
+            editing.value = null;
+            editForm.value = null;
+        },
+        onError: () => {},
+    });
+}
+
+function cancelEdit() {
     editing.value = null;
+    editForm.value = null;
 }
 
 const deletingUser = ref(null);
@@ -75,9 +87,11 @@ function roleBadge(role) {
                             <template v-if="editing === u.id">
                                 <td class="p-3">
                                     <input v-model="editForm.name" type="text" class="w-full rounded-lg border-stone-300 bg-white text-stone-900" />
+                                    <InputError class="mt-1" :message="editForm.errors.name" />
                                 </td>
                                 <td class="p-3">
                                     <input v-model="editForm.email" type="email" class="w-full rounded-lg border-stone-300 bg-white text-stone-900" />
+                                    <InputError class="mt-1" :message="editForm.errors.email" />
                                 </td>
                                 <td class="p-3">
                                     <input v-model="editForm.phone" type="text" class="w-32 rounded-lg border-stone-300 bg-white text-stone-900" />
@@ -90,13 +104,17 @@ function roleBadge(role) {
                                 </td>
                                 <td class="p-3 text-stone-500">{{ u.orders_count }}</td>
                                 <td class="p-3">
-                                    <input v-model="editForm.password" type="password" placeholder="Nueva contraseña (opcional)"
+                                    <input v-model="editForm.password" type="password" placeholder="Nueva contraseña (min. 6)"
                                            class="w-44 rounded-lg border-stone-300 bg-white text-stone-900" />
+                                    <InputError class="mt-1" :message="editForm.errors.password" />
                                 </td>
                                 <td class="p-3">
                                     <div class="flex gap-2">
-                                        <button @click="save" class="rounded-lg bg-verde px-3 py-1 font-semibold text-white hover:bg-verde-dark">OK</button>
-                                        <button @click="editing = null" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Cancelar</button>
+                                        <button @click="save" :disabled="editForm.processing"
+                                                class="rounded-lg bg-verde px-3 py-1 font-semibold text-white hover:bg-verde-dark disabled:opacity-50">
+                                            {{ editForm.processing ? 'Guardando…' : 'OK' }}
+                                        </button>
+                                        <button @click="cancelEdit" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Cancelar</button>
                                     </div>
                                 </td>
                             </template>

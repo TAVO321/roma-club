@@ -5,12 +5,10 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
+import { waLink } from '../../composables/useWhatsApp';
 
 defineProps({
-    canResetPassword: {
-        type: Boolean,
-    },
     status: {
         type: String,
     },
@@ -79,14 +77,6 @@ const submit = () => {
             </div>
 
             <div class="mt-4 flex items-center justify-end">
-                <Link
-                    v-if="canResetPassword"
-                    :href="route('password.request')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                    ¿Olvidaste tu contraseña?
-                </Link>
-
                 <PrimaryButton
                     class="ms-4"
                     :class="{ 'opacity-25': form.processing }"
@@ -96,5 +86,15 @@ const submit = () => {
                 </PrimaryButton>
             </div>
         </form>
+
+        <div class="mt-6 rounded-xl border border-verde/30 bg-verde/5 p-4 text-sm text-verde-dark">
+            <p class="font-semibold">¿Problemas con tu cuenta?</p>
+            <p class="mt-1 text-stone-600">Si olvidaste tus credenciales o no podés iniciar sesión, escribinos y te ayudamos a recuperar tu cuenta.</p>
+            <a :href="waLink('¡Hola! Necesito ayuda para recuperar mi cuenta en ROM\'A CLUB.')"
+               target="_blank" rel="noopener"
+               class="mt-3 inline-flex items-center gap-2 rounded-full bg-verde px-5 py-2 font-bold text-ivory transition hover:bg-verde-dark">
+                Contactanos por WhatsApp
+            </a>
+        </div>
     </GuestLayout>
 </template>
