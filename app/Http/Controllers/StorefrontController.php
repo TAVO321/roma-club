@@ -163,7 +163,8 @@ class StorefrontController extends Controller
                 ->where('id', '!=', $product->id)
                 ->orderBy('id')
                 ->take(4)
-                ->get(),
+                ->get()
+                ->each->setAppends(['brand', 'category', 'color', 'gender', 'image_webp']),
         ]);
     }
 }

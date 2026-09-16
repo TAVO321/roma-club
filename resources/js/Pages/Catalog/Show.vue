@@ -70,15 +70,22 @@ const mainImage = computed(() => {
     return props.product?.image_large || props.product?.image || '';
 });
 
+const preloadLinks = ref([]);
+
 function preloadImages() {
-    images.value.forEach((img) => {
-        const src = img.url_large || img.url;
+    preloadLinks.value.forEach((link) => link.remove());
+    preloadLinks.value = [];
+
+    [0, 1].forEach((i) => {
+        const img = images.value[i];
+        const src = img?.url_large || img?.url;
         if (src) {
             const link = document.createElement('link');
             link.rel = 'preload';
             link.as = 'image';
             link.href = src;
             document.head.appendChild(link);
+            preloadLinks.value.push(link);
         }
     });
 }
@@ -268,7 +275,10 @@ onMounted(() => {
     addRecentlyViewed(props.product?.id);
     window.addEventListener('keydown', onKeydown);
 });
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', onKeydown);
+    preloadLinks.value.forEach((link) => link.remove());
+});
 
 const sizeEntries = computed(() => Object.entries(props.product?.sizes ?? {}).filter(([s]) => s !== ''));
 
@@ -386,14 +396,14 @@ function submitReview() {
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">{{ product.brand }} · {{ product.category }}</p>
                     <div class="mt-2 flex flex-wrap items-center gap-1.5">
                         <span v-for="c in shownIconCategories" :key="c.id"
-                              class="inline-flex items-center gap-2 rounded-full bg-ivory/90 px-3 py-1 text-sm font-bold text-ink shadow-sm backdrop-blur"
+                              class="inline-flex items-center gap-2 rounded-full bg-ivory px-3 py-1 text-sm font-bold text-ink shadow-sm"
                               :title="c.name">
                             <span class="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-verde/10 text-verde">
                                 <CategoryIcon :icon="c.icon" class="h-8 w-8 object-cover" size="h-8 w-8" icon-size="h-8 w-8" />
                             </span>
                             {{ c.name }}
                         </span>
-                        <span v-if="hiddenIconCount" class="rounded-full bg-ink/70 px-2.5 py-1 text-xs font-bold text-ivory shadow backdrop-blur"
+                        <span v-if="hiddenIconCount" class="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-ivory shadow"
                               :title="withIconCategories.slice(MAX_ICON_CHIPS).map((c) => c.name).join(', ')">
                             +{{ hiddenIconCount }}
                         </span>

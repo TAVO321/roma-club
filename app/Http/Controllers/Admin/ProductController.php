@@ -61,8 +61,12 @@ class ProductController extends Controller
     {
         $product->setAttribute('category_ids', $product->categories()->pluck('categories.id')->all() ?: array_filter([$product->category_id]));
 
+        $product->load(['images', 'brandRel', 'colorRel']);
+        $product->setAppends(['brand', 'color']);
+        $product->images->each->setAppends([]);
+
         return Inertia::render('Admin/ProductForm', [
-            'product' => $product->load('images'),
+            'product' => $product,
             ...$this->options(),
         ]);
     }

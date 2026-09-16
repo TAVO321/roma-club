@@ -43,7 +43,7 @@ class AdminController extends Controller
                 ->whereBetween('stock_total', [1, self::LOW_STOCK_THRESHOLD])
                 ->orderBy('stock_total')
                 ->take(8)
-                ->with('colorRel:id,name')
+                ->with(['colorRel:id,name', 'brandRel:id,name', 'categoryRel:id,name'])
                 ->get(['id', 'name', 'stock_total', 'color_id']),
         ]);
     }

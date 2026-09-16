@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
@@ -34,7 +35,17 @@ async function load() {
     }
 }
 
-watch(favorites, load, { deep: true, immediate: true });
+let debounceTimer = null;
+
+function scheduleLoad() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(load, 300);
+}
+
+onMounted(scheduleLoad);
+onBeforeUnmount(() => clearTimeout(debounceTimer));
+
+watch(favorites, scheduleLoad, { deep: true });
 </script>
 
 <template>

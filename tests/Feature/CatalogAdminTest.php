@@ -68,6 +68,25 @@ class CatalogAdminTest extends TestCase
     }
 
     #[Test]
+    public function no_elimina_una_marca_con_productos_y_el_aviso_llega_a_inertia(): void
+    {
+        $this->actingAs($this->admin());
+
+        $brand = Brand::create(['name' => '3M']);
+        Product::create(['name' => 'Cinta', 'slug' => 'cinta-'.uniqid(), 'brand_id' => $brand->id, 'price' => 10, 'sizes' => ['1 un' => 5]]);
+
+        $this->delete(route('admin.catalog.brands.destroy', $brand))
+            ->assertRedirect()
+            ->assertSessionHas('error', 'No podés eliminar una marca que tiene productos.');
+
+        $this->get(route('admin.products'))
+            ->assertInertia(fn ($page) => $page
+                ->where('flash.error', 'No podés eliminar una marca que tiene productos.'));
+
+        $this->assertDatabaseHas('brands', ['name' => '3M']);
+    }
+
+    #[Test]
     public function agrega_y_elimina_una_categoria_sin_uso(): void
     {
         $this->actingAs($this->admin());
@@ -229,5 +248,34 @@ class CatalogAdminTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('colors', ['name' => 'Rojo']);
+    }
+
+    #[Test]
+    public function eliminar_una_categoria_borra_su_icono_del_storage(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $disk->put('iconos/icono-prueba.jpg', 'icono');
+        $this->actingAs($this->admin());
+
+        $category = Category::create(['name' => 'Senderismo', 'icon' => $disk->url('iconos/icono-prueba.jpg')]);
+        $category->delete();
+
+        $disk->assertMissing('iconos/icono-prueba.jpg');
+        $this->assertDatabaseCount('categories', 0);
+    }
+
+    #[Test]
+    public function eliminar_una_categoria_sin_icono_o_con_icono_externo_no_toca_el_storage(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $disk->put('iconos/intacto.jpg', 'ok');
+
+        $category = Category::create(['name' => 'Deportiva', 'icon' => 'https://picsum.photos/seed/cat/100/100']);
+        $category->delete();
+
+        $disk->assertExists('iconos/intacto.jpg');
+        $this->assertDatabaseCount('categories', 0);
     }
 }

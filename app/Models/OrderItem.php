@@ -12,7 +12,7 @@ class OrderItem extends Model
 
     protected $fillable = [
         'order_id', 'product_id', 'product_name', 'brand',
-        'size', 'qty', 'price', 'image',
+        'size', 'qty', 'price', 'image', 'image_webp',
     ];
 
     public function order(): BelongsTo

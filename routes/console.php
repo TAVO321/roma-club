@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('apartados:expirar')->hourly();
+Schedule::command('images:optimize')->daily();

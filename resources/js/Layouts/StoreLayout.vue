@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { waLink } from '../composables/useWhatsApp';
 import AppIcon from '../Components/AppIcon.vue';
@@ -9,6 +9,17 @@ const user = () => page.props.auth?.user ?? null;
 const cartCount = computed(() => page.props.cart?.count ?? 0);
 const flash = computed(() => page.props.flash ?? {});
 const menuOpen = ref(false);
+
+let flashTimer = null;
+
+watch(flash, () => {
+    if (!flash.value.success && !flash.value.error) return;
+
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => {
+        page.props.flash = {};
+    }, 4000);
+});
 
 function logout() {
     router.post(route('logout'));
@@ -86,12 +97,10 @@ function logout() {
         </nav>
 
         <main>
-            <div v-if="flash.success || flash.error" class="sticky top-16 z-[70] mx-auto max-w-7xl px-4">
-                <div class="mt-3 flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium"
-                     :class="flash.success ? 'border-green-300 bg-green-50 text-green-800' : 'border-verde/50 bg-verde/5 text-verde-dark'">
-                    <span>{{ flash.success || flash.error }}</span>
-                    <button @click="page.props.flash = {}" aria-label="Cerrar aviso" class="ml-4 text-xs opacity-70 hover:opacity-100">✕</button>
-                </div>
+            <div v-if="flash.success || flash.error" role="status"
+                 class="fixed right-4 top-20 z-[70] max-w-xs rounded-xl border-2 border-white/20 px-4 py-3 text-sm font-semibold text-ivory shadow-2xl"
+                 :class="flash.success ? 'bg-verde' : 'bg-verde-dark'">
+                <span class="line-clamp-2">{{ flash.success || flash.error }}</span>
             </div>
             <slot />
         </main>

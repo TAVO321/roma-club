@@ -39,7 +39,7 @@ function apply() {
         size: size.value || undefined,
         sort: sort.value,
         dir: dir.value,
-    }, { preserveState: true, replace: true });
+    }, { preserveState: true, replace: true, only: ['products', 'filters'] });
 }
 
 function clear() {
@@ -102,17 +102,22 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                 </div>
             </div>
 
-            <div v-if="isFiltering" class="py-20 text-center text-stone-500">
-                <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-ink border-t-transparent"></div>
-            </div>
+            <div class="relative">
+                <div aria-busy="isFiltering" class="transition-opacity duration-200"
+                     :class="isFiltering ? 'pointer-events-none opacity-40' : 'opacity-100'">
+                    <div v-if="products.data.length" class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                        <ProductCard v-for="p in products.data" :key="p.id" :product="p" :show-fav="true" :is-fav="isFav(p.id)" badges="detailed" @toggle-fav="toggleFav" />
+                    </div>
 
-            <div v-else-if="products.data.length" class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                <ProductCard v-for="p in products.data" :key="p.id" :product="p" :show-fav="true" :is-fav="isFav(p.id)" badges="detailed" @toggle-fav="toggleFav" />
-            </div>
+                    <div v-else class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center">
+                        <p class="text-lg font-bold">No encontramos artículos con esos filtros</p>
+                        <p class="text-sm text-stone-500">Probá quitar algún filtro o cambiar la búsqueda.</p>
+                    </div>
+                </div>
 
-            <div v-else class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center">
-                <p class="text-lg font-bold">No encontramos artículos con esos filtros</p>
-                <p class="text-sm text-stone-500">Probá quitar algún filtro o cambiar la búsqueda.</p>
+                <div v-if="isFiltering" class="pointer-events-none absolute inset-x-0 top-6 flex justify-center">
+                    <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-ink border-t-transparent"></div>
+                </div>
             </div>
 
             <Pagination

@@ -26,7 +26,7 @@ const emit = defineEmits(['toggleFav']);
 </script>
 
 <template>
-    <Link :href="route('products.show', product.slug)"
+    <Link :href="route('products.show', product.slug)" prefetch
           class="content-visibility-auto group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
@@ -50,11 +50,11 @@ const emit = defineEmits(['toggleFav']);
             </div>
             <div v-if="withIcons.length" class="mt-2 flex items-center gap-1">
                 <span v-for="c in shownIcons" :key="c.id"
-                      class="grid h-7 w-7 place-items-center rounded-full bg-ivory/80 text-ink shadow-sm backdrop-blur"
+                      class="grid h-7 w-7 place-items-center rounded-full bg-ivory text-ink shadow-sm"
                       :title="c.name" :aria-label="c.name">
                     <CategoryIcon :icon="c.icon" size="h-6 w-6" icon-size="h-6 w-6" />
                 </span>
-                <span v-if="hiddenIconCount" class="grid h-7 w-7 place-items-center rounded-full bg-ink/70 text-[10px] font-bold text-ivory shadow-sm backdrop-blur"
+                <span v-if="hiddenIconCount" class="grid h-7 w-7 place-items-center rounded-full bg-ink text-[10px] font-bold text-ivory shadow-sm"
                       :title="withIcons.slice(MAX_ICONS).map((c) => c.name).join(', ')"
                       :aria-label="`+${hiddenIconCount} más`">
                     +{{ hiddenIconCount }}
