@@ -42,7 +42,9 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'phone' => $request->phone,
             'password' => Hash::make($request->password),
+            'role' => 'cliente',
         ]);
 
         $code = 'BIENVENIDA-'.Str::upper(Str::random(6));
