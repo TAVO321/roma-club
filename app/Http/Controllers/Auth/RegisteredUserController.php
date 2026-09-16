@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\Coupon;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -47,23 +45,11 @@ class RegisteredUserController extends Controller
             'role' => 'cliente',
         ]);
 
-        $code = 'BIENVENIDA-'.Str::upper(Str::random(6));
-
-        Coupon::create([
-            'code' => $code,
-            'type' => 'percent',
-            'value' => 10,
-            'min_total' => 0,
-            'per_user' => 1,
-            'active' => true,
-            'expires_at' => now()->addDays(7),
-        ]);
-
         event(new Registered($user));
 
         Auth::login($user);
 
-        session()->flash('success', "¡Bienvenido a ROM'A CLUB! Tu cupón de 10% de descuento es: {$code} (válido 7 días en tu primer apartado).");
+        session()->flash('success', "¡Bienvenido a ROMA CLUB, {$user->name}! Gracias por sumarte. Saludos cordiales.");
 
         return redirect(route('home', absolute: false));
     }

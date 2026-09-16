@@ -63,7 +63,6 @@ function badge(status) {
                     <p class="mt-1 text-sm text-stone-500">Anotá lo que te piden y no tenés, para saber qué reponer.</p>
                 </div>
             </div>
-            </div>
 
             <form class="mt-6 rounded-2xl border border-stone-200 bg-ivory p-5" @submit.prevent="add">
                 <p class="mb-3 text-sm font-bold">Registrar pedido de cliente</p>

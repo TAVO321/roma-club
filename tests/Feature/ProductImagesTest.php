@@ -164,8 +164,10 @@ class ProductImagesTest extends TestCase
     }
 
     #[Test]
-    public function registrarse_crea_cupon_de_bienvenida(): void
+    public function registrarse_crea_usuario_cliente_sin_cupon(): void
     {
+        $before = Coupon::count();
+
         $this->post('/register', [
             'name' => 'Nuevo Cliente',
             'email' => 'nuevo@cliente.com',
@@ -173,15 +175,12 @@ class ProductImagesTest extends TestCase
             'password_confirmation' => 'password',
         ])->assertRedirect(route('home'));
 
-        $this->assertDatabaseHas('coupons', [
-            'type' => 'percent',
-            'value' => 10,
-            'per_user' => 1,
-            'active' => true,
+        $this->assertDatabaseHas('users', [
+            'email' => 'nuevo@cliente.com',
+            'role' => 'cliente',
         ]);
 
-        $coupon = Coupon::latest('id')->first();
-        $this->assertStringStartsWith('BIENVENIDA-', $coupon->code);
+        $this->assertSame($before, Coupon::count(), 'El registro no debe crear ningún cupón.');
 
         $this->assertAuthenticated();
     }
