@@ -85,6 +85,30 @@ class CatalogAdminTest extends TestCase
     }
 
     #[Test]
+    public function no_elimina_una_categoria_en_uso_por_productos(): void
+    {
+        $this->actingAs($this->admin());
+
+        $category = Category::create(['name' => 'Botas', 'icon' => 'boot']);
+        $product = Product::create([
+            'name' => 'Bota de prueba',
+            'slug' => 'bota-prueba-'.uniqid(),
+            'brand' => 'Roma',
+            'category' => 'Botas',
+            'price' => 100.0,
+            'image' => '/img/test.jpg',
+            'active' => true,
+        ]);
+        $product->update(['category_id' => $category->id]);
+
+        $this->delete(route('admin.catalog.categories.destroy', $category))
+            ->assertRedirect()
+            ->assertSessionHas('error', 'No podés eliminar una categoría que está en uso por productos.');
+
+        $this->assertDatabaseHas('categories', ['id' => $category->id]);
+    }
+
+    #[Test]
     public function agrega_una_categoria_con_icono(): void
     {
         $this->actingAs($this->admin());

@@ -34,3 +34,10 @@
         }
     }
 }
+
+@layer utilities {
+    .content-visibility-auto {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 420px;
+    }
+}

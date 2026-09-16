@@ -22,7 +22,7 @@ const emit = defineEmits(['toggleFav']);
 
 <template>
     <Link :href="route('products.show', product.slug)"
-          class="group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
+          class="content-visibility-auto group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />

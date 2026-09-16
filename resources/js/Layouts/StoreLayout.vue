@@ -86,7 +86,7 @@ function logout() {
         </nav>
 
         <main>
-            <div v-if="flash.success || flash.error" class="sticky top-16 z-30 mx-auto max-w-7xl px-4">
+            <div v-if="flash.success || flash.error" class="sticky top-16 z-[70] mx-auto max-w-7xl px-4">
                 <div class="mt-3 flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium"
                      :class="flash.success ? 'border-green-300 bg-green-50 text-green-800' : 'border-verde/50 bg-verde/5 text-verde-dark'">
                     <span>{{ flash.success || flash.error }}</span>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -26,17 +27,25 @@ class ImageOptimizer
     }
 
     /**
-     * Convierte una URL pública a la ruta del disco público (o null si no es local).
+     * Convierte una URL pública a la ruta del disco público (o null si no es una
+     * imagen de producto del disco público remoto). Admite URLs del disco local
+     * y URLs del bucket remoto para que `img` se resuelva igual en cualquier entorno.
      */
     public static function diskPathFromUrl(string $url): ?string
     {
         $base = static::baseUrl();
 
-        if (! str_starts_with($url, $base.'/')) {
+        if ($base !== '' && str_starts_with($url, $base.'/')) {
+            return substr($url, strlen($base) + 1);
+        }
+
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        if (! str_starts_with($path, '/productos/')) {
             return null;
         }
 
-        return substr($url, strlen($base) + 1);
+        return ltrim($path, '/');
     }
 
     /**
@@ -63,21 +72,66 @@ class ImageOptimizer
             return $url;
         }
 
-        if (! static::variantExists($path, $width)) {
+        if (! static::variantExists($url, $width)) {
             return $url;
         }
 
-        return static::baseUrl().'/'.static::variantPath($path, $width);
+        $base = static::urlOrigin($url) ?? static::baseUrl();
+
+        return $base.'/'.static::variantPath($path, $width);
     }
 
     /**
-     * Indica si la variante de un ancho concreto existe (cacheada para siempre;
-     * los nombres de archivo son únicos por subida).
+     * Origen (esquema + host) de una URL, o null si no es absoluta.
      */
-    public static function variantExists(string $path, int $width): bool
+    public static function urlOrigin(string $url): ?string
     {
-        return (bool) Cache::rememberForever(static::existsCacheKey($path, $width), function () use ($path, $width) {
-            return Storage::disk('public')->exists(static::variantPath($path, $width));
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+        $host = parse_url($url, PHP_URL_HOST);
+
+        if (! $scheme || ! $host) {
+            return null;
+        }
+
+        return $scheme.'://'.$host;
+    }
+
+    /**
+     * Indica si la variante de un ancho concreto existe. Verifica primero el
+     * disco público (local en desarrollo, S3 en producción); si la imagen es
+     * remota y el disco local no la tiene, comprueba la variante con un HEAD
+     * HTTP cacheado. Todo queda cacheado para siempre (los nombres de archivo
+     * son únicos por subida).
+     */
+    public static function variantExists(string $url, int $width): bool
+    {
+        $path = static::diskPathFromUrl($url);
+
+        if ($path === null) {
+            return false;
+        }
+
+        return (bool) Cache::rememberForever(static::existsCacheKey($path, $width), function () use ($url, $path, $width) {
+            $variant = static::variantPath($path, $width);
+
+            if (Storage::disk('public')->exists($variant)) {
+                return true;
+            }
+
+            $origin = static::urlOrigin($url);
+            $base = static::baseUrl();
+
+            if ($origin === null || $origin === static::urlOrigin($base)) {
+                return false;
+            }
+
+            try {
+                $response = Http::head($origin.'/'.$variant);
+
+                return $response->successful();
+            } catch (Throwable) {
+                return false;
+            }
         });
     }
 

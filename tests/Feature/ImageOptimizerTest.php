@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Product;
 use App\Services\ImageOptimizer;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class ImageOptimizerTest extends TestCase
@@ -26,6 +27,34 @@ class ImageOptimizerTest extends TestCase
 
         $this->assertNull(ImageOptimizer::diskPathFromUrl($url));
         $this->assertSame($url, ImageOptimizer::variantUrl($url, 480));
+    }
+
+    public function test_resuelve_variante_remota_del_bucket_aunque_no_sea_la_base_local(): void
+    {
+        $path = 'productos/producto-remoto.jpg';
+        $url = 'https://fls-bucket.laravel.cloud/'.$path;
+
+        Http::fake([
+            'fls-bucket.laravel.cloud/*' => Http::response(''), // 200 por default
+        ]);
+
+        $this->assertEquals(
+            'https://fls-bucket.laravel.cloud/'.ImageOptimizer::variantPath($path, 480),
+            ImageOptimizer::variantUrl($url, 480),
+        );
+    }
+
+    public function test_no_usa_la_variante_remota_si_el_head_devuelve_404(): void
+    {
+        $path = 'productos/producto-ausente.jpg';
+        $url = 'https://fls-bucket.laravel.cloud/'.$path;
+
+        Http::fake([
+            'fls-bucket.laravel.cloud/*' => Http::response('', 404),
+        ]);
+
+        $this->assertSame($url, ImageOptimizer::variantUrl($url, 480));
+        $this->assertSame($url, ImageOptimizer::variantUrl($url, 1200));
     }
 
     public function test_optimize_genera_variantes_webp(): void

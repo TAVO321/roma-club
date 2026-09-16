@@ -5,6 +5,7 @@ import { useMoney } from '../../composables/useMoney.js';
 import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import Pagination from '../../Components/Pagination.vue';
+import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 import { STATUS_ES, statusClass, statusEs } from '../../utils/orderStatuses';
 
 const props = defineProps({ orders: Object, filters: Object });
@@ -32,8 +33,14 @@ function renew(o) {
     router.patch(route('admin.orders.renew', o.id), {}, { preserveScroll: true });
 }
 
+const expireOpen = ref(false);
+
 function expireAll() {
-    if (!confirm('¿Expirar todos los apartados vencidos?')) return;
+    expireOpen.value = true;
+}
+
+function runExpire() {
+    expireOpen.value = false;
     router.post(route('admin.orders.expire'), {}, { preserveScroll: true });
 }
 
@@ -53,7 +60,7 @@ function isApartado(o) { return o.status === 'apartado'; }
                     <option value="">Todos los estados</option>
                     <option v-for="(label, key) in STATUS_ES" :key="key" :value="key">{{ label }}</option>
                 </select>
-                <button @click="expireAll"
+                <button @click="expireAll" type="button"
                         class="rounded-full border border-amber-600/50 px-4 py-2 text-sm font-semibold text-amber-400 hover:bg-amber-600/10">
                     Expirar vencidos
                 </button>
@@ -129,6 +136,9 @@ function isApartado(o) { return o.status === 'apartado'; }
                 :links="orders.links"
                 :navigate="(url) => router.get(url)"
             />
+
+            <ConfirmDialog :open="expireOpen" title="Expirar vencidos" :message="'¿Expirar todos los apartados vencidos?'"
+                           confirm-text="Aceptar" @confirm="runExpire" @cancel="expireOpen = false" />
         </div>
     </StoreLayout>
 </template>
