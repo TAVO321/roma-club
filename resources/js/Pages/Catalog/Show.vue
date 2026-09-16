@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import { formatCartLines, shareLink, waLink } from '../../composables/useWhatsApp';
@@ -26,6 +26,11 @@ const { money } = useMoney();
 const galleryItems = computed(() => (props.product?.images ?? []).filter((i) => i.url));
 
 const withIconCategories = computed(() => (props.product?.categories ?? []).filter((c) => c.icon));
+
+const MAX_ICON_CHIPS = 3;
+
+const shownIconCategories = computed(() => withIconCategories.value.slice(0, MAX_ICON_CHIPS));
+const hiddenIconCount = computed(() => withIconCategories.value.length - shownIconCategories.value.length);
 
 const images = computed(() => {
     if (galleryItems.value.length) {
@@ -129,10 +134,11 @@ let zoomRect = null;
 
 function openZoom() {
     zoomOpen.value = true;
-    zoomRect = zoomRef.value ? zoomRef.value.getBoundingClientRect() : null;
-    if (window.matchMedia('(pointer: coarse)').matches) {
-        touchActive.value = true;
-    }
+    touchActive.value = false;
+    nextTick(() => {
+        zoomRect = zoomRef.value ? zoomRef.value.getBoundingClientRect() : null;
+        zoomOrigin.value = { x: 50, y: 50 };
+    });
 }
 function closeZoom() {
     zoomOpen.value = false;
@@ -148,6 +154,7 @@ function resetZoom() {
     pinchStart.value = null;
 }
 function onZoomPointerDown(event) {
+    touchActive.value = event.pointerType !== 'mouse';
     zoomRef.value?.setPointerCapture(event.pointerId);
     if (event.pointerType !== 'mouse') {
         touchActive.value = true;
@@ -188,7 +195,10 @@ function onZoomPointerMove(event) {
     }
 
     if (event.pointerType === 'mouse') {
-        if (!zoomRect) return;
+        if (!zoomRect) {
+            zoomRect = zoomRef.value ? zoomRef.value.getBoundingClientRect() : null;
+            if (!zoomRect) return;
+        }
         zoomOrigin.value = {
             x: ((event.clientX - zoomRect.left) / zoomRect.width) * 100,
             y: ((event.clientY - zoomRect.top) / zoomRect.height) * 100,
@@ -340,18 +350,19 @@ function submitReview() {
                                       :class="i === currentImageIndex ? 'w-4 bg-ivory' : 'w-1.5 bg-ivory/50'"></span>
                             </div>
                         </div>
-                        <div v-if="withIconCategories.length" class="absolute bottom-3 left-3 z-20 flex flex-col gap-1.5">
-                            <div v-for="c in withIconCategories" :key="c.id"
-                                 class="flex items-center gap-2.5 rounded-2xl bg-ivory/85 px-3.5 py-2 shadow-lg backdrop-blur"
-                                 :title="c.name">
-                                <span class="grid h-10 w-10 place-items-center rounded-xl bg-verde/10 text-verde">
-                                    <CategoryIcon :icon="c.icon" class="h-6 w-6" icon-size="h-6 w-6" />
+                        <div v-if="withIconCategories.length" class="absolute bottom-3 left-3 z-20 flex max-w-[85%] flex-wrap items-center gap-1.5">
+                            <span v-for="c in shownIconCategories" :key="c.id"
+                                  class="flex items-center gap-1.5 rounded-full bg-ivory/90 px-2.5 py-1 text-xs font-bold text-ink shadow-lg backdrop-blur"
+                                  :title="c.name">
+                                <span class="grid h-5 w-5 place-items-center rounded-full bg-verde/10 text-verde">
+                                    <CategoryIcon :icon="c.icon" class="h-3.5 w-3.5" size="h-3.5 w-3.5" icon-size="h-3.5 w-3.5" />
                                 </span>
-                                <div class="leading-tight">
-                                    <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Uso</p>
-                                    <p class="text-sm font-black text-ink">{{ c.name }}</p>
-                                </div>
-                            </div>
+                                {{ c.name }}
+                            </span>
+                            <span v-if="hiddenIconCount" class="rounded-full bg-ink/70 px-2.5 py-1 text-xs font-bold text-ivory shadow-lg backdrop-blur"
+                                  :title="withIconCategories.slice(MAX_ICON_CHIPS).map((c) => c.name).join(', ')">
+                                +{{ hiddenIconCount }}
+                            </span>
                         </div>
                         <button @click="toggleFav(product.id)"
                                 :class="isFav(product.id) ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"

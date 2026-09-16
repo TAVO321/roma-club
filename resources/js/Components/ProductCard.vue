@@ -17,6 +17,11 @@ const { money } = useMoney();
 
 const withIcons = computed(() => (props.product?.categories ?? []).filter((c) => c.icon));
 
+const MAX_ICONS = 3;
+
+const shownIcons = computed(() => withIcons.value.slice(0, MAX_ICONS));
+const hiddenIconCount = computed(() => withIcons.value.length - shownIcons.value.length);
+
 const emit = defineEmits(['toggleFav']);
 </script>
 
@@ -26,11 +31,16 @@ const emit = defineEmits(['toggleFav']);
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
-            <div v-if="withIcons.length" class="absolute bottom-2 left-2 flex gap-1">
-                <span v-for="c in withIcons" :key="c.id"
+            <div v-if="withIcons.length" class="absolute bottom-2 left-2 flex items-center gap-1">
+                <span v-for="c in shownIcons" :key="c.id"
                       class="grid h-7 w-7 place-items-center rounded-full bg-ivory/80 text-ink shadow-sm backdrop-blur"
                       :title="c.name" :aria-label="c.name">
                     <CategoryIcon :icon="c.icon" size="h-4 w-4" icon-size="h-4 w-4" />
+                </span>
+                <span v-if="hiddenIconCount" class="grid h-7 w-7 place-items-center rounded-full bg-ink/70 text-[10px] font-bold text-ivory shadow-sm backdrop-blur"
+                      :title="withIcons.slice(MAX_ICONS).map((c) => c.name).join(', ')"
+                      :aria-label="`+${hiddenIconCount} más`">
+                    +{{ hiddenIconCount }}
                 </span>
             </div>
         </div>
