@@ -35,7 +35,7 @@ const emit = defineEmits(['toggleFav']);
                 <span v-for="c in shownIcons" :key="c.id"
                       class="grid h-7 w-7 place-items-center rounded-full bg-ivory/80 text-ink shadow-sm backdrop-blur"
                       :title="c.name" :aria-label="c.name">
-                    <CategoryIcon :icon="c.icon" size="h-4 w-4" icon-size="h-4 w-4" />
+                    <CategoryIcon :icon="c.icon" size="h-6 w-6" icon-size="h-6 w-6" />
                 </span>
                 <span v-if="hiddenIconCount" class="grid h-7 w-7 place-items-center rounded-full bg-ink/70 text-[10px] font-bold text-ivory shadow-sm backdrop-blur"
                       :title="withIcons.slice(MAX_ICONS).map((c) => c.name).join(', ')"
