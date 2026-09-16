@@ -386,10 +386,10 @@ function submitReview() {
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">{{ product.brand }} · {{ product.category }}</p>
                     <div class="mt-2 flex flex-wrap items-center gap-1.5">
                         <span v-for="c in shownIconCategories" :key="c.id"
-                              class="inline-flex items-center gap-1.5 rounded-full bg-ivory/90 px-2.5 py-1 text-xs font-bold text-ink shadow-sm backdrop-blur"
+                              class="inline-flex items-center gap-2 rounded-full bg-ivory/90 px-3 py-1 text-sm font-bold text-ink shadow-sm backdrop-blur"
                               :title="c.name">
-                            <span class="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-verde/10 text-verde">
-                                <CategoryIcon :icon="c.icon" class="h-6 w-6 object-cover" size="h-6 w-6" icon-size="h-6 w-6" />
+                            <span class="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-verde/10 text-verde">
+                                <CategoryIcon :icon="c.icon" class="h-8 w-8 object-cover" size="h-8 w-8" icon-size="h-8 w-8" />
                             </span>
                             {{ c.name }}
                         </span>
