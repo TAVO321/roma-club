@@ -24,6 +24,10 @@ class StorefrontController extends Controller
 
     private const HOME_CACHE_TTL = 600;
 
+    private const RELATED_CACHE_KEY = 'catalog.related.v5';
+
+    private const RELATED_CACHE_TTL = 600;
+
     /** Anchos (px) de las variantes WebP: tarjeta galería y foto principal. */
     public const IMG_WEBP = 480;
 
@@ -174,13 +178,13 @@ class StorefrontController extends Controller
                 'count' => $approved->count(),
             ],
             'myReview' => $reviews->first(fn (Review $r) => auth()->check() && $r->user_id === auth()->id()),
-            'related' => Product::available()->with(self::WITH_BRAND_CATEGORY)
+            'related' => Cache::remember(self::RELATED_CACHE_KEY.'.'.$product->id, self::RELATED_CACHE_TTL, fn () => Product::available()->with(self::WITH_BRAND_CATEGORY)
                 ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
                 ->where('id', '!=', $product->id)
                 ->orderBy('id')
                 ->take(4)
                 ->get()
-                ->each->setAppends(['brand', 'category', 'color', 'image_webp']),
+                ->each->setAppends(['brand', 'category', 'color', 'image_webp'])),
         ]);
     }
 }
