@@ -31,7 +31,24 @@ const emit = defineEmits(['toggleFav']);
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
-            <div v-if="withIcons.length" class="absolute bottom-2 left-2 flex items-center gap-1">
+        </div>
+        <div class="p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ product.brand }}</p>
+            <p class="mt-0.5 truncate font-bold">{{ product.name }}</p>
+            <div class="mt-1 flex items-center gap-2">
+                <p class="text-sm font-black text-stone-900">{{ money(product.price) }}</p>
+                <p v-if="product.compare_at_price" class="text-xs text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
+            </div>
+            <div v-if="badges !== 'none' && (product.compare_at_price || (product.stock_total <= 5) || product.gender || product.color)" class="mt-2 flex flex-wrap items-center gap-1">
+                <span v-if="product.compare_at_price" class="rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
+                <span v-if="product.stock_total > 0 && product.stock_total <= 5" class="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-ink">
+                    {{ badges === 'detailed' ? `¡Últimas ${product.stock_total}!` : '¡Últimas!' }}
+                </span>
+                <span v-if="badges === 'detailed' && product.stock_total <= 0" class="rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-ivory">Sin stock</span>
+                <span v-if="product.gender" class="rounded-full bg-stone-700 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.gender }}</span>
+                <span v-if="product.color" class="rounded-full bg-stone-500 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.color }}</span>
+            </div>
+            <div v-if="withIcons.length" class="mt-2 flex items-center gap-1">
                 <span v-for="c in shownIcons" :key="c.id"
                       class="grid h-7 w-7 place-items-center rounded-full bg-ivory/80 text-ink shadow-sm backdrop-blur"
                       :title="c.name" :aria-label="c.name">
@@ -43,23 +60,6 @@ const emit = defineEmits(['toggleFav']);
                     +{{ hiddenIconCount }}
                 </span>
             </div>
-        </div>
-        <div class="p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ product.brand }}</p>
-            <p class="mt-0.5 truncate font-bold">{{ product.name }}</p>
-            <div class="mt-1 flex items-center gap-2">
-                <p class="text-sm font-black text-stone-900">{{ money(product.price) }}</p>
-                <p v-if="product.compare_at_price" class="text-xs text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
-            </div>
-        </div>
-        <div class="absolute left-3 top-3 flex flex-col gap-1.5">
-            <span v-if="badges !== 'none' && product.compare_at_price" class="w-max rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
-            <span v-if="badges !== 'none' && product.stock_total > 0 && product.stock_total <= 5" class="w-max rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-ink">
-                {{ badges === 'detailed' ? `¡Últimas ${product.stock_total}!` : '¡Últimas!' }}
-            </span>
-            <span v-if="badges === 'detailed' && product.stock_total <= 0" class="w-max rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-ivory">Sin stock</span>
-            <span v-if="badges !== 'none' && product.gender" class="w-max rounded-full bg-stone-700 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.gender }}</span>
-            <span v-if="badges !== 'none' && product.color" class="w-max rounded-full bg-stone-500 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.color }}</span>
         </div>
         <button v-if="showFav" @click.prevent="emit('toggleFav', product.id)"
                 :class="isFav ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
