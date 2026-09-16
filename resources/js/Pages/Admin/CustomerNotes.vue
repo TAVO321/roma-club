@@ -58,10 +58,11 @@ function badge(status) {
         <div class="mx-auto max-w-5xl px-4 py-8">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-3xl font-black">Notas de clientes</h1>
+                    <Link :href="route('admin.dashboard')" class="text-sm text-stone-500 hover:text-ink">← Panel</Link>
+                    <h1 class="mt-1 text-3xl font-black">Notas de clientes</h1>
                     <p class="mt-1 text-sm text-stone-500">Anotá lo que te piden y no tenés, para saber qué reponer.</p>
                 </div>
-                <Link :href="route('admin.dashboard')" class="text-sm text-stone-500 hover:text-ink">← Panel</Link>
+            </div>
             </div>
 
             <form class="mt-6 rounded-2xl border border-stone-200 bg-ivory p-5" @submit.prevent="add">
