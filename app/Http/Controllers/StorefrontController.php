@@ -137,7 +137,8 @@ class StorefrontController extends Controller
     {
         abort_unless($product->active && $product->totalStock() > 0, 404);
 
-        $product->load([...self::WITH_BRAND_CATEGORY, 'images']);
+        $product->setAppends(['brand', 'category', 'color'])
+            ->load([...self::WITH_BRAND_CATEGORY, 'images']);
 
         $reviews = Review::with('user:id,name')
             ->where('product_id', $product->id)
@@ -164,7 +165,7 @@ class StorefrontController extends Controller
                 ->orderBy('id')
                 ->take(4)
                 ->get()
-                ->each->setAppends(['brand', 'category', 'color', 'gender', 'image_webp']),
+                ->each->setAppends(['brand', 'category', 'color', 'image_webp']),
         ]);
     }
 }
