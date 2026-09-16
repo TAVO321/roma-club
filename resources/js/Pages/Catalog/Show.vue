@@ -25,7 +25,22 @@ const { money } = useMoney();
 
 const galleryItems = computed(() => (props.product?.images ?? []).filter((i) => i.url));
 
-const withIconCategories = computed(() => (props.product?.categories ?? []).filter((c) => c.icon));
+const withIconCategories = computed(() => {
+    const cats = [...(props.product?.categories ?? [])];
+
+    if (props.product?.category_icon) {
+        const main = {
+            id: `main-${props.product.category_id}`,
+            name: props.product.category,
+            icon: props.product.category_icon,
+        };
+        if (!cats.some((c) => c.id === main.id || c.name === main.name)) {
+            cats.unshift(main);
+        }
+    }
+
+    return cats.filter((c) => c.icon);
+});
 
 const MAX_ICON_CHIPS = 3;
 
@@ -350,20 +365,6 @@ function submitReview() {
                                       :class="i === currentImageIndex ? 'w-4 bg-ivory' : 'w-1.5 bg-ivory/50'"></span>
                             </div>
                         </div>
-                        <div v-if="withIconCategories.length" class="absolute bottom-3 left-3 z-20 flex max-w-[85%] flex-wrap items-center gap-1.5">
-                            <span v-for="c in shownIconCategories" :key="c.id"
-                                  class="flex items-center gap-1.5 rounded-full bg-ivory/90 px-2.5 py-1 text-xs font-bold text-ink shadow-lg backdrop-blur"
-                                  :title="c.name">
-                                <span class="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-verde/10 text-verde">
-                                    <CategoryIcon :icon="c.icon" class="h-8 w-8 object-cover" size="h-8 w-8" icon-size="h-8 w-8" />
-                                </span>
-                                {{ c.name }}
-                            </span>
-                            <span v-if="hiddenIconCount" class="rounded-full bg-ink/70 px-2.5 py-1 text-xs font-bold text-ivory shadow-lg backdrop-blur"
-                                  :title="withIconCategories.slice(MAX_ICON_CHIPS).map((c) => c.name).join(', ')">
-                                +{{ hiddenIconCount }}
-                            </span>
-                        </div>
                         <button @click="toggleFav(product.id)"
                                 :class="isFav(product.id) ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
                                 class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow-lg z-20"
@@ -383,13 +384,21 @@ function submitReview() {
 
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">{{ product.brand }} · {{ product.category }}</p>
-                    <div class="mt-2 flex flex-wrap gap-1.5">
-                        <span v-if="product.category_icon" class="inline-flex items-center gap-1.5 rounded-full bg-bone px-2.5 py-1 text-xs font-bold text-ink">
-                            <CategoryIcon :icon="product.category_icon" class="shrink-0 text-verde" />
-                            Uso: {{ product.category }}
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span v-for="c in shownIconCategories" :key="c.id"
+                              class="inline-flex items-center gap-1.5 rounded-full bg-ivory/90 px-2.5 py-1 text-xs font-bold text-ink shadow-sm backdrop-blur"
+                              :title="c.name">
+                            <span class="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-verde/10 text-verde">
+                                <CategoryIcon :icon="c.icon" class="h-6 w-6 object-cover" size="h-6 w-6" icon-size="h-6 w-6" />
+                            </span>
+                            {{ c.name }}
                         </span>
-                        <span v-if="product.gender" class="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">{{ product.gender }}</span>
-                        <span v-if="product.color" class="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold uppercase text-stone-600">{{ product.color }}</span>
+                        <span v-if="hiddenIconCount" class="rounded-full bg-ink/70 px-2.5 py-1 text-xs font-bold text-ivory shadow backdrop-blur"
+                              :title="withIconCategories.slice(MAX_ICON_CHIPS).map((c) => c.name).join(', ')">
+                            +{{ hiddenIconCount }}
+                        </span>
+                        <span v-if="product.gender" class="rounded-full bg-stone-200 px-2 py-1 text-[10px] font-bold uppercase text-stone-600">{{ product.gender }}</span>
+                        <span v-if="product.color" class="rounded-full bg-stone-200 px-2 py-1 text-[10px] font-bold uppercase text-stone-600">{{ product.color }}</span>
                     </div>
                     <h1 class="mt-1 text-4xl font-black tracking-tight">{{ product.name }}</h1>
                     <div class="mt-4 flex items-baseline gap-3">
