@@ -6,7 +6,9 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\Review;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -21,6 +23,11 @@ class StorefrontController extends Controller
     public const HOME_CACHE_KEY = 'catalog.home.v5';
 
     private const HOME_CACHE_TTL = 600;
+
+    /** Anchos (px) de las variantes WebP: tarjeta galería y foto principal. */
+    public const IMG_WEBP = 480;
+
+    public const IMG_LARGE = 1200;
 
     /** Rango estándar de tallas europeas: niños (18–35) y adultos (36–47). */
     private const EU_SIZES_START = 18;
@@ -139,6 +146,14 @@ class StorefrontController extends Controller
 
         $product->setAppends(['brand', 'category', 'color'])
             ->load([...self::WITH_BRAND_CATEGORY, 'images']);
+
+        ImageOptimizer::primeVariants($product->image, [self::IMG_WEBP, self::IMG_LARGE]);
+
+        if ($product->images->isNotEmpty()) {
+            $product->images->each->setAppends(['url_webp', 'url_large'])->each(function (ProductImage $image) {
+                ImageOptimizer::primeVariants($image->url, [self::IMG_WEBP, self::IMG_LARGE]);
+            });
+        }
 
         $reviews = Review::with('user:id,name')
             ->where('product_id', $product->id)

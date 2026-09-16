@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -133,6 +135,58 @@ class ImageOptimizer
                 return false;
             }
         });
+    }
+
+    /**
+     * Comprueba en paralelo (un único Http::pool) cuáles de los anchos pedidos
+     * existen para la imagen, y vuelca el resultado en la caché de existencia.
+     * Así `show()`/`related` resuelven image_webp + image_large en un solo
+     * round-trip HTTP en vez de un HEAD en serie por ancho. Si la imagen es
+     * local o ya está cacheada, no dispara red.
+     */
+    public static function primeVariants(string $url, array $widths): void
+    {
+        $path = static::diskPathFromUrl($url);
+
+        if ($path === null || ! Str::startsWith($path, 'productos/')) {
+            return;
+        }
+
+        $origin = static::urlOrigin($url);
+
+        if ($origin === null || $origin === static::urlOrigin(static::baseUrl())) {
+            return;
+        }
+
+        $pending = [];
+        foreach ($widths as $width) {
+            $width = (int) $width;
+
+            if ($width > 0 && ! Cache::has(static::existsCacheKey($path, $width))) {
+                $pending[$width] = $origin.'/'.static::variantPath($path, $width);
+            }
+        }
+
+        if ($pending === []) {
+            return;
+        }
+
+        $responses = Http::pool(fn (Pool $pool) => array_map(
+            fn (string $variantUrl) => $pool->head($variantUrl),
+            array_values($pending),
+        ));
+
+        $i = 0;
+        foreach (array_keys($pending) as $width) {
+            $response = $responses[$i] ?? null;
+
+            Cache::forever(
+                static::existsCacheKey($path, $width),
+                $response instanceof Response ? $response->successful() : false,
+            );
+
+            $i++;
+        }
     }
 
     /**
