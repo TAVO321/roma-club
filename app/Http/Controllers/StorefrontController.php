@@ -17,9 +17,9 @@ use Inertia\Response;
 
 class StorefrontController extends Controller
 {
-    private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel', 'colorRel:id,name', 'categories:id,name,icon'];
+    private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel', 'colorRel:id,name', 'colorsRel:id,name', 'categories:id,name,icon'];
 
-    public const FILTERS_CACHE_KEY = 'catalog.filters.v5';
+    public const FILTERS_CACHE_KEY = 'catalog.filters.v6';
 
     public const HOME_CACHE_KEY = 'catalog.home.v7';
 
@@ -58,7 +58,7 @@ class StorefrontController extends Controller
             return [
                 'genders' => Product::available()->whereNotNull('gender')->where('gender', '!=', '')
                     ->distinct()->orderBy('gender')->pluck('gender')->all(),
-                'colors' => Color::whereHas('products', fn ($q) => $q->available())->orderBy('name')->pluck('name')->all(),
+                'colors' => Color::whereHas('productColors', fn ($q) => $q->available())->orderBy('name')->pluck('name')->all(),
                 'sizes' => $sizes,
                 'brands' => Brand::orderBy('name')->pluck('name')->all(),
                 'categories' => Category::orderBy('name')->get(['id', 'name', 'icon'])->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->name, 'icon' => $c->icon])->all(),
@@ -130,7 +130,7 @@ class StorefrontController extends Controller
         }
 
         if ($color = $request->input('color')) {
-            $query->whereHas('colorRel', fn ($q) => $q->where('name', $color));
+            $query->whereHas('colorsRel', fn ($q) => $q->where('name', $color));
         }
 
         if ($size = $request->input('size')) {
@@ -163,7 +163,7 @@ class StorefrontController extends Controller
     {
         abort_unless($product->active, 404);
 
-        $product->setAppends(['brand', 'category', 'category_icon', 'color'])
+        $product->setAppends(['brand', 'category', 'category_icon', 'color', 'colors'])
             ->load([...self::WITH_BRAND_CATEGORY, 'images']);
 
         ImageOptimizer::primeVariants($product->image, [self::IMG_WEBP, self::IMG_LARGE]);
@@ -207,7 +207,7 @@ class StorefrontController extends Controller
                 ->orderBy('id')
                 ->take(4)
                 ->get()
-                ->each->setAppends(['brand', 'category', 'color', 'image_webp'])),
+                ->each->setAppends(['brand', 'category', 'color', 'colors', 'image_webp'])),
         ]);
     }
 }

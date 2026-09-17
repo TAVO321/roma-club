@@ -76,7 +76,7 @@ class SiteController extends Controller
             ->values();
 
         $byId = Product::available()
-            ->with('brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name')
+            ->with('brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name', 'colorsRel:id,name')
             ->whereIn('id', $ids)
             ->get()
             ->keyBy('id');
@@ -106,6 +106,7 @@ class SiteController extends Controller
             'stock_total' => $p->totalStock(),
             'gender' => $p->gender,
             'color' => $p->color,
+            'colors' => $p->colors,
         ];
     }
 }

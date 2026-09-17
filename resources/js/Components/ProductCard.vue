@@ -22,9 +22,14 @@ const stateLabel = computed(() => (props.state === 'reserved' ? 'Apartado' : 'Ag
 const withIcons = computed(() => (props.product?.categories ?? []).filter((c) => c.icon));
 
 const MAX_ICONS = 3;
+const MAX_COLORS = 3;
 
 const shownIcons = computed(() => withIcons.value.slice(0, MAX_ICONS));
 const hiddenIconCount = computed(() => withIcons.value.length - shownIcons.value.length);
+
+const colors = computed(() => [...(props.product?.colors ?? [])]);
+const shownColors = computed(() => colors.value.slice(0, MAX_COLORS));
+const hiddenColorCount = computed(() => colors.value.length - shownColors.value.length);
 
 const emit = defineEmits(['toggleFav']);
 </script>
@@ -53,7 +58,14 @@ const emit = defineEmits(['toggleFav']);
                 <span v-if="unavailable" class="rounded-full px-2 py-0.5 text-[10px] font-bold text-ivory" :class="state === 'reserved' ? 'bg-amber-600' : 'bg-ink/80'">{{ stateLabel }}</span>
                 <span v-if="product.compare_at_price" class="rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
                 <span v-if="product.gender" class="rounded-full bg-stone-700 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.gender }}</span>
-                <span v-if="product.color" class="rounded-full bg-stone-500 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.color }}</span>
+                <span v-if="colors.length === 1" class="rounded-full bg-stone-500 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.color }}</span>
+            </div>
+            <div v-if="colors.length > 1" class="mt-2 flex items-center gap-1">
+                <span v-for="c in shownColors" :key="c" class="rounded-full bg-stone-500 px-2.5 py-0.5 text-[10px] font-bold text-ivory capitalize" :title="c">{{ c }}</span>
+                <span v-if="hiddenColorCount" class="rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-bold text-ivory" :title="colors.slice(MAX_COLORS).join(', ')"
+                      :aria-label="`+${hiddenColorCount} más`">
+                    +{{ hiddenColorCount }}
+                </span>
             </div>
             <div v-if="withIcons.length" class="mt-2 flex items-center gap-1">
                 <span v-for="c in shownIcons" :key="c.id"

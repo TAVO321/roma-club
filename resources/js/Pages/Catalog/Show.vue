@@ -441,9 +441,9 @@ function submitReview() {
                             <span class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold uppercase text-stone-600 capitalize">{{ product.gender }}</span>
                         </div>
 
-                        <div v-if="product.color" class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <div v-if="product.colors?.length" class="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span class="w-24 shrink-0 text-xs font-bold uppercase tracking-widest text-stone-400">Color:</span>
-                            <span class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold uppercase text-stone-600 capitalize">{{ product.color }}</span>
+                            <span v-for="c in product.colors" :key="c" class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold uppercase text-stone-600 capitalize">{{ c }}</span>
                         </div>
                     </div>
 

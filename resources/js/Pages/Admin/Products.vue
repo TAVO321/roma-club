@@ -10,7 +10,7 @@ import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import CategoryIcon from '../../Components/CategoryIcon.vue';
 
-const props = defineProps({ products: Object, filters: Object, brands: Array, categories: Array });
+const props = defineProps({ products: Object, filters: Object, brands: Array, categories: Array, colors: Array });
 
 const { money } = useMoney();
 
@@ -158,6 +158,39 @@ function destroyBrand(b) {
     });
 }
 
+const colorModalOpen = ref(false);
+const colorForm = useForm({ name: '' });
+const colorEditId = ref(null);
+
+function newColor() {
+    colorForm.reset();
+    colorEditId.value = null;
+    colorModalOpen.value = true;
+}
+
+function editColor(c) {
+    colorForm.reset();
+    colorForm.name = c.name;
+    colorEditId.value = c.id;
+    colorModalOpen.value = true;
+}
+
+function submitColor() {
+    if (!colorForm.name.trim()) return;
+    const routeName = colorEditId.value ? 'admin.catalog.colors.update' : 'admin.catalog.colors.store';
+    const method = colorEditId.value ? 'patch' : 'post';
+    colorForm[method](route(routeName, colorEditId.value ?? undefined), {
+        preserveState: true,
+        onSuccess: () => { colorForm.reset(); colorEditId.value = null; colorModalOpen.value = false; },
+    });
+}
+
+function destroyColor(c) {
+    askConfirm(`¿Eliminar el color «${c.name}»? Solo se puede si no está en uso.`, () => {
+        router.delete(route('admin.catalog.colors.destroy', c.id), { preserveScroll: true });
+    });
+}
+
 function destroyCategory(c) {
     askConfirm(`¿Eliminar la categoría «${c.name}»? Solo se puede si no está en uso.`, () => {
         router.delete(route('admin.catalog.categories.destroy', c.id), { preserveScroll: true });
@@ -176,6 +209,7 @@ function destroyCategory(c) {
                                 <div class="flex flex-wrap items-center justify-end gap-2">
                     <button @click="newBrand" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Marca</button>
                     <button @click="newCat" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Categoría</button>
+                    <button @click="newColor" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:border-stone-400 sm:px-4 sm:py-2.5 sm:text-sm">+ Color</button>
                     <a :href="route('admin.export.products')" class="rounded-full border border-emerald-600/50 px-3 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-600/10 sm:px-4 sm:py-2.5 sm:text-sm">Exportar CSV</a>
                     <Link :href="route('admin.products.create')" class="rounded-full bg-verde px-3 py-2 text-xs font-semibold hover:bg-verde-dark sm:px-5 sm:py-2.5 sm:text-sm">+ Nuevo producto</Link>
                 </div>
@@ -215,7 +249,13 @@ function destroyCategory(c) {
                                 </div>
                             </td>
                             <td class="p-3 text-stone-500 capitalize">{{ p.gender ?? '—' }}</td>
-                            <td class="p-3 text-stone-500 capitalize">{{ p.color ?? '—' }}</td>
+                            <td class="p-3">
+                                <div class="flex flex-wrap gap-1">
+                                    <span v-for="c in (p.colors ?? []).slice(0, 3)" :key="c" class="rounded-full bg-stone-100 px-2 py-0.5 text-xs capitalize text-stone-600">{{ c }}</span>
+                                    <span v-if="(p.colors ?? []).length > 3" class="rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-ivory">+{{ p.colors.length - 3 }}</span>
+                                    <span v-if="!p.colors?.length" class="text-stone-400">—</span>
+                                </div>
+                            </td>
                             <td class="p-3 font-bold">{{ money(p.price) }}</td>
                             <td class="p-3">
                                 <span class="rounded-full px-2 py-0.5 text-xs" :class="totalStock(p) > 0 ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-500'">
@@ -355,6 +395,40 @@ function destroyCategory(c) {
                                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                 </button>
                                 <button @click="destroyCategory(c)" aria-label="Eliminar categoría {{ c.name }}"
+                                        class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
+                                    <AppIcon name="trash" size="h-4 w-4" />
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="colorModalOpen" class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" @click.self="colorModalOpen = false">
+                <div class="w-full max-w-sm rounded-2xl border border-stone-200 bg-ivory p-6 shadow-2xl">
+                    <div class="flex items-start justify-between gap-4">
+                        <h2 class="text-lg font-black">{{ colorEditId ? 'Editar color' : 'Nuevo color' }}</h2>
+                        <button @click="colorModalOpen = false" class="rounded-full px-2 py-0.5 text-stone-400 hover:bg-stone-100 hover:text-ink">✕</button>
+                    </div>
+                    <input v-model="colorForm.name" type="text" placeholder="Nombre del color" class="mt-4 w-full rounded-xl border-stone-300 bg-ivory text-sm"
+                           @keyup.enter="submitColor" autofocus />
+                    <InputError class="mt-1" :message="colorForm.errors.name" />
+                    <div class="mt-4 flex justify-end gap-2">
+                        <button @click="colorModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
+                        <button @click="submitColor" :disabled="colorForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">
+                            {{ colorEditId ? (colorForm.processing ? 'Guardando…' : 'Guardar') : 'Agregar' }}
+                        </button>
+                    </div>
+                    <div v-if="colors.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
+                        <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Colores existentes</p>
+                        <div v-for="c in colors" :key="c.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
+                            <span class="truncate text-sm text-stone-700">{{ c.name }}</span>
+                            <span class="flex shrink-0 items-center gap-1">
+                                <button @click="editColor(c)" aria-label="Editar color {{ c.name }}"
+                                        class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                </button>
+                                <button @click="destroyColor(c)" aria-label="Eliminar color {{ c.name }}"
                                         class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
                                     <AppIcon name="trash" size="h-4 w-4" />
                                 </button>

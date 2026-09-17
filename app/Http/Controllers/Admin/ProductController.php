@@ -43,12 +43,14 @@ class ProductController extends Controller
     {
         $data = $this->normalized($request);
         $categoryIds = $data['category_ids'] ?? [];
-        unset($data['category_ids'], $data['images']);
+        $colorIds = $data['color_ids'] ?? [];
+        unset($data['category_ids'], $data['color_ids'], $data['images']);
 
         $product = Product::create($data + [
             'slug' => $this->uniqueSlug($request->input('name')),
         ]);
         $product->categories()->sync($categoryIds);
+        $product->colorsRel()->sync($colorIds);
 
         if ($request->has('images')) {
             $this->syncImages($product, $request->input('images', []));
@@ -61,8 +63,8 @@ class ProductController extends Controller
     {
         $product->setAttribute('category_ids', $product->categories()->pluck('categories.id')->all() ?: array_filter([$product->category_id]));
 
-        $product->load(['images', 'brandRel', 'colorRel']);
-        $product->setAppends(['brand', 'color']);
+        $product->load(['images', 'brandRel', 'colorRel', 'colorsRel']);
+        $product->setAppends(['brand', 'color', 'colors']);
         $product->images->each->setAppends([]);
 
         return Inertia::render('Admin/ProductForm', [
@@ -75,10 +77,12 @@ class ProductController extends Controller
     {
         $data = $this->normalized($request);
         $categoryIds = $data['category_ids'] ?? [];
-        unset($data['category_ids'], $data['images']);
+        $colorIds = $data['color_ids'] ?? [];
+        unset($data['category_ids'], $data['color_ids'], $data['images']);
 
         $product->update($data);
         $product->categories()->sync($categoryIds);
+        $product->colorsRel()->sync($colorIds);
 
         if ($request->has('images')) {
             $this->syncImages($product, $request->input('images', []));
@@ -146,6 +150,8 @@ class ProductController extends Controller
             'category_ids.*' => ['integer', 'exists:categories,id'],
             'gender' => ['nullable', 'string', 'in:hombre,mujer,niños,unisex'],
             'color' => ['nullable', 'string', 'max:60'],
+            'colors' => ['nullable', 'array'],
+            'colors.*' => ['nullable', 'string', 'max:60'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0'],
@@ -173,10 +179,20 @@ class ProductController extends Controller
 
         unset($data['brand']);
 
-        $data['color_id'] = isset($data['color']) && $data['color'] !== null
-            ? Color::firstOrCreate(['name' => trim($data['color'])])->id
-            : null;
-        unset($data['color']);
+        $colorNames = array_values(array_unique(array_values(array_filter(array_map(
+            static fn ($name) => is_string($name) ? trim($name) : '',
+            $data['colors'] ?? array_filter([$data['color'] ?? null]),
+        )))));
+
+        unset($data['color'], $data['colors']);
+
+        $colorIds = [];
+        foreach ($colorNames as $name) {
+            $colorIds[] = Color::firstOrCreate(['name' => $name])->id;
+        }
+
+        $data['color_id'] = $colorIds[0] ?? null;
+        $data['color_ids'] = $colorIds;
 
         return $data;
     }

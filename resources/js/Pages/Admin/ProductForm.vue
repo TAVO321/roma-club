@@ -1,11 +1,8 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import InputError from '@/Components/InputError.vue';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import CategoryIcon from '../../Components/CategoryIcon.vue';
-import ConfirmDialog from '../../Components/ConfirmDialog.vue';
-import AppIcon from '../../Components/AppIcon.vue';
 
 const EU_SIZES = ['35','35.5','36','36.5','37','37.5','38','38.5','39','39.5','40','40.5','41','41.5','42','42.5','43','43.5','44','44.5','45','45.5','46'];
 
@@ -15,6 +12,12 @@ const props = defineProps({
     categories: Array,
     colors: Array,
 });
+
+const selectedColors = ref(
+    props.product?.colors?.length
+        ? props.product.colors
+        : props.product?.color ? [props.product.color] : [],
+);
 
 const form = reactive({
     name: props.product?.name ?? '',
@@ -30,6 +33,7 @@ const form = reactive({
 
 const selectedCategories = ref(props.product?.category_ids ?? []);
 const catOpen = ref(false);
+const colorOpen = ref(false);
 
 const imageRows = ref(
     props.product?.images?.length
@@ -146,54 +150,6 @@ const directStock = ref(productSizeKeys.length && productSizeKeys[0] === '' ? (p
 
 const isEdit = computed(() => !!props.product);
 
-const colorModalOpen = ref(false);
-const colorForm = useForm({ name: '' });
-const colorEditId = ref(null);
-const confirmState = ref({ open: false, message: '', action: null });
-
-function newColor() {
-    colorForm.reset();
-    colorEditId.value = null;
-    colorModalOpen.value = true;
-}
-
-function editColor(c) {
-    colorForm.reset();
-    colorForm.name = c.name;
-    colorEditId.value = c.id;
-    colorModalOpen.value = true;
-}
-
-function submitColor() {
-    if (!colorForm.name.trim()) return;
-    const routeName = colorEditId.value ? 'admin.catalog.colors.update' : 'admin.catalog.colors.store';
-    const method = colorEditId.value ? 'patch' : 'post';
-    colorForm[method](route(routeName, colorEditId.value ?? undefined), {
-        preserveState: true,
-        onSuccess: () => {
-            colorForm.reset();
-            colorEditId.value = null;
-            colorModalOpen.value = false;
-            router.reload({ only: ['colors'] });
-        },
-    });
-}
-
-function destroyColor(c) {
-    confirmState.value = { open: true, message: `¿Eliminar el color «${c.name}»?`, action: () => {
-        router.delete(route('admin.catalog.colors.destroy', c.id), { preserveScroll: true });
-    } };
-}
-
-function runConfirm() {
-    confirmState.value.action?.();
-    confirmState.value.open = false;
-}
-
-function cancelConfirm() {
-    confirmState.value = { open: false, message: '', action: null };
-}
-
 function addSize() { sizeRows.value.push({ size: '', stock: 0 }); }
 function addQuickSize(size) {
     if (!sizeRows.value.some((r) => r.size === size)) {
@@ -201,6 +157,14 @@ function addQuickSize(size) {
     }
 }
 function removeSize(i) { sizeRows.value.splice(i, 1); }
+
+function isColorSelected(name) { return selectedColors.value.includes(name); }
+
+function toggleColor(name) {
+    const i = selectedColors.value.indexOf(name);
+    if (i !== -1) selectedColors.value.splice(i, 1);
+    else selectedColors.value.push(name);
+}
 
 function payload() {
     const sizes = {};
@@ -215,7 +179,7 @@ function payload() {
         sizes[''] = directStock.value;
     }
     const images = imageRows.value.map((url) => url.trim()).filter(Boolean);
-    return { ...form, category_ids: selectedCategories.value, images, sizes, price: Number(form.price) || 0 };
+    return { ...form, color: '', colors: selectedColors.value, category_ids: selectedCategories.value, images, sizes, price: Number(form.price) || 0 };
 }
 
 function submit() {
@@ -252,7 +216,7 @@ function submit() {
                     <div>
                         <label class="mb-1 block text-sm font-semibold">Categorías <span class="font-normal text-stone-400">(podés elegir varias)</span></label>
                         <div class="relative">
-                            <button type="button" @click="catOpen = !catOpen"
+                            <button type="button" @click="catOpen = !catOpen; if (catOpen) colorOpen = false"
                                     class="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-300 bg-ivory px-3 py-2 text-left text-stone-900">
                                 <span v-if="selectedCategories.length" class="flex flex-wrap items-center gap-1.5">
                                     <span v-for="id in selectedCategories" :key="id" class="inline-flex items-center gap-1 rounded-full bg-bone px-2 py-0.5 text-xs">
@@ -289,13 +253,24 @@ function submit() {
                         </select>
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-semibold">Color</label>
-                        <div class="flex gap-2">
-                            <select v-model="form.color" class="flex-1 rounded-xl border-stone-300 bg-ivory text-stone-900">
-                                <option value="">Sin color</option>
-                                <option v-for="c in colors" :key="c.id" :value="c.name">{{ c.name }}</option>
-                            </select>
-                            <button type="button" @click="newColor" class="shrink-0 rounded-xl border border-stone-300 px-3 text-sm font-semibold hover:border-stone-400">+ Color</button>
+                        <label class="mb-1 block text-sm font-semibold">Colores <span class="font-normal text-stone-400">(podés elegir varios)</span></label>
+                        <div class="relative">
+                            <button type="button" @click="colorOpen = !colorOpen; if (colorOpen) catOpen = false"
+                                    class="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-300 bg-ivory px-3 py-2 text-left text-stone-900">
+                                <span v-if="selectedColors.length" class="flex flex-wrap items-center gap-1.5">
+                                    <span v-for="name in selectedColors" :key="name" class="inline-flex items-center rounded-full bg-bone px-2 py-0.5 text-xs capitalize">{{ name }}</span>
+                                </span>
+                                <span v-else class="text-stone-400">Elegí un desplegable de colores…</span>
+                                <span class="shrink-0 text-xs text-stone-400">{{ colorOpen ? '▲' : '▼' }}</span>
+                            </button>
+                            <div v-if="colorOpen" class="absolute z-10 mt-1 w-full rounded-xl border border-stone-200 bg-white p-2 shadow-lg">
+                                <label v-for="c in colors" :key="c.id"
+                                       class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-bone">
+                                    <input :checked="isColorSelected(c.name)" @change="toggleColor(c.name)" type="checkbox"
+                                           class="rounded border-stone-300 text-verde focus:ring-verde" />
+                                    {{ c.name }}
+                                </label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -410,43 +385,6 @@ function submit() {
                         <span class="text-sm">Destacado en Home</span>
                     </label>
                 </div>
-
-                <div v-if="colorModalOpen" class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" @click.self="colorModalOpen = false">
-                    <div class="w-full max-w-sm rounded-2xl border border-stone-200 bg-ivory p-6 shadow-2xl">
-                        <div class="flex items-start justify-between gap-4">
-                            <h2 class="text-lg font-black">{{ colorEditId ? 'Editar color' : 'Nuevo color' }}</h2>
-                            <button @click="colorModalOpen = false" class="rounded-full px-2 py-0.5 text-stone-400 hover:bg-stone-100 hover:text-ink">✕</button>
-                        </div>
-                        <input v-model="colorForm.name" type="text" placeholder="Nombre del color" class="mt-4 w-full rounded-xl border-stone-300 bg-ivory text-sm"
-                               @keyup.enter="submitColor" autofocus />
-                        <InputError class="mt-1" :message="colorForm.errors.name" />
-                        <div class="mt-4 flex justify-end gap-2">
-                            <button @click="colorModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
-                            <button @click="submitColor" :disabled="colorForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">
-                                {{ colorEditId ? (colorForm.processing ? 'Guardando…' : 'Guardar') : 'Agregar' }}
-                            </button>
-                        </div>
-                        <div v-if="colors.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
-                            <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Colores existentes</p>
-                            <div v-for="c in colors" :key="c.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
-                                <span class="truncate text-sm text-stone-700 capitalize">{{ c.name }}</span>
-                                <span class="flex shrink-0 items-center gap-1">
-                                    <button @click="editColor(c)" aria-label="Editar color {{ c.name }}"
-                                            class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
-                                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                                    </button>
-                                    <button @click="destroyColor(c)" aria-label="Eliminar color {{ c.name }}"
-                                            class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">
-                                        <AppIcon name="trash" size="h-4 w-4" />
-                                    </button>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <ConfirmDialog :open="confirmState.open" title="Eliminar color" :message="confirmState.message"
-                               @confirm="runConfirm" @cancel="cancelConfirm" />
 
                 <div class="flex gap-3 pt-2">
                     <button type="submit" class="flex-1 rounded-full bg-verde py-3 font-bold hover:bg-verde-dark">

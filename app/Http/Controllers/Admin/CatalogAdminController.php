@@ -102,7 +102,7 @@ class CatalogAdminController extends Controller
 
     public function destroyColor(Color $color): RedirectResponse
     {
-        if ($color->products()->exists()) {
+        if ($color->productColors()->exists() || $color->products()->exists()) {
             return back()->with('error', 'No podés eliminar un color que está en uso por productos.');
         }
 

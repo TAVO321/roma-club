@@ -38,10 +38,10 @@ class Product extends Model
     }
 
     protected $hidden = [
-        'brandRel', 'categoryRel', 'colorRel',
+        'brandRel', 'categoryRel', 'colorRel', 'colorsRel',
     ];
 
-    protected $appends = ['brand', 'category', 'category_icon', 'color', 'image_webp', 'image_large'];
+    protected $appends = ['brand', 'category', 'category_icon', 'color', 'colors', 'image_webp', 'image_large'];
 
     public function cartItems(): HasMany
     {
@@ -78,6 +78,11 @@ class Product extends Model
         return $this->belongsTo(Color::class, 'color_id');
     }
 
+    public function colorsRel(): BelongsToMany
+    {
+        return $this->belongsToMany(Color::class, 'color_product')->withTimestamps();
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class)->withTimestamps();
@@ -101,6 +106,18 @@ class Product extends Model
     protected function getColorAttribute(): ?string
     {
         return $this->colorRel?->name;
+    }
+
+    /**
+     * Todos los colores asignados (nombres), con el principal primero.
+     */
+    protected function getColorsAttribute(): array
+    {
+        return $this->colorsRel
+            ->sortByDesc(fn (Color $color) => $color->id === $this->color_id)
+            ->pluck('name')
+            ->values()
+            ->all();
     }
 
     protected function getImageWebpAttribute(): ?string
