@@ -44,14 +44,22 @@ const emit = defineEmits(['toggleFav']);
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
         </div>
         <div class="p-4">
-            <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+            <p class="hidden items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 md:flex">
                 <span class="shrink-0">Marca:</span>
                 <span class="min-w-0 truncate rounded-full bg-ink px-2.5 py-0.5 font-black tracking-widest text-ivory">{{ product.brand }}</span>
             </p>
-            <p class="mt-1.5 flex items-baseline gap-1 text-sm">
+            <div class="md:hidden">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Marca:</p>
+                <span class="mt-1 inline-block max-w-full rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-black tracking-widest text-ivory">{{ product.brand }}</span>
+            </div>
+            <p class="mt-1.5 hidden items-baseline gap-1 text-sm md:flex">
                 <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo:</span>
                 <span class="min-w-0 flex-1 truncate font-bold" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</span>
             </p>
+            <div class="mt-1.5 md:hidden">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo:</p>
+                <p class="mt-0.5 break-words text-sm font-bold" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</p>
+            </div>
             <div class="mt-1 flex items-center gap-2">
                 <p class="text-sm font-black text-stone-900" :class="unavailable ? 'line-through opacity-70' : ''">{{ money(product.price) }}</p>
                 <p v-if="product.compare_at_price" class="text-xs text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
