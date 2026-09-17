@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { waLink } from '../composables/useWhatsApp';
 import AppIcon from '../Components/AppIcon.vue';
@@ -8,18 +8,31 @@ const page = usePage();
 const user = () => page.props.auth?.user ?? null;
 const cartCount = computed(() => page.props.cart?.count ?? 0);
 const flash = computed(() => page.props.flash ?? {});
+const visibleFlash = ref(null);
 const menuOpen = ref(false);
 
+const FLASH_DURATION = 4000;
 let flashTimer = null;
 
-watch(flash, () => {
-    if (!flash.value.success && !flash.value.error) return;
+watch(flash, (value) => {
+    if (!value?.success && !value?.error) {
+        visibleFlash.value = null;
+
+        return;
+    }
+
+    visibleFlash.value = {
+        message: value.success || value.error,
+        type: value.success ? 'success' : 'error',
+    };
 
     clearTimeout(flashTimer);
     flashTimer = setTimeout(() => {
-        page.props.flash = {};
-    }, 4000);
-});
+        visibleFlash.value = null;
+    }, FLASH_DURATION);
+}, { immediate: true });
+
+onUnmounted(() => clearTimeout(flashTimer));
 
 function logout() {
     router.post(route('logout'));
@@ -97,10 +110,10 @@ function logout() {
         </nav>
 
         <main>
-            <div v-if="flash.success || flash.error" role="status"
+            <div v-if="visibleFlash" role="status"
                  class="fixed right-4 top-20 z-[70] max-w-xs rounded-xl border-2 border-white/20 px-4 py-3 text-sm font-semibold text-ivory shadow-2xl"
-                 :class="flash.success ? 'bg-verde' : 'bg-verde-dark'">
-                <span class="line-clamp-2">{{ flash.success || flash.error }}</span>
+                 :class="visibleFlash.type === 'success' ? 'bg-verde' : 'bg-verde-dark'">
+                <span class="line-clamp-2">{{ visibleFlash.message }}</span>
             </div>
             <slot />
         </main>
