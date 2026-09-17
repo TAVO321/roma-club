@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -50,5 +51,74 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+    }
+
+    public function test_session_lifetime_is_one_hour(): void
+    {
+        $this->assertSame(60, (int) config('session.lifetime'));
+    }
+
+    public function test_remember_me_duration_is_thirty_days(): void
+    {
+        $this->assertSame(43200, (int) config('auth.guards.web.remember'));
+    }
+
+    public function test_remember_checkbox_stores_the_recaller_cookie_and_token(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+            'remember' => true,
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertCookie(Auth::guard('web')->getRecallerName());
+        $this->assertNotNull($user->fresh()->remember_token);
+    }
+
+    public function test_email_is_remembered_when_remember_checkbox_is_used(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+            'remember' => true,
+        ]);
+
+        $response->assertCookie('remember_email', $user->email);
+    }
+
+    public function test_email_cookie_is_forgotten_when_remember_checkbox_is_not_used(): void
+    {
+        $user = User::factory()->create();
+
+        $this->withCookie('remember_email', $user->email)
+            ->post('/login', [
+                'email' => $user->email,
+                'password' => 'password',
+            ])
+            ->assertCookieExpired('remember_email');
+    }
+
+    public function test_login_screen_prefills_the_remembered_email(): void
+    {
+        $user = User::factory()->create();
+
+        $this->withCookie('remember_email', $user->email)
+            ->get('/login')
+            ->assertInertia(fn ($page) => $page
+                ->where('rememberedEmail', $user->email)
+                ->where('rememberMe', true));
+    }
+
+    public function test_login_screen_leaves_remember_unchecked_without_a_remembered_email(): void
+    {
+        $this->get('/login')
+            ->assertInertia(fn ($page) => $page
+                ->where('rememberedEmail', null)
+                ->where('rememberMe', false));
     }
 }

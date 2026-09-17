@@ -8,16 +8,24 @@ import TextInput from '@/Components/TextInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { waLink } from '../../composables/useWhatsApp';
 
-defineProps({
+const props = defineProps({
     status: {
         type: String,
+    },
+    rememberedEmail: {
+        type: String,
+        default: '',
+    },
+    rememberMe: {
+        type: Boolean,
+        default: false,
     },
 });
 
 const form = useForm({
-    email: '',
+    email: props.rememberedEmail ?? '',
     password: '',
-    remember: false,
+    remember: props.rememberMe,
 });
 
 const submit = () => {
