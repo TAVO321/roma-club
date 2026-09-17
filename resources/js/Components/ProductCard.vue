@@ -33,8 +33,14 @@ const emit = defineEmits(['toggleFav']);
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
         </div>
         <div class="p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{{ product.brand }}</p>
-            <p class="mt-0.5 truncate font-bold">{{ product.name }}</p>
+            <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                <span class="shrink-0">Marca:</span>
+                <span class="min-w-0 truncate rounded-full bg-ink px-2.5 py-0.5 font-black tracking-widest text-ivory">{{ product.brand }}</span>
+            </p>
+            <p class="mt-1.5 flex items-baseline gap-1 text-sm">
+                <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo:</span>
+                <span class="min-w-0 flex-1 truncate font-bold">{{ product.name }}</span>
+            </p>
             <div class="mt-1 flex items-center gap-2">
                 <p class="text-sm font-black text-stone-900">{{ money(product.price) }}</p>
                 <p v-if="product.compare_at_price" class="text-xs text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>

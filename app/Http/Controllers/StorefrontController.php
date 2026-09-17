@@ -148,7 +148,7 @@ class StorefrontController extends Controller
     {
         abort_unless($product->active && $product->totalStock() > 0, 404);
 
-        $product->setAppends(['brand', 'category', 'color'])
+        $product->setAppends(['brand', 'category', 'category_icon', 'color'])
             ->load([...self::WITH_BRAND_CATEGORY, 'images']);
 
         ImageOptimizer::primeVariants($product->image, [self::IMG_WEBP, self::IMG_LARGE]);

@@ -25,27 +25,39 @@ const { money } = useMoney();
 
 const galleryItems = computed(() => (props.product?.images ?? []).filter((i) => i.url));
 
-const withIconCategories = computed(() => {
-    const cats = [...(props.product?.categories ?? [])];
-
-    if (props.product?.category_icon) {
-        const main = {
-            id: `main-${props.product.category_id}`,
-            name: props.product.category,
-            icon: props.product.category_icon,
-        };
-        if (!cats.some((c) => c.id === main.id || c.name === main.name)) {
-            cats.unshift(main);
+const categoryChips = computed(() => {
+    const chips = [];
+    const add = (name, icon) => {
+        if (!name) {
+            return;
         }
+
+        const existing = chips.find((c) => c.name === name);
+
+        if (existing) {
+            if (!existing.icon && icon) {
+                existing.icon = icon;
+            }
+
+            return;
+        }
+
+        chips.push({ name, icon: icon ?? null });
+    };
+
+    if (props.product?.category) {
+        add(props.product.category, props.product.category_icon);
     }
 
-    return cats.filter((c) => c.icon);
+    (props.product?.categories ?? []).forEach((c) => add(c.name, c.icon));
+
+    return chips;
 });
 
-const MAX_ICON_CHIPS = 3;
+const MAX_CATEGORY_CHIPS = 3;
 
-const shownIconCategories = computed(() => withIconCategories.value.slice(0, MAX_ICON_CHIPS));
-const hiddenIconCount = computed(() => withIconCategories.value.length - shownIconCategories.value.length);
+const shownCategories = computed(() => categoryChips.value.slice(0, MAX_CATEGORY_CHIPS));
+const hiddenCategoryCount = computed(() => categoryChips.value.length - shownCategories.value.length);
 
 const images = computed(() => {
     if (galleryItems.value.length) {
@@ -393,24 +405,46 @@ function submitReview() {
                 </div>
 
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-widest text-stone-400">{{ product.brand }} · {{ product.category }}</p>
-                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                        <span v-for="c in shownIconCategories" :key="c.id"
-                              class="inline-flex items-center gap-2 rounded-full bg-ivory px-3 py-1 text-sm font-bold text-ink shadow-sm"
-                              :title="c.name">
-                            <span class="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-verde/10 text-verde">
-                                <CategoryIcon :icon="c.icon" class="h-8 w-8 object-cover" size="h-8 w-8" icon-size="h-8 w-8" />
-                            </span>
-                            {{ c.name }}
-                        </span>
-                        <span v-if="hiddenIconCount" class="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-ivory shadow"
-                              :title="withIconCategories.slice(MAX_ICON_CHIPS).map((c) => c.name).join(', ')">
-                            +{{ hiddenIconCount }}
-                        </span>
-                        <span v-if="product.gender" class="rounded-full bg-stone-200 px-2 py-1 text-[10px] font-bold uppercase text-stone-600">{{ product.gender }}</span>
-                        <span v-if="product.color" class="rounded-full bg-stone-200 px-2 py-1 text-[10px] font-bold uppercase text-stone-600">{{ product.color }}</span>
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="w-24 shrink-0 text-xs font-bold uppercase tracking-widest text-stone-400">Marca:</span>
+                            <Link :href="route('products.index', { brand: product.brand })"
+                                  class="inline-flex items-center rounded-full bg-ink px-4 py-1.5 text-sm font-black uppercase tracking-widest text-ivory transition hover:bg-verde-dark">
+                                {{ product.brand }}
+                            </Link>
+                        </div>
+
+                        <div v-if="shownCategories.length" class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="w-24 shrink-0 text-xs font-bold uppercase tracking-widest text-stone-400">Categoría:</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span v-for="c in shownCategories" :key="c.name"
+                                      class="inline-flex items-center gap-1.5 rounded-full bg-ivory px-3 py-1 text-xs font-bold text-ink shadow-sm"
+                                      :title="c.name">
+                                    <span v-if="c.icon" class="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-verde/10 text-verde">
+                                        <CategoryIcon :icon="c.icon" size="h-6 w-6" icon-size="h-6 w-6" />
+                                    </span>
+                                    {{ c.name }}
+                                </span>
+                                <span v-if="hiddenCategoryCount" class="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-ivory shadow"
+                                      :title="categoryChips.slice(MAX_CATEGORY_CHIPS).map((c) => c.name).join(', ')">
+                                    +{{ hiddenCategoryCount }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div v-if="product.gender" class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="w-24 shrink-0 text-xs font-bold uppercase tracking-widest text-stone-400">Género:</span>
+                            <span class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold uppercase text-stone-600 capitalize">{{ product.gender }}</span>
+                        </div>
+
+                        <div v-if="product.color" class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="w-24 shrink-0 text-xs font-bold uppercase tracking-widest text-stone-400">Color:</span>
+                            <span class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold uppercase text-stone-600 capitalize">{{ product.color }}</span>
+                        </div>
                     </div>
-                    <h1 class="mt-1 text-4xl font-black tracking-tight">{{ product.name }}</h1>
+
+                    <p class="mt-5 text-xs font-bold uppercase tracking-widest text-stone-400">Modelo:</p>
+                    <h1 class="mt-0.5 text-4xl font-black tracking-tight">{{ product.name }}</h1>
                     <div class="mt-4 flex items-baseline gap-3">
                         <p class="text-4xl font-black">{{ money(product.price) }}</p>
                         <p v-if="product.compare_at_price" class="text-lg text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
