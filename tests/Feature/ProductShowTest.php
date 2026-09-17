@@ -38,4 +38,24 @@ class ProductShowTest extends TestCase
                 ->where('product.category', 'Trail running')
                 ->where('product.category_icon', '/storage/iconos/trail.jpg'));
     }
+
+    #[Test]
+    public function abre_la_ficha_de_un_producto_sin_imagen(): void
+    {
+        $product = Product::create([
+            'name' => 'Sin foto',
+            'slug' => 'sin-foto-'.uniqid(),
+            'description' => 'Test',
+            'price' => 50,
+            'image' => null,
+            'sizes' => ['40' => 5],
+            'active' => true,
+        ]);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Catalog/Show')
+                ->where('product.image', null));
+    }
 }

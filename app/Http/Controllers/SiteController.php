@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Favorite;
 use App\Models\Product;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -79,6 +80,10 @@ class SiteController extends Controller
             ->whereIn('id', $ids)
             ->get()
             ->keyBy('id');
+
+        // Resolvemos las variantes de todas las imágenes en un solo pool: en
+        // frío, un HEAD en serie por producto demoraba la lista varios segundos.
+        ImageOptimizer::primeVariantsBatch($byId->pluck('image'), [ImageOptimizer::CARD_WIDTH]);
 
         $products = $preserveOrder
             ? collect($ids)->map(fn ($id) => $byId->get($id))->filter()->values()->map($this->cardShape(...))

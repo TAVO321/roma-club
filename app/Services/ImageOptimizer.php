@@ -18,6 +18,9 @@ class ImageOptimizer
     /** Anchos (px) de las variantes que se generan por imagen. */
     public const WIDTHS = [480, 1200];
 
+    /** Ancho de la variante que usan las tarjetas de producto (`image_webp`). */
+    public const CARD_WIDTH = 480;
+
     /** Las URLs se generan únicas por subida, así que son seguras para cache inmutable. */
     public const CACHE_CONTROL = 'public, max-age=31536000, immutable';
 
@@ -144,26 +147,52 @@ class ImageOptimizer
      * round-trip HTTP en vez de un HEAD en serie por ancho. Si la imagen es
      * local o ya está cacheada, no dispara red.
      */
-    public static function primeVariants(string $url, array $widths): void
+    public static function primeVariants(?string $url, array $widths): void
     {
-        $path = static::diskPathFromUrl($url);
+        static::primeVariantsBatch([$url], $widths);
+    }
 
-        if ($path === null || ! Str::startsWith($path, 'productos/')) {
-            return;
-        }
-
-        $origin = static::urlOrigin($url);
-
-        if ($origin === null || $origin === static::urlOrigin(static::baseUrl())) {
-            return;
-        }
-
+    /**
+     * Como primeVariants pero para varias imágenes a la vez: junta todas las
+     * variantes faltantes en un único Http::pool. Pensado para listados
+     * (favoritos, recientes) y evitar un HEAD en serie por producto.
+     *
+     * @param  iterable<string|null>  $urls
+     * @param  array<int, int>  $widths
+     */
+    public static function primeVariantsBatch(iterable $urls, array $widths): void
+    {
         $pending = [];
-        foreach ($widths as $width) {
-            $width = (int) $width;
 
-            if ($width > 0 && ! Cache::has(static::existsCacheKey($path, $width))) {
-                $pending[$width] = $origin.'/'.static::variantPath($path, $width);
+        foreach ($urls as $url) {
+            if (! is_string($url) || $url === '') {
+                continue;
+            }
+
+            $path = static::diskPathFromUrl($url);
+
+            if ($path === null || ! Str::startsWith($path, 'productos/')) {
+                continue;
+            }
+
+            $origin = static::urlOrigin($url);
+
+            if ($origin === null || $origin === static::urlOrigin(static::baseUrl())) {
+                continue;
+            }
+
+            foreach ($widths as $width) {
+                $width = (int) $width;
+
+                if ($width < 1 || Cache::has(static::existsCacheKey($path, $width))) {
+                    continue;
+                }
+
+                $pending[$path.'.'.$width] = [
+                    'path' => $path,
+                    'width' => $width,
+                    'url' => $origin.'/'.static::variantPath($path, $width),
+                ];
             }
         }
 
@@ -172,16 +201,16 @@ class ImageOptimizer
         }
 
         $responses = Http::pool(fn (Pool $pool) => array_map(
-            fn (string $variantUrl) => $pool->head($variantUrl),
+            fn (array $item) => $pool->head($item['url']),
             array_values($pending),
         ));
 
         $i = 0;
-        foreach (array_keys($pending) as $width) {
+        foreach ($pending as $item) {
             $response = $responses[$i] ?? null;
 
             Cache::forever(
-                static::existsCacheKey($path, $width),
+                static::existsCacheKey($item['path'], $item['width']),
                 $response instanceof Response ? $response->successful() : false,
             );
 

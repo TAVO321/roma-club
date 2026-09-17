@@ -12,8 +12,17 @@ const loading = ref(true);
 const empty = ref(false);
 const isUser = () => Boolean(usePage().props.auth?.user);
 
+let loadedKey = null;
+
 async function load() {
     const ids = favorites.value;
+    const key = ids.join(',');
+
+    if (key === loadedKey) {
+        return;
+    }
+    loadedKey = key;
+
     if (!ids.length) {
         products.value = [];
         empty.value = true;
@@ -23,7 +32,7 @@ async function load() {
     loading.value = true;
     empty.value = false;
     try {
-        const res = await fetch('/api/favoritos?ids=' + encodeURIComponent(ids.join(',')));
+        const res = await fetch('/api/favoritos?ids=' + encodeURIComponent(key));
         const data = await res.json();
         products.value = data.products ?? [];
         empty.value = products.value.length === 0;
@@ -42,7 +51,7 @@ function scheduleLoad() {
     debounceTimer = setTimeout(load, 300);
 }
 
-onMounted(scheduleLoad);
+onMounted(load);
 onBeforeUnmount(() => clearTimeout(debounceTimer));
 
 watch(favorites, scheduleLoad, { deep: true });

@@ -159,6 +159,40 @@ class ImageOptimizerTest extends TestCase
         $this->assertSame($url, $product->image_large);
     }
 
+    public function test_prime_variants_batch_resuelve_varias_imagenes_y_deja_la_cache_caliente(): void
+    {
+        $urls = [
+            'https://fls-bucket.laravel.cloud/productos/a.jpg',
+            'https://fls-bucket.laravel.cloud/productos/b.jpg',
+        ];
+
+        Http::fake([
+            'fls-bucket.laravel.cloud/*' => Http::response(''),
+        ]);
+
+        ImageOptimizer::primeVariantsBatch($urls, [480]);
+
+        Http::assertSentCount(2);
+
+        // Con la caché ya caliente, resolver la URL no dispara otro HEAD.
+        $this->assertStringEndsWith('-480w.webp', ImageOptimizer::variantUrl($urls[0], 480));
+        $this->assertStringEndsWith('-480w.webp', ImageOptimizer::variantUrl($urls[1], 480));
+
+        Http::assertSentCount(2);
+    }
+
+    public function test_prime_variants_batch_ignora_urls_locales_o_invalidas_sin_disparar_red(): void
+    {
+        Storage::fake('public');
+        Http::fake();
+
+        $local = rtrim((string) Storage::disk('public')->url(''), '/').'/productos/local.jpg';
+
+        ImageOptimizer::primeVariantsBatch([$local, null, ''], [480]);
+
+        Http::assertNothingSent();
+    }
+
     private function magickAvailable(): bool
     {
         exec('command -v magick 2>/dev/null', $output, $exit);
