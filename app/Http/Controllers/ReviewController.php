@@ -14,18 +14,6 @@ class ReviewController extends Controller
     {
         abort_unless($product->active, 404);
 
-        $purchased = $request->user()->orders()
-            ->whereHas('items', fn ($q) => $q->where('product_id', $product->id))
-            ->whereIn('status', [
-                Order::STATUS_APARTADO,
-                Order::STATUS_CONFIRMADO,
-                Order::STATUS_ENVIADO,
-                Order::STATUS_ENTREGADO,
-            ])
-            ->exists();
-
-        abort_unless($purchased, 403, 'Necesitás tener este artículo en un apartado o compra para reseñarlo.');
-
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'string', 'max:1000'],
@@ -40,11 +28,22 @@ class ReviewController extends Controller
                 ->with('error', 'Ya reseñaste este artículo.');
         }
 
+        $verified = $request->user()->orders()
+            ->whereHas('items', fn ($q) => $q->where('product_id', $product->id))
+            ->whereIn('status', [
+                Order::STATUS_APARTADO,
+                Order::STATUS_CONFIRMADO,
+                Order::STATUS_ENVIADO,
+                Order::STATUS_ENTREGADO,
+            ])
+            ->exists();
+
         Review::create([
             'product_id' => $product->id,
             'user_id' => $request->user()->id,
             'rating' => $data['rating'],
             'comment' => $data['comment'] ?? null,
+            'verified' => $verified,
         ]);
 
         return redirect()->route('products.show', $product)

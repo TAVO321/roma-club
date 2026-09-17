@@ -11,7 +11,7 @@ class Review extends Model
     use HasFactory;
 
     protected $fillable = [
-        'product_id', 'user_id', 'rating', 'comment', 'approved',
+        'product_id', 'user_id', 'rating', 'comment', 'approved', 'verified',
     ];
 
     protected function casts(): array
@@ -19,6 +19,7 @@ class Review extends Model
         return [
             'rating' => 'integer',
             'approved' => 'boolean',
+            'verified' => 'boolean',
         ];
     }
 

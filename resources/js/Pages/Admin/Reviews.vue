@@ -55,7 +55,10 @@ function fmt(d) {
             <div v-for="r in reviews.data" :key="r.id" class="rounded-2xl border border-stone-200 bg-ivory p-5">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="font-semibold">{{ r.user?.name ?? 'Usuario' }}</p>
+                        <p class="flex items-center gap-2 font-semibold">
+                            {{ r.user?.name ?? 'Usuario' }}
+                            <span v-if="r.verified" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Compra verificada</span>
+                        </p>
                         <a :href="route('products.show', r.product?.slug)" target="_blank" class="text-xs text-stone-500 hover:text-verde">{{ r.product?.name }}</a>
                         <p class="mt-1 text-amber-400">{{ stars(r.rating) }}</p>
                     </div>

@@ -515,7 +515,10 @@ function submitReview() {
                     <div v-if="reviews.length" class="mt-4 space-y-3">
                         <div v-for="r in reviews" :key="r.id" class="rounded-2xl border border-stone-200 bg-ivory p-4 shadow-sm">
                             <div class="flex items-center justify-between">
-                                <p class="text-sm font-bold text-stone-900">{{ r.user?.name }}</p>
+                                <p class="flex items-center gap-2 text-sm font-bold text-stone-900">
+                                    {{ r.user?.name }}
+                                    <span v-if="r.verified" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Compra verificada</span>
+                                </p>
                                 <p class="text-sm text-amber-500">{{ stars(r.rating) }}</p>
                             </div>
                             <p v-if="r.comment" class="mt-2 break-words text-sm text-stone-600">{{ r.comment }}</p>

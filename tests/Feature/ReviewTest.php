@@ -68,19 +68,27 @@ class ReviewTest extends TestCase
             'rating' => 5,
             'comment' => 'Excelente calidad',
             'approved' => false,
+            'verified' => true,
         ]);
     }
 
     #[Test]
-    public function no_se_puede_reseñar_un_producto_que_no_se_compro(): void
+    public function cualquier_usuario_logueado_puede_resenar_sin_haber_comprado(): void
     {
         $product = $this->makeProduct();
         $user = User::factory()->create();
 
-        $this->actingAs($user)->post(route('reviews.store', $product), ['rating' => 5])
-            ->assertForbidden();
+        $this->actingAs($user)->post(route('reviews.store', $product), [
+            'rating' => 4,
+            'comment' => 'Me la recomendaron',
+        ])->assertRedirect();
 
-        $this->assertDatabaseMissing('reviews', ['product_id' => $product->id]);
+        $this->assertDatabaseHas('reviews', [
+            'product_id' => $product->id,
+            'user_id' => $user->id,
+            'rating' => 4,
+            'verified' => false,
+        ]);
     }
 
     #[Test]
