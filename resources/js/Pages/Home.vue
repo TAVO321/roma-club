@@ -15,7 +15,7 @@ const recentProducts = ref([]);
 onMounted(async () => {
     try {
         const raw = localStorage.getItem('roma_recent');
-        const ids = (raw ? JSON.parse(raw) : []).filter(Number).slice(0, 8);
+        const ids = (raw ? JSON.parse(raw) : []).filter(Number).slice(0, 4);
         if (ids.length) {
             const res = await fetch('/api/recientes?ids=' + encodeURIComponent(ids.join(',')));
             const data = await res.json();

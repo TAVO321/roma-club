@@ -20,7 +20,7 @@ class StorefrontController extends Controller
 
     public const FILTERS_CACHE_KEY = 'catalog.filters.v5';
 
-    public const HOME_CACHE_KEY = 'catalog.home.v5';
+    public const HOME_CACHE_KEY = 'catalog.home.v6';
 
     private const HOME_CACHE_TTL = 600;
 
@@ -73,8 +73,8 @@ class StorefrontController extends Controller
             function (): array {
                 return [
                     'featured' => Product::available()->with(self::WITH_BRAND_CATEGORY)->where('featured', true)
-                        ->orderBy('id')->take(8)->get()->toArray(),
-                    'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(8)->get()->toArray(),
+                        ->orderBy('id')->take(4)->get()->toArray(),
+                    'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(4)->get()->toArray(),
                     'stats' => [
                         'products' => Product::available()->count(),
                         'brands' => Product::available()->distinct('brand_id')->count('brand_id'),

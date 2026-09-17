@@ -35,12 +35,35 @@ class HomeCacheTest extends TestCase
                 ->component('Home')
                 ->where('stats.products', 1));
 
-        $this->assertTrue(Cache::has('catalog.home.v5'));
+        $this->assertTrue(Cache::has('catalog.home.v6'));
 
         $this->makeProduct(['41' => 1]);
 
         $this->get(route('home'))
             ->assertInertia(fn ($page) => $page
                 ->where('stats.products', 2));
+    }
+
+    #[Test]
+    public function limita_destacados_y_novedades_a_cuatro_productos(): void
+    {
+        Cache::flush();
+
+        foreach (range(1, 5) as $i) {
+            Product::create([
+                'name' => "Artículo {$i}",
+                'slug' => 'producto-'.$i.'-'.uniqid(),
+                'price' => 50,
+                'sizes' => ['40' => 1],
+                'active' => true,
+                'featured' => true,
+            ]);
+        }
+
+        $this->get(route('home'))
+            ->assertInertia(fn ($page) => $page
+                ->component('Home')
+                ->has('featured', 4)
+                ->has('latest', 4));
     }
 }
