@@ -89,11 +89,11 @@ const props = defineProps({
                 </section>
 
                 <section>
-                    <h2 class="mb-3 text-lg font-bold">Productos en stock 0</h2>
-                    <div class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-ivory">
+                    <h2 class="mb-3 text-lg font-bold text-red-700">Productos en stock 0</h2>
+                    <div class="divide-y divide-red-100 rounded-2xl border border-red-200 bg-red-50/40">
                         <div v-for="p in outOfStock" :key="p.id" class="flex items-center justify-between gap-2 p-3 text-sm">
                             <p class="min-w-0 truncate font-semibold">{{ p.name }}</p>
-                            <span class="whitespace-nowrap rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-500">Sin stock</span>
+                            <span class="whitespace-nowrap rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-ivory">Sin stock</span>
                         </div>
                         <p v-if="!outOfStock.length" class="p-4 text-sm text-stone-500">No hay productos agotados.</p>
                     </div>

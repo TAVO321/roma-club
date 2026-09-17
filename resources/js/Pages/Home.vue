@@ -99,15 +99,28 @@ onMounted(async () => {
             </div>
         </section>
 
-        <section v-if="unavailable.length" class="bg-ivory py-14">
+        <section class="bg-ivory py-14">
             <div class="mx-auto max-w-7xl px-4">
-                <div class="mb-6">
-                    <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Sin stock</p>
-                    <h2 class="text-3xl font-black tracking-tight">Agotados y apartados</h2>
-                    <p class="mt-1 text-sm text-stone-500">Estos artículos ya no tienen unidades disponibles. Escribinos y te avisamos si vuelven.</p>
+                <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-700">
+                            <span class="inline-block h-2 w-2 rounded-full bg-red-600"></span>
+                            <span class="rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-black tracking-widest text-ivory">Sin stock</span>
+                        </p>
+                        <h2 class="mt-2 text-3xl font-black tracking-tight">Agotados y apartados</h2>
+                        <p class="mt-1 text-sm text-stone-500">Estos artículos ya no tienen unidades disponibles. Escribinos y te avisamos si vuelven.</p>
+                    </div>
+                    <Link :href="route('products.index')" class="text-sm font-semibold text-red-700 underline-offset-4 hover:underline">Ver catálogo →</Link>
                 </div>
-                <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+
+                <div v-if="unavailable.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
                     <ProductCard v-for="p in unavailable" :key="p.id" :product="p" :state="p.state" badges="minimal" />
+                </div>
+
+                <div v-else class="rounded-2xl border border-dashed border-stone-300 bg-bone/60 px-6 py-12 text-center">
+                    <p class="text-2xl font-black tracking-tight text-stone-600">Todo en stock</p>
+                    <p class="mx-auto mt-1 max-w-md text-sm text-stone-500">No hay artículos agotados ni apartados en este momento. Mirá el catálogo completo.</p>
+                    <Link :href="route('products.index')" class="mt-5 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-verde-dark">Ver catálogo</Link>
                 </div>
             </div>
         </section>

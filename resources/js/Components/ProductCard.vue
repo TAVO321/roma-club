@@ -39,7 +39,9 @@ const emit = defineEmits(['toggleFav']);
           class="content-visibility-auto group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
-            <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-60 grayscale' : ''" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
+            <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-70' : ''" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
+            <img v-if="unavailable" src="/stamps/agotado.png" alt="Agotado"
+                 class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
         </div>
         <div class="p-4">
             <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
