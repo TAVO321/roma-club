@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\ReviewAdminController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CustomerCouponController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
@@ -45,6 +46,10 @@ Route::prefix('apartados')->name('orders.')->middleware('auth')->group(function 
     Route::post('/', [OrderController::class, 'createApartado'])->name('create');
     Route::get('/{order}', [OrderController::class, 'show'])->name('show');
     Route::delete('/{order}', [OrderController::class, 'cancel'])->name('cancel');
+});
+
+Route::prefix('mis-cupones')->name('my-coupons.')->middleware('auth')->group(function () {
+    Route::get('/', [CustomerCouponController::class, 'index'])->name('index');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {

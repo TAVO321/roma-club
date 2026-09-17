@@ -175,13 +175,19 @@ class CartService
             return [false, 'El cupón no está vigente.'];
         }
 
+        $user = $this->request->user();
+
+        if (! $coupon->isAvailableFor($user)) {
+            return [false, 'Este cupón es solo para clientes seleccionados.'];
+        }
+
         $subtotal = $this->subtotal();
 
         if ($coupon->min_total > 0 && $subtotal < $coupon->min_total) {
             return [false, "El cupón requiere un mínimo de \${$coupon->min_total}."];
         }
 
-        if ($user = $this->request->user()) {
+        if ($user) {
             $usesByUser = Order::where('user_id', $user->id)
                 ->where('coupon_id', $coupon->id)
                 ->count();

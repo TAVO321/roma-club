@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,15 +15,29 @@ class CouponController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = Coupon::query();
+        $query = Coupon::withCount('users');
 
         if ($search = $request->input('search')) {
             $query->where('code', 'like', "%{$search}%");
         }
 
         return Inertia::render('Admin/Coupons', [
-            'coupons' => $query->latest()->paginate(12)->withQueryString(),
+            'coupons' => $query
+                ->latest()
+                ->paginate(12)
+                ->withQueryString()
+                ->through(fn (Coupon $coupon) => [
+                    ...$coupon->only([
+                        'id', 'code', 'type', 'value', 'min_total', 'max_uses',
+                        'used_count', 'per_user', 'active', 'expires_at',
+                    ]),
+                    'users_count' => $coupon->users_count,
+                    'user_ids' => $coupon->users()->pluck('user_id')->all(),
+                ]),
             'filters' => $request->only(['search']),
+            'users' => User::where('role', 'cliente')
+                ->orderBy('name')
+                ->get(['id', 'name', 'email']),
         ]);
     }
 
@@ -31,7 +46,8 @@ class CouponController extends Controller
         $data = $this->normalized($request);
         $data['code'] = Str::upper(str_replace(' ', '', $data['code']));
 
-        Coupon::create($data);
+        $coupon = Coupon::create($data);
+        $coupon->users()->sync($this->userIds($request));
 
         return back()->with('success', "Cupón «{$data['code']}» creado.");
     }
@@ -39,6 +55,7 @@ class CouponController extends Controller
     public function update(Request $request, Coupon $coupon): RedirectResponse
     {
         $coupon->update($this->normalized($request));
+        $coupon->users()->sync($this->userIds($request));
 
         return back()->with('success', "Cupón «{$coupon->code}» actualizado.");
     }
@@ -68,9 +85,16 @@ class CouponController extends Controller
             'per_user' => ['nullable', 'integer', 'min:1'],
             'active' => ['nullable', 'boolean'],
             'expires_at' => ['nullable', 'date'],
+            'user_ids' => ['nullable', 'array'],
+            'user_ids.*' => ['integer', 'exists:users,id'],
         ], [
             'code.regex' => 'El código solo admite letras, números, espacios, guiones y guiones bajos.',
         ]);
+    }
+
+    private function userIds(Request $request): array
+    {
+        return array_map('intval', $request->input('user_ids', []));
     }
 
     private function normalized(Request $request): array

@@ -54,9 +54,16 @@ function intercambio(o) {
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="rounded-full px-3 py-1 text-xs font-bold" :class="statusClass(o.status)">{{ statusEs(o.status) }}</span>
-                            <span class="font-black">{{ money(o.total) }}</span>
+                            <div class="text-right">
+                                <p v-if="o.discount > 0" class="text-xs text-stone-400 line-through">{{ money(Number(o.total) + Number(o.discount)) }}</p>
+                                <p class="font-black" :class="o.discount > 0 ? 'text-emerald-600' : ''">{{ money(o.total) }}</p>
+                            </div>
                         </div>
                     </div>
+
+                    <p v-if="o.coupon_code" class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-bone px-3 py-1 text-xs font-semibold text-stone-600">
+                        <span class="text-verde">✓</span> Cupón {{ o.coupon_code }} aplicado (−{{ money(o.discount) }})
+                    </p>
 
                     <div class="mt-3 flex flex-wrap gap-3">
                         <div v-for="it in o.items" :key="it.id" class="flex items-center gap-3 rounded-xl border border-stone-200 p-2 pr-4">

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Coupon extends Model
@@ -31,6 +32,52 @@ class Coupon extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    /**
+     * Cupón público: disponible para todos. Si tiene usuarios asignados es
+     * de acceso restringido a esos usuarios.
+     */
+    public function isPublic(): bool
+    {
+        return $this->users()->count() === 0;
+    }
+
+    public function isAvailableFor(?User $user): bool
+    {
+        if ($this->isPublic()) {
+            return true;
+        }
+
+        return $user !== null && $this->users()->whereKey($user->id)->exists();
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('active', true);
+    }
+
+    public function scopeNotExpired($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    public function scopeAvailableFor($query, ?User $user)
+    {
+        $query->where(function ($q) use ($user) {
+            $q->whereDoesntHave('users');
+
+            if ($user !== null) {
+                $q->orWhereHas('users', fn ($uq) => $uq->whereKey($user->id));
+            }
+        });
+
+        return $query;
     }
 
     public function isValid(): bool

@@ -25,6 +25,7 @@ function cancelConfirm() {
 const props = defineProps({
     coupons: Object,
     filters: Object,
+    users: Array,
 });
 
 const form = ref({
@@ -37,14 +38,30 @@ const form = ref({
     expires_at: '',
     active: true,
 });
+const formAudience = ref('all');
+const formUserIds = ref([]);
 const editing = ref(null);
 const editForm = ref({});
+const editAudience = ref('all');
+const editUserIds = ref([]);
+const usersOpen = ref(false);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+const userName = (id) => props.users.find((u) => u.id === id)?.name ?? `#${id}`;
+
+function payload() {
+    return {
+        ...form.value,
+        user_ids: formAudience.value === 'all' ? [] : formUserIds.value,
+    };
+}
+
 function create() {
-    router.post(route('admin.coupons.store'), form.value, { preserveScroll: true });
+    router.post(route('admin.coupons.store'), payload(), { preserveScroll: true });
     form.value = { code: '', type: 'percent', value: '', min_total: '', max_uses: '', per_user: '', expires_at: '', active: true };
+    formAudience.value = 'all';
+    formUserIds.value = [];
 }
 
 function startEdit(c) {
@@ -59,10 +76,19 @@ function startEdit(c) {
         expires_at: c.expires_at ? c.expires_at.slice(0, 10) : '',
         active: c.active,
     };
+    editAudience.value = c.user_ids.length ? 'users' : 'all';
+    editUserIds.value = [...c.user_ids];
+}
+
+function editPayload() {
+    return {
+        ...editForm.value,
+        user_ids: editAudience.value === 'all' ? [] : editUserIds.value,
+    };
 }
 
 function save() {
-    router.patch(route('admin.coupons.update', editing.value), editForm.value, { preserveScroll: true });
+    router.patch(route('admin.coupons.update', editing.value), editPayload(), { preserveScroll: true });
     editing.value = null;
 }
 
@@ -136,6 +162,41 @@ function formatExpiry(c) {
                 <div class="flex flex-col justify-end">
                     <button class="rounded-xl bg-verde py-2.5 font-bold text-ivory hover:bg-verde-dark">Crear cupón</button>
                 </div>
+
+                <div class="md:col-span-2">
+                    <label class="text-xs font-semibold uppercase tracking-wide text-stone-500">Publicar a</label>
+                    <div class="mt-1 flex gap-2">
+                        <button type="button" @click="formAudience = 'all'; formUserIds = []"
+                                :class="formAudience === 'all' ? 'bg-ink text-ivory' : 'bg-stone-100 text-stone-600'"
+                                class="flex-1 rounded-xl px-3 py-2 text-sm font-bold">Todos los clientes</button>
+                        <button type="button" @click="formAudience = 'users'"
+                                :class="formAudience === 'users' ? 'bg-ink text-ivory' : 'bg-stone-100 text-stone-600'"
+                                class="flex-1 rounded-xl px-3 py-2 text-sm font-bold">Solo seleccionados</button>
+                    </div>
+                </div>
+                <div v-if="formAudience === 'users'" class="relative md:col-span-2">
+                    <label class="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                        Clientes ({{ formUserIds.length }} seleccionados)
+                    </label>
+                    <button type="button" @click="usersOpen = !usersOpen"
+                            class="mt-1 flex w-full items-center justify-between gap-2 rounded-xl border border-stone-300 bg-ivory px-3 py-2 text-left text-stone-900">
+                        <span v-if="formUserIds.length" class="flex flex-wrap items-center gap-1.5">
+                            <span v-for="id in formUserIds" :key="id" class="inline-flex items-center rounded-full bg-bone px-2 py-0.5 text-xs">{{ userName(id) }}</span>
+                        </span>
+                        <span v-else class="text-stone-400">Elegí uno o más clientes…</span>
+                        <span class="shrink-0 text-xs text-stone-400">{{ usersOpen ? '▲' : '▼' }}</span>
+                    </button>
+                    <div v-if="usersOpen" class="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-stone-200 bg-white p-2 shadow-lg">
+                        <label v-for="u in users" :key="u.id"
+                               class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-bone">
+                            <input v-model="formUserIds" type="checkbox" :value="u.id"
+                                   class="rounded border-stone-300 text-verde focus:ring-verde" />
+                            <span>{{ u.name }}</span>
+                            <span class="ml-auto text-xs text-stone-400">{{ u.email }}</span>
+                        </label>
+                        <p v-if="!users.length" class="px-2 py-1 text-sm text-stone-400">No hay clientes registrados.</p>
+                    </div>
+                </div>
             </form>
 
             <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -160,6 +221,32 @@ function formatExpiry(c) {
                                 <input v-model="editForm.active" type="checkbox" /> Activo
                             </label>
                         </div>
+                        <div class="flex gap-2">
+                            <button type="button" @click="editAudience = 'all'; editUserIds = []"
+                                    :class="editAudience === 'all' ? 'bg-ink text-ivory' : 'bg-stone-100 text-stone-600'"
+                                    class="flex-1 rounded-lg py-1.5 text-xs font-bold">Para todos</button>
+                            <button type="button" @click="editAudience = 'users'"
+                                    :class="editAudience === 'users' ? 'bg-ink text-ivory' : 'bg-stone-100 text-stone-600'"
+                                    class="flex-1 rounded-lg py-1.5 text-xs font-bold">Solo seleccionados</button>
+                        </div>
+                        <div v-if="editAudience === 'users'" class="relative">
+                            <button type="button" @click="usersOpen = !usersOpen"
+                                    class="flex w-full items-center justify-between gap-2 rounded-lg border border-stone-300 bg-ivory px-2 py-1.5 text-left text-xs">
+                                <span v-if="editUserIds.length" class="flex flex-wrap gap-1">
+                                    <span v-for="id in editUserIds" :key="id" class="rounded-full bg-bone px-2 py-0.5">{{ userName(id) }}</span>
+                                </span>
+                                <span v-else class="text-stone-400">Elegí clientes… ({{ editUserIds.length }})</span>
+                                <span class="text-stone-400">{{ usersOpen ? '▲' : '▼' }}</span>
+                            </button>
+                            <div v-if="usersOpen" class="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-stone-200 bg-white p-2 shadow-lg">
+                                <label v-for="u in users" :key="u.id"
+                                       class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-bone">
+                                    <input v-model="editUserIds" type="checkbox" :value="u.id"
+                                           class="rounded border-stone-300 text-verde focus:ring-verde" />
+                                    <span>{{ u.name }}</span>
+                                </label>
+                            </div>
+                        </div>
                         <div class="flex gap-2 pt-1">
                             <button @click="save" class="flex-1 rounded-lg bg-emerald-600 py-1.5 text-xs font-bold hover:bg-emerald-500">Guardar</button>
                             <button @click="editing = null" class="flex-1 rounded-lg bg-stone-200 py-1.5 text-xs hover:bg-stone-600">Cancelar</button>
@@ -180,6 +267,11 @@ function formatExpiry(c) {
                                 {{ c.active ? 'Activo' : 'Pausado' }}
                             </button>
                         </div>
+
+                        <p class="mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-bold"
+                           :class="c.users_count ? 'bg-violet-100 text-violet-700' : 'bg-stone-100 text-stone-500'">
+                            {{ c.users_count ? `Solo ${c.users_count} ${c.users_count === 1 ? 'cliente' : 'clientes'} seleccionado${c.users_count === 1 ? '' : 's'}` : 'Todos los clientes' }}
+                        </p>
 
                         <dl class="mt-4 space-y-1 text-xs text-stone-500">
                             <div class="flex justify-between">

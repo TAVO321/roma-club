@@ -55,7 +55,10 @@ function logout() {
                         <Link :href="route('talles')" prefetch class="text-ivory/70 transition hover:text-ivory">Guía de tallas</Link>
                         <Link :href="route('ayuda')" prefetch class="text-ivory/70 transition hover:text-ivory">Ayuda</Link>
                         <Link v-if="user()?.role === 'admin'" :href="route('admin.dashboard')" class="rounded-full bg-verde px-4 py-1.5 font-bold text-ink hover:bg-verde-dark">Panel Admin</Link>
-                        <Link v-else-if="user()" :href="route('orders.mine')" class="text-ivory/70 transition hover:text-ivory">Mis apartados</Link>
+                        <template v-else-if="user()">
+                            <Link :href="route('orders.mine')" class="text-ivory/70 transition hover:text-ivory">Mis apartados</Link>
+                            <Link :href="route('my-coupons.index')" class="text-ivory/70 transition hover:text-ivory">Mis cupones</Link>
+                        </template>
                     </div>
                 </div>
 
@@ -98,6 +101,7 @@ function logout() {
                     <p class="px-3 pb-1 text-sm font-semibold text-ivory">{{ user().name }}</p>
                     <Link v-if="user().role === 'admin'" :href="route('admin.dashboard')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-verde hover:bg-verde/10">Panel Admin</Link>
                     <Link v-else :href="route('orders.mine')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis apartados</Link>
+                    <Link v-if="user().role !== 'admin'" :href="route('my-coupons.index')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis cupones</Link>
                     <Link :href="route('favorites')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis favoritos</Link>
                     <button @click="logout" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ivory/70 hover:bg-ivory/10 hover:text-verde">Salir</button>
                 </div>
