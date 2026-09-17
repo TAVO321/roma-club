@@ -98,7 +98,7 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                         <option value="name">Nombre</option>
                     </select>
                     <button @click="dir = dir === 'asc' ? 'desc' : 'asc'; apply()" class="rounded-full border border-stone-300 px-3 py-0.5 text-sm hover:bg-stone-100">{{ dirLabel() }}</button>
-                    <button v-if="search || brand || category || gender || color || size" @click="clear" class="rounded-full border border-stone-300 px-3 py-0.5 text-sm hover:bg-stone-100">Limpiar</button>
+                    <button v-if="search || brand || category || gender || color || size || sort !== 'latest' || dir !== 'desc'" @click="clear" class="rounded-full border border-stone-300 px-3 py-0.5 text-sm hover:bg-stone-100">Limpiar</button>
                 </div>
             </div>
 
