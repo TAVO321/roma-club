@@ -14,6 +14,7 @@ use App\Services\ApartadoService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -83,6 +84,7 @@ class AdminController extends Controller
         return Inertia::render('Admin/Orders', [
             'orders' => $query->latest()->paginate(10)->withQueryString(),
             'filters' => $request->only(['search', 'status']),
+            'overdue' => app(ApartadoService::class)->overdueSummary(),
         ]);
     }
 
@@ -90,12 +92,19 @@ class AdminController extends Controller
     {
         $status = $request->validate(['status' => ['required', 'in:'.implode(',', Order::STATUSES)]])['status'];
 
-        if ($order->isActiveApartado() && in_array($status, Order::LOST_STATUSES, true)) {
-            $order->load('items.product');
-            app(ApartadoService::class)->releaseStock($order);
-        }
+        DB::transaction(function () use ($order, $status): void {
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();
 
-        $order->update(['status' => $status]);
+            if (! $locked) {
+                return;
+            }
+
+            if ($locked->isActiveApartado() && in_array($status, Order::LOST_STATUSES, true)) {
+                app(ApartadoService::class)->releaseStock($locked);
+            }
+
+            $locked->update(['status' => $status]);
+        });
 
         return back()->with('success', "Apartado marcado como «{$status}».");
     }

@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
@@ -8,7 +8,7 @@ import Pagination from '../../Components/Pagination.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 import { STATUS_ES, statusClass, statusEs } from '../../utils/orderStatuses';
 
-const props = defineProps({ orders: Object, filters: Object });
+const props = defineProps({ orders: Object, filters: Object, overdue: Object });
 
 const { money } = useMoney();
 
@@ -35,7 +35,25 @@ function renew(o) {
 
 const expireOpen = ref(false);
 
+const overdueCount = computed(() => props.overdue?.orders ?? 0);
+const overdueUnits = computed(() => props.overdue?.units ?? 0);
+
+const expireMessage = computed(() => {
+    if (!overdueCount.value) {
+        return 'No hay apartados vencidos para expirar.';
+    }
+
+    const orders = overdueCount.value === 1 ? '1 apartado vencido' : `${overdueCount.value} apartados vencidos`;
+    const units = overdueUnits.value === 1 ? '1 unidad' : `${overdueUnits.value} unidades`;
+
+    return `Hay ${orders} (${units} de stock a liberar). ¿Expirar todos?`;
+});
+
 function expireAll() {
+    if (!overdueCount.value) {
+        return;
+    }
+
     expireOpen.value = true;
 }
 
@@ -60,9 +78,9 @@ function isApartado(o) { return o.status === 'apartado'; }
                     <option value="">Todos los estados</option>
                     <option v-for="(label, key) in STATUS_ES" :key="key" :value="key">{{ label }}</option>
                 </select>
-                <button @click="expireAll" type="button"
-                        class="rounded-full border border-amber-600/50 px-4 py-2 text-sm font-semibold text-amber-400 hover:bg-amber-600/10">
-                    Expirar vencidos
+                <button @click="expireAll" type="button" :disabled="!overdueCount"
+                        class="rounded-full border border-amber-600/50 px-4 py-2 text-sm font-semibold text-amber-400 hover:bg-amber-600/10 disabled:cursor-not-allowed disabled:opacity-40">
+                    Expirar vencidos<span v-if="overdueCount"> ({{ overdueCount }})</span>
                 </button>
                 <a :href="route('admin.export.orders')" class="ml-auto rounded-full border border-emerald-600/50 px-4 py-2 text-sm font-semibold text-emerald-600 hover:bg-emerald-600/10">
                     Exportar CSV
@@ -137,7 +155,7 @@ function isApartado(o) { return o.status === 'apartado'; }
                 :navigate="(url) => router.get(url)"
             />
 
-            <ConfirmDialog :open="expireOpen" title="Expirar vencidos" :message="'¿Expirar todos los apartados vencidos?'"
+            <ConfirmDialog :open="expireOpen" title="Expirar vencidos" :message="expireMessage"
                            confirm-text="Aceptar" @confirm="runExpire" @cancel="expireOpen = false" />
         </div>
     </StoreLayout>

@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\ApartadoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -105,5 +106,65 @@ class ApartadoExpirationTest extends TestCase
         $renewed = app(ApartadoService::class)->renew($order, 2);
 
         $this->assertFalse($renewed);
+    }
+
+    #[Test]
+    public function expirar_dos_veces_no_duplica_el_stock_liberado(): void
+    {
+        $product = $this->makeProduct(5);
+        $this->makeApartado($product, now()->subHour());
+        $service = app(ApartadoService::class);
+
+        $this->assertSame(1, $service->expireOverdue());
+        $this->assertSame(5, $product->fresh()->stockFor('40'));
+
+        $this->assertSame(0, $service->expireOverdue());
+        $this->assertSame(5, $product->fresh()->stockFor('40'));
+    }
+
+    #[Test]
+    public function expirar_dos_apartados_del_mismo_producto_libera_todo_el_stock(): void
+    {
+        $product = $this->makeProduct(5);
+        $this->makeApartado($product, now()->subHour());
+        $this->makeApartado($product->fresh(), now()->subHour());
+
+        $this->assertSame(2, app(ApartadoService::class)->expireOverdue());
+        $this->assertSame(5, $product->fresh()->stockFor('40'));
+    }
+
+    #[Test]
+    public function devuelve_el_stock_aunque_la_medida_ya_no_exista_y_lo_registra(): void
+    {
+        Log::spy();
+
+        $product = $this->makeProduct(5);
+        $this->makeApartado($product, now()->subHour());
+
+        // Mientras el apartado sigue activo, el admin elimina la medida retenida.
+        $product->update(['sizes' => ['41' => 5]]);
+
+        $expired = app(ApartadoService::class)->expireOverdue();
+
+        $this->assertSame(1, $expired);
+        $this->assertSame(1, $product->fresh()->stockFor('40'));
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    #[Test]
+    public function cancelar_un_apartado_ya_expirado_no_vuelve_a_liberar_stock(): void
+    {
+        $product = $this->makeProduct(5);
+        $order = $this->makeApartado($product, now()->subHour());
+
+        app(ApartadoService::class)->expireOverdue();
+        $this->assertSame(5, $product->fresh()->stockFor('40'));
+
+        $this->actingAs($order->user)
+            ->delete(route('orders.cancel', $order))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame(5, $product->fresh()->stockFor('40'));
     }
 }

@@ -157,14 +157,22 @@ class OrderController extends Controller
     {
         abort_unless($order->user_id === auth()->id(), 403);
 
-        if (! $order->isActiveApartado()) {
+        $cancelled = DB::transaction(function () use ($order): bool {
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();
+
+            if (! $locked || ! $locked->isActiveApartado()) {
+                return false;
+            }
+
+            app(ApartadoService::class)->releaseStock($locked);
+            $locked->update(['status' => Order::STATUS_CANCELADO]);
+
+            return true;
+        });
+
+        if (! $cancelled) {
             return back()->with('error', 'Este apartado ya no está activo.');
         }
-
-        $order->load('items.product');
-        app(ApartadoService::class)->releaseStock($order);
-
-        $order->update(['status' => Order::STATUS_CANCELADO]);
 
         return back()->with('success', 'Apartado cancelado y stock liberado.');
     }
