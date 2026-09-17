@@ -460,7 +460,7 @@ function submitReview() {
                         <span class="text-amber-500">{{ stars(reviewStats.avg) }}</span>
                         <span class="ml-1">{{ reviewStats.count ? reviewStats.avg + ' (' + reviewStats.count + ' reseñas)' : 'Sin reseñas todavía' }}</span>
                     </p>
-                    <p class="mt-5 break-words leading-relaxed text-stone-600">{{ product.description }}</p>
+                    <p class="mt-5 whitespace-pre-line break-words leading-relaxed text-stone-600">{{ product.description }}</p>
 
                     <div v-if="!unavailable && sizeEntries.length" class="mt-7">
                         <p class="mb-2 text-sm font-bold">Medida</p>
