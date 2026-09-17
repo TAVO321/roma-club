@@ -170,13 +170,13 @@ class ProductImagesTest extends TestCase
 
         $this->post('/register', [
             'name' => 'Nuevo Cliente',
-            'email' => 'nuevo@cliente.com',
+            'email' => 'nuevo@roma.club',
             'password' => 'password',
             'password_confirmation' => 'password',
         ])->assertRedirect(route('home'));
 
         $this->assertDatabaseHas('users', [
-            'email' => 'nuevo@cliente.com',
+            'email' => 'nuevo@roma.club',
             'role' => 'cliente',
         ]);
 

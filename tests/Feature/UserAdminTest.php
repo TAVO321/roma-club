@@ -44,11 +44,11 @@ class UserAdminTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $user = User::create(['name' => 'Cliente', 'email' => 'cliente@test.com', 'password' => bcrypt('x'), 'role' => 'cliente']);
+        $user = User::create(['name' => 'Cliente', 'email' => 'cliente@roma.club', 'password' => bcrypt('x'), 'role' => 'cliente']);
 
         $this->patch(route('admin.users.update', $user), [
             'name' => 'Nuevo Nombre',
-            'email' => 'cliente@test.com',
+            'email' => 'cliente@roma.club',
             'phone' => '1155550000',
             'role' => 'admin',
         ])->assertRedirect();
@@ -65,12 +65,12 @@ class UserAdminTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $userA = User::create(['name' => 'A', 'email' => 'a@test.com', 'password' => bcrypt('x'), 'role' => 'cliente']);
-        User::create(['name' => 'B', 'email' => 'b@test.com', 'password' => bcrypt('x'), 'role' => 'cliente']);
+        $userA = User::create(['name' => 'A', 'email' => 'a@roma.club', 'password' => bcrypt('x'), 'role' => 'cliente']);
+        User::create(['name' => 'B', 'email' => 'b@roma.club', 'password' => bcrypt('x'), 'role' => 'cliente']);
 
         $this->patch(route('admin.users.update', $userA), [
             'name' => 'A',
-            'email' => 'b@test.com',
+            'email' => 'b@roma.club',
             'phone' => null,
             'role' => 'cliente',
         ])->assertSessionHasErrors('email');
@@ -81,11 +81,11 @@ class UserAdminTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $user = User::create(['name' => 'X', 'email' => 'x@test.com', 'password' => bcrypt('vieja'), 'role' => 'cliente']);
+        $user = User::create(['name' => 'X', 'email' => 'x@roma.club', 'password' => bcrypt('vieja'), 'role' => 'cliente']);
 
         $this->patch(route('admin.users.update', $user), [
             'name' => 'X',
-            'email' => 'x@test.com',
+            'email' => 'x@roma.club',
             'phone' => null,
             'role' => 'cliente',
             'password' => 'nueva123',

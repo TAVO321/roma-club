@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\PermittedEmailDomain;
 use App\Services\ApartadoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class UserAdminController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:120', 'unique:users,email,'.$user->id],
+            'email' => ['required', 'email', 'max:120', 'unique:users,email,'.$user->id, new PermittedEmailDomain],
             'phone' => ['nullable', 'string', 'max:20'],
             'role' => ['required', 'in:cliente,admin'],
             'password' => ['nullable', 'string', 'min:6'],
