@@ -9,7 +9,7 @@ const { money, moneyK } = useMoney();
 const props = defineProps({
     stats: Object,
     recentOrders: Array,
-    lowStock: Array,
+    outOfStock: Array,
 });
 </script>
 
@@ -89,13 +89,13 @@ const props = defineProps({
                 </section>
 
                 <section>
-                    <h2 class="mb-3 text-lg font-bold">Stock bajo</h2>
+                    <h2 class="mb-3 text-lg font-bold">Productos en stock 0</h2>
                     <div class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-ivory">
-                        <div v-for="p in lowStock" :key="p.id" class="flex items-center justify-between gap-2 p-3 text-sm">
+                        <div v-for="p in outOfStock" :key="p.id" class="flex items-center justify-between gap-2 p-3 text-sm">
                             <p class="min-w-0 truncate font-semibold">{{ p.name }}</p>
-                            <span class="whitespace-nowrap rounded-full bg-verde/20 px-2 py-0.5 text-xs text-verde-dark">{{ p.stock_total }} en total</span>
+                            <span class="whitespace-nowrap rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-500">Sin stock</span>
                         </div>
-                        <p v-if="!lowStock.length" class="p-4 text-sm text-stone-500">Stock en niveles saludables.</p>
+                        <p v-if="!outOfStock.length" class="p-4 text-sm text-stone-500">No hay productos agotados.</p>
                     </div>
                 </section>
             </div>

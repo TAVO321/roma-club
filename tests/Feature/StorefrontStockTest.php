@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -58,11 +59,97 @@ class StorefrontStockTest extends TestCase
     }
 
     #[Test]
-    public function no_se_puede_abrir_un_producto_sin_stock(): void
+    public function el_panel_muestra_los_productos_en_stock_0(): void
+    {
+        $this->actingAs($this->admin());
+
+        $zero = $this->makeProduct(['40' => 0]);
+        $this->makeProduct(['40' => 3]);
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Dashboard')
+                ->has('outOfStock', 1)
+                ->where('outOfStock.0.id', $zero->id));
+    }
+
+    #[Test]
+    public function abre_la_ficha_de_un_producto_agotado_marcandolo_como_tal(): void
     {
         $zero = $this->makeProduct(['1 un' => 0]);
 
-        $this->get('/catalogo/'.$zero->slug)->assertNotFound();
+        $this->get('/catalogo/'.$zero->slug)
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Catalog/Show')
+                ->where('state', 'soldout'));
+    }
+
+    #[Test]
+    public function marca_como_apartado_un_producto_con_todo_el_stock_reservado(): void
+    {
+        $product = $this->makeProduct(['1 un' => 0]);
+
+        $order = Order::create([
+            'code' => 'TEST-'.uniqid(),
+            'user_id' => User::factory()->create()->id,
+            'status' => Order::STATUS_APARTADO,
+            'total' => 50,
+        ]);
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'qty' => 1,
+            'price' => 50,
+        ]);
+
+        $this->get('/catalogo/'.$product->slug)
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Catalog/Show')
+                ->where('state', 'reserved'));
+    }
+
+    #[Test]
+    public function la_home_lista_los_agotados_al_final(): void
+    {
+        $this->makeProduct(['40' => 0]);
+
+        $this->get(route('home'))
+            ->assertInertia(fn ($page) => $page
+                ->component('Home')
+                ->has('unavailable', 1)
+                ->where('unavailable.0.state', 'soldout'));
+    }
+
+    #[Test]
+    public function la_home_marca_los_apartados_al_final(): void
+    {
+        $product = $this->makeProduct(['40' => 0]);
+
+        $order = Order::create([
+            'code' => 'TEST-'.uniqid(),
+            'user_id' => User::factory()->create()->id,
+            'status' => Order::STATUS_APARTADO,
+            'total' => 50,
+        ]);
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'qty' => 1,
+            'price' => 50,
+        ]);
+
+        $this->get(route('home'))
+            ->assertInertia(fn ($page) => $page
+                ->component('Home')
+                ->has('unavailable', 1)
+                ->where('unavailable.0.state', 'reserved'));
     }
 
     #[Test]

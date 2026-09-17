@@ -11,6 +11,7 @@ import { useFavorites, addRecentlyViewed } from '../../composables/useLocal';
 
 const props = defineProps({
     product: Object,
+    state: { type: String, default: 'available' },
     reviews: Array,
     reviewStats: Object,
     myReview: Object,
@@ -22,6 +23,9 @@ const user = () => page.props.auth?.user ?? null;
 
 const { isFav, toggleFav } = useFavorites();
 const { money } = useMoney();
+
+const unavailable = computed(() => props.state !== 'available');
+const stateLabel = computed(() => (props.state === 'reserved' ? 'Apartado' : 'Agotado'));
 
 const galleryItems = computed(() => (props.product?.images ?? []).filter((i) => i.url));
 
@@ -449,13 +453,16 @@ function submitReview() {
                         <p class="text-4xl font-black">{{ money(product.price) }}</p>
                         <p v-if="product.compare_at_price" class="text-lg text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
                     </div>
+                    <div v-if="unavailable" class="mt-3">
+                        <span class="inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-widest text-ivory" :class="state === 'reserved' ? 'bg-amber-600' : 'bg-ink/80'">{{ stateLabel }}</span>
+                    </div>
                     <p class="mt-2 text-sm text-stone-500">
                         <span class="text-amber-500">{{ stars(reviewStats.avg) }}</span>
                         <span class="ml-1">{{ reviewStats.count ? reviewStats.avg + ' (' + reviewStats.count + ' reseñas)' : 'Sin reseñas todavía' }}</span>
                     </p>
                     <p class="mt-5 break-words leading-relaxed text-stone-600">{{ product.description }}</p>
 
-                    <div v-if="sizeEntries.length" class="mt-7">
+                    <div v-if="!unavailable && sizeEntries.length" class="mt-7">
                         <p class="mb-2 text-sm font-bold">Medida</p>
                         <div class="flex flex-wrap gap-2">
                             <button v-for="[s, stock] in sizeEntries" :key="s"
@@ -476,7 +483,7 @@ function submitReview() {
                         </p>
                     </div>
 
-                    <div class="mt-7 flex items-center gap-3">
+                    <div v-if="!unavailable" class="mt-7 flex items-center gap-3">
                         <select v-model="qty" :disabled="sizeEntries.length && !selectedSize"
                                 class="w-24 rounded-xl border border-stone-300 px-3 py-2.5 font-bold">
                             <option v-for="n in maxQty" :key="n" :value="n">{{ n }}</option>
@@ -487,7 +494,16 @@ function submitReview() {
                             Agregar al carrito
                         </button>
                     </div>
-                    <p class="mt-4 text-xs text-stone-500">¿Sos cliente? Apartá tus artículos sin pagar y retiralos en hasta 2 días.</p>
+                    <p v-if="!unavailable" class="mt-4 text-xs text-stone-500">¿Sos cliente? Apartá tus artículos sin pagar y retiralos en hasta 2 días.</p>
+
+                    <div v-if="unavailable" class="mt-7 rounded-2xl border border-stone-200 bg-ivory p-5">
+                        <p class="text-sm text-stone-600">
+                            {{ state === 'reserved'
+                                ? 'Este artículo está apartado: no quedan unidades disponibles por ahora.'
+                                : 'Este artículo está agotado: no quedan unidades disponibles por ahora.' }}
+                            Escribinos y te avisamos si vuelve a entrar.
+                        </p>
+                    </div>
 
                     <div v-if="!user()" class="mt-4 space-y-2">
                         <a :href="pedirWhatsapp()" target="_blank" rel="noopener"

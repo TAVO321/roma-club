@@ -7,6 +7,7 @@ import ProductCard from '../Components/ProductCard.vue';
 const props = defineProps({
     featured: Array,
     latest: Array,
+    unavailable: Array,
     stats: Object,
 });
 
@@ -95,6 +96,19 @@ onMounted(async () => {
             </div>
             <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
                 <ProductCard v-for="p in recentProducts" :key="p.id" :product="p" />
+            </div>
+        </section>
+
+        <section v-if="unavailable.length" class="bg-ivory py-14">
+            <div class="mx-auto max-w-7xl px-4">
+                <div class="mb-6">
+                    <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Sin stock</p>
+                    <h2 class="text-3xl font-black tracking-tight">Agotados y apartados</h2>
+                    <p class="mt-1 text-sm text-stone-500">Estos artículos ya no tienen unidades disponibles. Escribinos y te avisamos si vuelven.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                    <ProductCard v-for="p in unavailable" :key="p.id" :product="p" :state="p.state" badges="minimal" />
+                </div>
             </div>
         </section>
     </StoreLayout>

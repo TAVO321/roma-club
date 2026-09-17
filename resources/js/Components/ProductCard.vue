@@ -11,9 +11,13 @@ const props = defineProps({
     isFav: { type: Boolean, default: false },
     badges: { type: String, default: 'none' },
     tone: { type: String, default: 'ivory' },
+    state: { type: String, default: 'available' },
 });
 
 const { money } = useMoney();
+
+const unavailable = computed(() => props.state !== 'available');
+const stateLabel = computed(() => (props.state === 'reserved' ? 'Apartado' : 'Agotado'));
 
 const withIcons = computed(() => (props.product?.categories ?? []).filter((c) => c.icon));
 
@@ -30,7 +34,7 @@ const emit = defineEmits(['toggleFav']);
           class="content-visibility-auto group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
-            <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
+            <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-60 grayscale' : ''" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
         </div>
         <div class="p-4">
             <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
@@ -39,18 +43,15 @@ const emit = defineEmits(['toggleFav']);
             </p>
             <p class="mt-1.5 flex items-baseline gap-1 text-sm">
                 <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo:</span>
-                <span class="min-w-0 flex-1 truncate font-bold">{{ product.name }}</span>
+                <span class="min-w-0 flex-1 truncate font-bold" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</span>
             </p>
             <div class="mt-1 flex items-center gap-2">
-                <p class="text-sm font-black text-stone-900">{{ money(product.price) }}</p>
+                <p class="text-sm font-black text-stone-900" :class="unavailable ? 'line-through opacity-70' : ''">{{ money(product.price) }}</p>
                 <p v-if="product.compare_at_price" class="text-xs text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
             </div>
-            <div v-if="badges !== 'none' && (product.compare_at_price || (product.stock_total <= 5) || product.gender || product.color)" class="mt-2 flex flex-wrap items-center gap-1">
+            <div v-if="unavailable || (badges !== 'none' && (product.compare_at_price || product.gender || product.color))" class="mt-2 flex flex-wrap items-center gap-1">
+                <span v-if="unavailable" class="rounded-full px-2 py-0.5 text-[10px] font-bold text-ivory" :class="state === 'reserved' ? 'bg-amber-600' : 'bg-ink/80'">{{ stateLabel }}</span>
                 <span v-if="product.compare_at_price" class="rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
-                <span v-if="product.stock_total > 0 && product.stock_total <= 5" class="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-ink">
-                    {{ badges === 'detailed' ? `¡Últimas ${product.stock_total}!` : '¡Últimas!' }}
-                </span>
-                <span v-if="badges === 'detailed' && product.stock_total <= 0" class="rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-ivory">Sin stock</span>
                 <span v-if="product.gender" class="rounded-full bg-stone-700 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.gender }}</span>
                 <span v-if="product.color" class="rounded-full bg-stone-500 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.color }}</span>
             </div>

@@ -22,8 +22,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
-    private const LOW_STOCK_THRESHOLD = 5;
-
     public function dashboard(): InertiaResponse
     {
         return Inertia::render('Admin/Dashboard', [
@@ -39,10 +37,10 @@ class AdminController extends Controller
                 'pendingNotes' => CustomerNote::where('status', CustomerNote::STATUS_PENDIENTE)->count(),
             ],
             'recentOrders' => Order::with('user:id,name')->with('items')->latest()->take(6)->get(),
-            'lowStock' => Product::query()
+            'outOfStock' => Product::query()
                 ->where('active', true)
-                ->whereBetween('stock_total', [1, self::LOW_STOCK_THRESHOLD])
-                ->orderBy('stock_total')
+                ->where('stock_total', '<=', 0)
+                ->orderByDesc('id')
                 ->take(8)
                 ->with(['colorRel:id,name', 'brandRel:id,name', 'categoryRel:id,name'])
                 ->get(['id', 'name', 'stock_total', 'color_id']),

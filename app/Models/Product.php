@@ -48,6 +48,11 @@ class Product extends Model
         return $this->hasMany(CartItem::class);
     }
 
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
@@ -121,6 +126,11 @@ class Product extends Model
     public function scopeAvailable($query)
     {
         return $query->where('active', true)->where('stock_total', '>', 0);
+    }
+
+    public function scopeUnavailable($query)
+    {
+        return $query->where('active', true)->where('stock_total', '<=', 0);
     }
 
     protected static function booted(): void

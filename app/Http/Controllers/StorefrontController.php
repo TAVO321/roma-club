@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Color;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Review;
@@ -20,7 +21,7 @@ class StorefrontController extends Controller
 
     public const FILTERS_CACHE_KEY = 'catalog.filters.v5';
 
-    public const HOME_CACHE_KEY = 'catalog.home.v6';
+    public const HOME_CACHE_KEY = 'catalog.home.v7';
 
     private const HOME_CACHE_TTL = 600;
 
@@ -67,7 +68,7 @@ class StorefrontController extends Controller
 
     public function home(): Response
     {
-        ['featured' => $featured, 'latest' => $latest, 'stats' => $stats] = Cache::remember(
+        ['featured' => $featured, 'latest' => $latest, 'unavailable' => $unavailable, 'stats' => $stats] = Cache::remember(
             self::HOME_CACHE_KEY,
             self::HOME_CACHE_TTL,
             function (): array {
@@ -75,6 +76,19 @@ class StorefrontController extends Controller
                     'featured' => Product::available()->with(self::WITH_BRAND_CATEGORY)->where('featured', true)
                         ->orderBy('id')->take(4)->get()->toArray(),
                     'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(4)->get()->toArray(),
+                    'unavailable' => Product::unavailable()->with(self::WITH_BRAND_CATEGORY)
+                        ->withCount(['orderItems as active_apartados_count' => fn ($query) => $query->whereHas('order', fn ($order) => $order->where('status', Order::STATUS_APARTADO))])
+                        ->latest()
+                        ->take(4)
+                        ->get()
+                        ->map(function (Product $product): array {
+                            $data = $product->toArray();
+                            $data['state'] = $product->active_apartados_count > 0 ? 'reserved' : 'soldout';
+                            unset($data['active_apartados_count']);
+
+                            return $data;
+                        })
+                        ->all(),
                     'stats' => [
                         'products' => Product::available()->count(),
                         'brands' => Product::available()->distinct('brand_id')->count('brand_id'),
@@ -86,6 +100,7 @@ class StorefrontController extends Controller
         return Inertia::render('Home', [
             'featured' => $featured,
             'latest' => $latest,
+            'unavailable' => $unavailable,
             'stats' => $stats,
         ]);
     }
@@ -146,7 +161,7 @@ class StorefrontController extends Controller
 
     public function show(Product $product): Response
     {
-        abort_unless($product->active && $product->totalStock() > 0, 404);
+        abort_unless($product->active, 404);
 
         $product->setAppends(['brand', 'category', 'category_icon', 'color'])
             ->load([...self::WITH_BRAND_CATEGORY, 'images']);
@@ -170,8 +185,16 @@ class StorefrontController extends Controller
 
         $approved = $reviews->where('approved', true)->values();
 
+        $state = 'available';
+        if ($product->totalStock() <= 0) {
+            $state = $product->orderItems()
+                ->whereHas('order', fn ($query) => $query->where('status', Order::STATUS_APARTADO))
+                ->exists() ? 'reserved' : 'soldout';
+        }
+
         return Inertia::render('Catalog/Show', [
             'product' => $product,
+            'state' => $state,
             'reviews' => $approved,
             'reviewStats' => [
                 'avg' => $approved->count() ? round($approved->avg('rating'), 1) : 0,
