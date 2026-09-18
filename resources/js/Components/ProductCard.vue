@@ -47,7 +47,7 @@ const emit = defineEmits(['toggleFav']);
             <p class="flex min-w-0 items-center gap-1.5">
                 <img v-if="product.brand_logo" :src="product.brand_logo" :alt="product.brand"
                      loading="lazy" decoding="async" class="h-5 w-auto shrink-0 object-contain md:h-6" />
-                <span v-if="product.brand" class="text-base font-black tracking-tight text-ink md:text-lg">{{ product.brand }}</span>
+                <span v-if="product.brand" class="text-sm font-black tracking-tight text-ink md:text-lg">{{ product.brand }}</span>
             </p>
             <p class="mt-1.5 flex items-baseline gap-1 text-sm">
                 <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo:</span>
