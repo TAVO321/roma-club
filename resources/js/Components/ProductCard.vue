@@ -49,13 +49,13 @@ const emit = defineEmits(['toggleFav']);
                      loading="lazy" decoding="async" class="h-5 w-auto shrink-0 object-contain md:h-6" />
                 <span v-if="product.brand" class="text-sm font-black tracking-tight text-ink md:text-lg">{{ product.brand }}</span>
             </p>
-            <p class="mt-1.5 flex items-baseline gap-1 text-sm">
-                <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo:</span>
-                <span class="min-w-0 flex-1 truncate font-bold" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</span>
-            </p>
-            <div class="mt-1 flex items-center gap-2">
-                <p class="text-sm font-black text-stone-900" :class="unavailable ? 'line-through opacity-70' : ''">{{ money(product.price) }}</p>
-                <p v-if="product.compare_at_price" class="text-xs text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
+            <div class="mt-1.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo</p>
+                <p class="mt-0.5 truncate text-base font-black tracking-tight text-ink md:text-lg" :title="product.name" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</p>
+            </div>
+            <div class="mt-1.5 flex items-center gap-2">
+                <p class="text-lg font-black tracking-tight text-ink md:text-xl" :class="unavailable ? 'line-through opacity-70' : ''">{{ money(product.price) }}</p>
+                <p v-if="product.compare_at_price" class="text-sm text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
             </div>
             <div v-if="unavailable || (badges !== 'none' && (product.compare_at_price || product.gender || product.color))" class="mt-2 flex flex-wrap items-center gap-1">
                 <span v-if="unavailable" class="rounded-full px-2 py-0.5 text-[10px] font-bold text-ivory" :class="state === 'reserved' ? 'bg-amber-600' : 'bg-ink/80'">{{ stateLabel }}</span>

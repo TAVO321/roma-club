@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import CategoryIcon from '../../Components/CategoryIcon.vue';
+import DownloadFile from '../../Components/DownloadFile.vue';
 
 const EU_SIZES = ['35','35.5','36','36.5','37','37.5','38','38.5','39','39.5','40','40.5','41','41.5','42','42.5','43','43.5','44','44.5','45','45.5','46'];
 
@@ -311,6 +312,7 @@ function submit() {
                         <div v-for="(img, i) in imageRows" :key="i" class="flex items-center gap-2 rounded-xl border border-stone-200 bg-bone p-2">
                             <img v-if="img.trim()" :src="img.trim()" alt="vista previa"
                                  class="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                            <DownloadFile v-if="img.trim()" :url="img.trim()" />
                             <div v-else class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-stone-200 text-sm text-stone-400">
                                 <span v-text="i + 1"></span>
                             </div>

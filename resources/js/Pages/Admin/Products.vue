@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import AppIcon from '../../Components/AppIcon.vue';
+import DownloadFile from '../../Components/DownloadFile.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 import Pagination from '../../Components/Pagination.vue';
 import { useMoney } from '../../composables/useMoney.js';
@@ -265,6 +266,7 @@ function destroyCategory(c) {
                             <td class="p-3">
                                 <div class="flex items-center gap-3">
                                     <img :src="p.image_webp || p.image" :alt="p.name" loading="lazy" decoding="async" class="h-10 w-10 rounded-lg object-cover" />
+                                    <DownloadFile :url="p.image_webp || p.image" />
                                     <span class="font-semibold">{{ p.name }}</span>
                                 </div>
                             </td>
@@ -359,14 +361,15 @@ function destroyCategory(c) {
                     <p class="mt-4 text-xs font-bold uppercase tracking-wider text-stone-400">Logo de la marca</p>
                     <p class="mt-1 text-xs text-stone-500">PNG con fondo transparente. Usá una imagen cuadrada (1024×1024) con el logo al 75% del área.</p>
 
-                    <div class="mt-3 flex items-center gap-2">
-                        <input ref="brandLogoInput" type="file" accept="image/png,image/webp,image/svg+xml" class="hidden" @change="uploadBrandLogo" />
-                        <button type="button" @click="brandLogoInput?.click()" :disabled="brandLogoUploading"
-                                class="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:bg-stone-100 disabled:opacity-50">
-                            {{ brandLogoUploading ? 'Subiendo…' : 'Subir logo' }}
-                        </button>
-                        <img v-if="brandForm.logo" :src="brandForm.logo" alt="Logo" class="h-8 w-8 rounded bg-bone object-contain" />
-                    </div>
+                    <div class="flex items-center gap-2">
+                            <input ref="brandLogoInput" type="file" accept="image/png,image/webp,image/svg+xml" class="hidden" @change="uploadBrandLogo" />
+                            <button type="button" @click="brandLogoInput?.click()" :disabled="brandLogoUploading"
+                                    class="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:bg-stone-100 disabled:opacity-50">
+                                {{ brandLogoUploading ? 'Subiendo…' : 'Subir logo' }}
+                            </button>
+                            <img v-if="brandForm.logo" :src="brandForm.logo" alt="Logo" class="h-8 w-8 rounded bg-bone object-contain" />
+                            <DownloadFile v-if="brandForm.logo" :url="brandForm.logo" />
+                        </div>
                     <InputError class="mt-1" :message="brandForm.errors.logo" />
 
                     <div class="mt-4 flex justify-end gap-2">
@@ -381,6 +384,7 @@ function destroyCategory(c) {
                             <span class="flex min-w-0 items-center gap-2">
                                 <img v-if="b.logo" :src="b.logo" alt="" class="h-5 w-5 shrink-0 rounded bg-bone object-contain" />
                                 <span class="truncate text-sm text-stone-700">{{ b.name }}</span>
+                                <DownloadFile v-if="b.logo" :url="b.logo" />
                             </span>
                             <span class="flex shrink-0 items-center gap-1">
                                 <button @click="editBrand(b)" aria-label="Editar marca {{ b.name }}"
@@ -416,6 +420,7 @@ function destroyCategory(c) {
                             {{ catIconUploading ? 'Subiendo…' : 'Subir icono propio' }}
                         </button>
                         <CategoryIcon v-if="catForm.icon" :icon="catForm.icon" size="h-8 w-8" icon-size="h-5 w-5" />
+                        <DownloadFile v-if="catForm.icon && (catForm.icon.startsWith('/storage') || catForm.icon.startsWith('http'))" :url="catForm.icon" />
                     </div>
                     <InputError class="mt-1" :message="catForm.errors.icon" />
 
@@ -432,6 +437,7 @@ function destroyCategory(c) {
                             <span class="flex min-w-0 items-center gap-2">
                                 <CategoryIcon v-if="c.icon" :icon="c.icon" class="shrink-0 text-verde" />
                                 <span class="truncate text-sm text-stone-700">{{ c.name }}</span>
+                                <DownloadFile v-if="c.icon && (c.icon.startsWith('/storage') || c.icon.startsWith('http'))" :url="c.icon" />
                             </span>
                             <span class="flex shrink-0 items-center gap-1">
                                 <button @click="editCat(c)" aria-label="Editar categoría {{ c.name }}"
