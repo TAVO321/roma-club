@@ -44,9 +44,10 @@ const emit = defineEmits(['toggleFav']);
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
         </div>
         <div class="p-4">
-            <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                <span class="shrink-0">Marca:</span>
-                <span class="min-w-0 truncate rounded-full bg-ink px-2.5 py-0.5 font-black tracking-widest text-ivory">{{ product.brand }}</span>
+            <p class="flex min-w-0 items-center gap-1.5">
+                <img v-if="product.brand_logo" :src="product.brand_logo" :alt="product.brand"
+                     loading="lazy" decoding="async" class="h-6 w-auto shrink-0 object-contain md:h-7" />
+                <span v-if="product.brand" class="text-base font-black tracking-tight text-ink md:text-lg">{{ product.brand }}</span>
             </p>
             <p class="mt-1.5 flex items-baseline gap-1 text-sm">
                 <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo:</span>

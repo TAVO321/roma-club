@@ -41,7 +41,7 @@ class Product extends Model
         'brandRel', 'categoryRel', 'colorRel', 'colorsRel',
     ];
 
-    protected $appends = ['brand', 'category', 'category_icon', 'color', 'colors', 'image_webp', 'image_large'];
+    protected $appends = ['brand', 'brand_logo', 'category', 'category_icon', 'color', 'colors', 'image_webp', 'image_large'];
 
     public function cartItems(): HasMany
     {
@@ -91,6 +91,11 @@ class Product extends Model
     protected function getBrandAttribute(): ?string
     {
         return $this->brandRel?->name;
+    }
+
+    protected function getBrandLogoAttribute(): ?string
+    {
+        return $this->brandRel?->logo;
     }
 
     protected function getCategoryAttribute(): ?string

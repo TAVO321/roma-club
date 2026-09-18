@@ -26,18 +26,35 @@ class CatalogAdminController extends Controller
 
     public function storeBrand(Request $request): RedirectResponse
     {
-        $name = $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
-        ])['name'];
+            'logo' => ['nullable', 'string', 'max:255'],
+        ]);
 
-        if (Brand::where('name', $name)->exists()) {
+        if (Brand::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa marca ya existe.']);
         }
 
-        Brand::create(['name' => $name]);
+        Brand::create($data);
         $this->forgetCatalogCaches();
 
-        return back()->with('success', "Marca «{$name}» agregada.");
+        return back()->with('success', "Marca «{$data['name']}» agregada.");
+    }
+
+    public function uploadBrandLogo(Request $request): JsonResponse
+    {
+        $request->validate([
+            'logo' => ['required', 'image', 'mimes:jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $file = $request->file('logo');
+        $name = 'logo-'.Str::random(20).'.'.$file->guessExtension();
+        $path = $file->storeAs('logos', $name, [
+            'disk' => 'public',
+            'CacheControl' => ImageOptimizer::CACHE_CONTROL,
+        ]);
+
+        return response()->json(['url' => Storage::disk('public')->url($path)]);
     }
 
     public function destroyBrand(Brand $brand): RedirectResponse
@@ -54,15 +71,16 @@ class CatalogAdminController extends Controller
 
     public function updateBrand(Request $request, Brand $brand): RedirectResponse
     {
-        $name = $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
-        ])['name'];
+            'logo' => ['nullable', 'string', 'max:255'],
+        ]);
 
-        if ($name !== $brand->name && Brand::where('name', $name)->exists()) {
+        if ($data['name'] !== $brand->name && Brand::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa marca ya existe.']);
         }
 
-        $brand->update(['name' => $name]);
+        $brand->update($data);
         $this->forgetCatalogCaches();
 
         return back()->with('success', "Marca «{$brand->name}» actualizada.");

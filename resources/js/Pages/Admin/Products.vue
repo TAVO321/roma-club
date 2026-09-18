@@ -72,8 +72,10 @@ function submitRestock() {
 }
 
 const brandModalOpen = ref(false);
-const brandForm = useForm({ name: '' });
+const brandForm = useForm({ name: '', logo: '' });
 const brandEditId = ref(null);
+const brandLogoUploading = ref(false);
+const brandLogoInput = ref(null);
 
 function newBrand() {
     brandForm.reset();
@@ -84,6 +86,7 @@ function newBrand() {
 function editBrand(b) {
     brandForm.reset();
     brandForm.name = b.name;
+    brandForm.logo = b.logo ?? '';
     brandEditId.value = b.id;
     brandModalOpen.value = true;
 }
@@ -96,6 +99,30 @@ function submitBrand() {
         preserveState: true,
         onSuccess: () => { brandForm.reset(); brandEditId.value = null; brandModalOpen.value = false; },
     });
+}
+
+async function uploadBrandLogo(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+    const body = new FormData();
+    body.append('logo', file);
+    brandLogoUploading.value = true;
+    try {
+        const res = await fetch(route('admin.catalog.brands.logo-upload'), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf },
+            body,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.url) throw new Error('upload failed');
+        brandForm.logo = data.url;
+    } catch (err) {
+        brandForm.setError('logo', 'No se pudo subir el logo.');
+    } finally {
+        brandLogoUploading.value = false;
+    }
 }
 
 const catModalOpen = ref(false);
@@ -328,6 +355,20 @@ function destroyCategory(c) {
                     <input v-model="brandForm.name" type="text" placeholder="Nombre de la marca" class="mt-4 w-full rounded-xl border-stone-300 bg-ivory text-sm"
                            @keyup.enter="submitBrand" autofocus />
                     <InputError class="mt-1" :message="brandForm.errors.name" />
+
+                    <p class="mt-4 text-xs font-bold uppercase tracking-wider text-stone-400">Logo de la marca</p>
+                    <p class="mt-1 text-xs text-stone-500">PNG con fondo transparente. Usá una imagen cuadrada (1024×1024) con el logo al 75% del área.</p>
+
+                    <div class="mt-3 flex items-center gap-2">
+                        <input ref="brandLogoInput" type="file" accept="image/png,image/webp,image/svg+xml" class="hidden" @change="uploadBrandLogo" />
+                        <button type="button" @click="brandLogoInput?.click()" :disabled="brandLogoUploading"
+                                class="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:bg-stone-100 disabled:opacity-50">
+                            {{ brandLogoUploading ? 'Subiendo…' : 'Subir logo' }}
+                        </button>
+                        <img v-if="brandForm.logo" :src="brandForm.logo" alt="Logo" class="h-8 w-8 rounded bg-bone object-contain" />
+                    </div>
+                    <InputError class="mt-1" :message="brandForm.errors.logo" />
+
                     <div class="mt-4 flex justify-end gap-2">
                         <button @click="brandModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
                         <button @click="submitBrand" :disabled="brandForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">
@@ -337,7 +378,10 @@ function destroyCategory(c) {
                     <div v-if="brands.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
                         <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Marcas existentes</p>
                         <div v-for="b in brands" :key="b.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
-                            <span class="truncate text-sm text-stone-700">{{ b.name }}</span>
+                            <span class="flex min-w-0 items-center gap-2">
+                                <img v-if="b.logo" :src="b.logo" alt="" class="h-5 w-5 shrink-0 rounded bg-bone object-contain" />
+                                <span class="truncate text-sm text-stone-700">{{ b.name }}</span>
+                            </span>
                             <span class="flex shrink-0 items-center gap-1">
                                 <button @click="editBrand(b)" aria-label="Editar marca {{ b.name }}"
                                         class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">

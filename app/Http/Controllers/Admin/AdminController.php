@@ -63,7 +63,7 @@ class AdminController extends Controller
         return Inertia::render('Admin/Products', [
             'products' => $query->orderBy('id', 'desc')->paginate(12)->withQueryString(),
             'filters' => $request->only(['search']),
-            'brands' => Brand::orderBy('name')->get(['id', 'name']),
+            'brands' => Brand::orderBy('name')->get(['id', 'name', 'logo']),
             'categories' => Category::orderBy('name')->get(['id', 'name', 'icon']),
             'colors' => Color::orderBy('name')->get(['id', 'name']),
         ]);

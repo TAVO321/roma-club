@@ -198,6 +198,71 @@ class CatalogAdminTest extends TestCase
     }
 
     #[Test]
+    public function sube_un_logo_propio_de_marca(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin());
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $logo = UploadedFile::fake()->createWithContent('adidas.png', $png);
+
+        $response = $this->post(route('admin.catalog.brands.logo-upload'), ['logo' => $logo]);
+
+        $response->assertOk();
+        $path = 'logos/'.basename($response->json('url'));
+        $this->assertSame(Storage::disk('public')->url($path), $response->json('url'));
+
+        Storage::disk('public')->assertExists($path);
+    }
+
+    #[Test]
+    public function guarda_el_logo_al_crear_y_editar_una_marca(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.catalog.brands.store'), ['name' => 'Adidas', 'logo' => '/storage/logos/adidas.png'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('brands', ['name' => 'Adidas', 'logo' => '/storage/logos/adidas.png']);
+
+        $brand = Brand::where('name', 'Adidas')->first();
+
+        $this->patch(route('admin.catalog.brands.update', $brand), ['name' => 'Adidas', 'logo' => '/storage/logos/adidas-nuevo.png'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('brands', ['id' => $brand->id, 'logo' => '/storage/logos/adidas-nuevo.png']);
+    }
+
+    #[Test]
+    public function eliminar_una_marca_borra_su_logo_del_storage(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $disk->put('logos/logo-prueba.png', 'logo');
+        $this->actingAs($this->admin());
+
+        $brand = Brand::create(['name' => 'Adidas', 'logo' => $disk->url('logos/logo-prueba.png')]);
+        $brand->delete();
+
+        $disk->assertMissing('logos/logo-prueba.png');
+        $this->assertDatabaseCount('brands', 0);
+    }
+
+    #[Test]
+    public function eliminar_una_marca_sin_logo_no_toca_el_storage(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $disk->put('logos/intacto.png', 'ok');
+
+        $brand = Brand::create(['name' => 'Nike']);
+        $brand->delete();
+
+        $disk->assertExists('logos/intacto.png');
+        $this->assertDatabaseCount('brands', 0);
+    }
+
+    #[Test]
     public function agrega_un_color(): void
     {
         $this->actingAs($this->admin());

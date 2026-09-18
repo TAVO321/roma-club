@@ -83,6 +83,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/notas/{note}', [CustomerNoteController::class, 'destroy'])->name('customer-notes.destroy');
 
     Route::post('/marcas', [CatalogAdminController::class, 'storeBrand'])->name('catalog.brands.store');
+    Route::post('/marcas/logo', [CatalogAdminController::class, 'uploadBrandLogo'])->name('catalog.brands.logo-upload');
     Route::patch('/marcas/{brand}', [CatalogAdminController::class, 'updateBrand'])->name('catalog.brands.update');
     Route::delete('/marcas/{brand}', [CatalogAdminController::class, 'destroyBrand'])->name('catalog.brands.destroy');
     Route::post('/colores', [CatalogAdminController::class, 'storeColor'])->name('catalog.colors.store');
