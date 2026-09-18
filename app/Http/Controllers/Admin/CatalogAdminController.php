@@ -88,31 +88,34 @@ class CatalogAdminController extends Controller
 
     public function storeColor(Request $request): RedirectResponse
     {
-        $name = $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:60'],
-        ])['name'];
+            'hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ]);
 
-        if (Color::where('name', $name)->exists()) {
+        if (Color::where('name', $validated['name'])->exists()) {
             return back()->withErrors(['name' => 'Ese color ya existe.']);
         }
 
-        Color::create(['name' => $name]);
+        $validated['hex'] = ($validated['hex'] ?? '') ? strtoupper($validated['hex']) : null;
+        Color::create($validated);
         $this->forgetCatalogCaches();
 
-        return back()->with('success', "Color «{$name}» agregado.");
+        return back()->with('success', "Color «{$validated['name']}» agregado.");
     }
 
     public function updateColor(Request $request, Color $color): RedirectResponse
     {
-        $name = $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:60'],
-        ])['name'];
+            'hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ]);
 
-        if ($name !== $color->name && Color::where('name', $name)->exists()) {
+        if ($validated['name'] !== $color->name && Color::where('name', $validated['name'])->exists()) {
             return back()->withErrors(['name' => 'Ese color ya existe.']);
         }
 
-        $color->update(['name' => $name]);
+        $color->update(['name' => $validated['name'], 'hex' => ($validated['hex'] ?? '') ? strtoupper($validated['hex']) : null]);
         $this->forgetCatalogCaches();
 
         return back()->with('success', "Color «{$color->name}» actualizado.");

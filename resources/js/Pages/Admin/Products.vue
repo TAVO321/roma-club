@@ -187,11 +187,17 @@ function destroyBrand(b) {
 }
 
 const colorModalOpen = ref(false);
-const colorForm = useForm({ name: '' });
+const colorForm = useForm({ name: '', hex: '' });
 const colorEditId = ref(null);
+const colorDefaultHex = ref('#CCCCCC');
+
+function validHex(value) {
+    return /^#[0-9a-fA-F]{6}$/.test(value) ? value : '#CCCCCC';
+}
 
 function newColor() {
     colorForm.reset();
+    colorForm.hex = colorDefaultHex.value;
     colorEditId.value = null;
     colorModalOpen.value = true;
 }
@@ -199,6 +205,7 @@ function newColor() {
 function editColor(c) {
     colorForm.reset();
     colorForm.name = c.name;
+    colorForm.hex = c.hex ?? '';
     colorEditId.value = c.id;
     colorModalOpen.value = true;
 }
@@ -280,9 +287,12 @@ function destroyCategory(c) {
                             <td class="p-3 text-stone-500 capitalize">{{ p.gender ?? '—' }}</td>
                             <td class="p-3">
                                 <div class="flex flex-wrap gap-1">
-                                    <span v-for="c in (p.colors ?? []).slice(0, 3)" :key="c" class="rounded-full bg-stone-100 px-2 py-0.5 text-xs capitalize text-stone-600">{{ c }}</span>
-                                    <span v-if="(p.colors ?? []).length > 3" class="rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-ivory">+{{ p.colors.length - 3 }}</span>
-                                    <span v-if="!p.colors?.length" class="text-stone-400">—</span>
+                                    <span v-for="c in (p.color_swatches ?? []).slice(0, 3)" :key="c.name" class="flex items-center gap-1.5 rounded-full bg-stone-100 px-2 py-0.5 text-xs capitalize text-stone-600">
+                                        <span class="h-3 w-3 rounded-full border border-stone-300" :class="c.hex ? '' : 'bg-stone-200'" :style="c.hex ? { backgroundColor: c.hex } : {}"></span>
+                                        {{ c.name }}
+                                    </span>
+                                    <span v-if="(p.color_swatches ?? []).length > 3" class="rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-ivory">+{{ p.color_swatches.length - 3 }}</span>
+                                    <span v-if="!p.color_swatches?.length" class="text-stone-400">—</span>
                                 </div>
                             </td>
                             <td class="p-3 font-bold">{{ money(p.price) }}</td>
@@ -463,6 +473,17 @@ function destroyCategory(c) {
                     <input v-model="colorForm.name" type="text" placeholder="Nombre del color" class="mt-4 w-full rounded-xl border-stone-300 bg-ivory text-sm"
                            @keyup.enter="submitColor" autofocus />
                     <InputError class="mt-1" :message="colorForm.errors.name" />
+
+                    <p class="mt-4 text-xs font-bold uppercase tracking-wider text-stone-400">Color de la bolita</p>
+                    <p class="mt-1 text-xs text-stone-500">Elegí el color o pegá el código hex (#RRGGBB) para que se vea como puntito en las tarjetas.</p>
+
+                    <div class="mt-3 flex items-center gap-3">
+                        <input :value="validHex(colorForm.hex)" @input="colorForm.hex = $event.target.value" type="color" class="h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-stone-300 bg-ivory p-0.5" />
+                        <input v-model="colorForm.hex" type="text" placeholder="#CCCCCC" inputmode="url" class="w-full rounded-xl border-stone-300 bg-ivory text-sm font-mono" />
+                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300/60" :style="{ backgroundColor: colorForm.hex || '#CCCCCC' }"></span>
+                    </div>
+                    <InputError class="mt-1" :message="colorForm.errors.hex" />
+
                     <div class="mt-4 flex justify-end gap-2">
                         <button @click="colorModalOpen = false" class="rounded-full border border-stone-300 px-4 py-1.5 text-sm font-semibold hover:bg-stone-100">Cancelar</button>
                         <button @click="submitColor" :disabled="colorForm.processing" class="rounded-full bg-verde px-4 py-1.5 text-sm font-semibold text-ivory hover:bg-verde-dark">
@@ -472,7 +493,13 @@ function destroyCategory(c) {
                     <div v-if="colors.length" class="mt-4 max-h-56 overflow-y-auto border-t border-stone-200 pt-3">
                         <p class="px-1 pb-1 text-xs font-bold uppercase tracking-wider text-stone-400">Colores existentes</p>
                         <div v-for="c in colors" :key="c.id" class="flex items-center justify-between gap-2 px-1 py-1.5">
-                            <span class="truncate text-sm text-stone-700">{{ c.name }}</span>
+                            <span class="flex min-w-0 items-center gap-2">
+                                <span class="h-4 w-4 shrink-0 rounded-full border border-stone-300"
+                                      :class="c.hex ? '' : 'bg-stone-100'"
+                                      :style="c.hex ? { backgroundColor: c.hex } : {}"
+                                      :title="c.hex ?? 'Sin color cargado'"></span>
+                                <span class="truncate text-sm text-stone-700">{{ c.name }}</span>
+                            </span>
                             <span class="flex shrink-0 items-center gap-1">
                                 <button @click="editColor(c)" aria-label="Editar color {{ c.name }}"
                                         class="rounded-full p-1.5 text-stone-400 transition hover:bg-verde/10 hover:text-verde">

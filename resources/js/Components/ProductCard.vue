@@ -27,9 +27,11 @@ const MAX_COLORS = 3;
 const shownIcons = computed(() => withIcons.value.slice(0, MAX_ICONS));
 const hiddenIconCount = computed(() => withIcons.value.length - shownIcons.value.length);
 
-const colors = computed(() => [...(props.product?.colors ?? [])]);
-const shownColors = computed(() => colors.value.slice(0, MAX_COLORS));
-const hiddenColorCount = computed(() => colors.value.length - shownColors.value.length);
+const swatches = computed(() => [...(props.product?.color_swatches ?? [])]);
+const dotSwatches = computed(() => swatches.value.filter((c) => c.hex));
+const textSwatches = computed(() => swatches.value.filter((c) => !c.hex));
+const shownDots = computed(() => dotSwatches.value.slice(0, MAX_COLORS));
+const hiddenDotCount = computed(() => dotSwatches.value.length - shownDots.value.length);
 
 const emit = defineEmits(['toggleFav']);
 </script>
@@ -42,6 +44,7 @@ const emit = defineEmits(['toggleFav']);
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-70' : ''" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
             <img v-if="unavailable" src="/stamps/agotado.png" alt="Agotado"
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
+            <span v-if="product.gender" class="absolute left-3 top-3 rounded-full border border-white/60 bg-ink/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-ivory capitalize backdrop-blur-sm">{{ product.gender }}</span>
         </div>
         <div class="p-4">
             <p class="flex min-w-0 items-center gap-1.5">
@@ -49,28 +52,29 @@ const emit = defineEmits(['toggleFav']);
                      loading="lazy" decoding="async" class="h-5 w-auto shrink-0 object-contain md:h-6" />
                 <span v-if="product.brand" class="text-sm font-black tracking-tight text-ink md:text-lg">{{ product.brand }}</span>
             </p>
-            <div class="mt-1.5">
+            <div class="mt-0">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo</p>
-                <p class="mt-0.5 truncate text-base font-black tracking-tight text-ink md:text-lg" :title="product.name" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</p>
+                <p class="mt-0 truncate text-base font-black leading-tight tracking-tight text-ink md:text-lg" :title="product.name" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</p>
             </div>
-            <div class="mt-1.5 flex items-center gap-2">
-                <p class="text-lg font-black tracking-tight text-ink md:text-xl" :class="unavailable ? 'line-through opacity-70' : ''">{{ money(product.price) }}</p>
+            <div class="mt-0 flex items-center gap-2">
+                <p class="text-lg font-black leading-tight tracking-tight text-ink md:text-xl" :class="unavailable ? 'line-through opacity-70' : ''">{{ money(product.price) }}</p>
                 <p v-if="product.compare_at_price" class="text-sm text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
             </div>
-            <div v-if="unavailable || (badges !== 'none' && (product.compare_at_price || product.gender || product.color))" class="mt-2 flex flex-wrap items-center gap-1">
+            <div v-if="unavailable || (badges !== 'none' && product.compare_at_price)" class="mt-1 flex flex-wrap items-center gap-1">
                 <span v-if="unavailable" class="rounded-full px-2 py-0.5 text-[10px] font-bold text-ivory" :class="state === 'reserved' ? 'bg-amber-600' : 'bg-ink/80'">{{ stateLabel }}</span>
                 <span v-if="product.compare_at_price" class="rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
-                <span v-if="product.gender" class="rounded-full bg-stone-700 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.gender }}</span>
-                <span v-if="colors.length === 1" class="rounded-full bg-stone-500 px-2 py-0.5 text-[10px] font-bold text-ivory capitalize">{{ product.color }}</span>
             </div>
-            <div v-if="colors.length > 1" class="mt-2 flex items-center gap-1">
-                <span v-for="c in shownColors" :key="c" class="rounded-full bg-stone-500 px-2.5 py-0.5 text-[10px] font-bold text-ivory capitalize" :title="c">{{ c }}</span>
-                <span v-if="hiddenColorCount" class="rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-bold text-ivory" :title="colors.slice(MAX_COLORS).join(', ')"
-                      :aria-label="`+${hiddenColorCount} más`">
-                    +{{ hiddenColorCount }}
+            <div v-if="swatches.length" class="mt-1 flex flex-wrap items-center gap-1">
+                <span v-for="c in shownDots" :key="c.name" class="h-4 w-4 rounded-full border border-stone-300/60"
+                      :style="{ backgroundColor: c.hex }" :title="c.name" :aria-label="c.name"></span>
+                <span v-if="hiddenDotCount" class="grid h-4 w-4 place-items-center rounded-full bg-ink text-[9px] font-bold leading-none text-ivory"
+                      :title="dotSwatches.slice(MAX_COLORS).map((c) => c.name).join(', ')"
+                      :aria-label="`+${hiddenDotCount} más`">
+                    +{{ hiddenDotCount }}
                 </span>
+                <span v-for="c in textSwatches" :key="c.name" class="rounded-full bg-stone-500 px-2.5 py-0.5 text-[10px] font-bold text-ivory capitalize" :title="c.name">{{ c.name }}</span>
             </div>
-            <div v-if="withIcons.length" class="mt-2 flex items-center gap-1">
+            <div v-if="withIcons.length" class="mt-1 flex items-center gap-1">
                 <span v-for="c in shownIcons" :key="c.id"
                       class="grid h-7 w-7 place-items-center rounded-full bg-ivory text-ink shadow-sm"
                       :title="c.name" :aria-label="c.name">

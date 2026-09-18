@@ -441,9 +441,14 @@ function submitReview() {
                             <span class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold uppercase text-stone-600 capitalize">{{ product.gender }}</span>
                         </div>
 
-                        <div v-if="product.colors?.length" class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <div v-if="product.color_swatches?.length" class="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span class="w-24 shrink-0 text-xs font-bold uppercase tracking-widest text-stone-400">Color:</span>
-                            <span v-for="c in product.colors" :key="c" class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold uppercase text-stone-600 capitalize">{{ c }}</span>
+                            <span v-for="c in product.color_swatches" :key="c.name" class="flex items-center gap-1.5 capitalize">
+                                <span v-if="c.hex" class="h-6 w-6 rounded-full border border-stone-300/60"
+                                      :style="{ backgroundColor: c.hex }" :title="c.name" :aria-label="c.name"></span>
+                                <span v-if="!c.hex" class="rounded-full bg-stone-200 px-3 py-1 text-xs font-bold uppercase text-stone-600">{{ c.name }}</span>
+                                <span v-if="c.hex" class="text-sm font-semibold text-stone-600">{{ c.name }}</span>
+                            </span>
                         </div>
                     </div>
 

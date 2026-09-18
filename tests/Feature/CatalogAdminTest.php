@@ -274,6 +274,42 @@ class CatalogAdminTest extends TestCase
     }
 
     #[Test]
+    public function agrega_un_color_con_hex(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.catalog.colors.store'), ['name' => 'Turquesa', 'hex' => '#20ceb5'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('colors', ['name' => 'Turquesa', 'hex' => '#20CEB5']);
+    }
+
+    #[Test]
+    public function rechaza_un_hex_invalido(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.catalog.colors.store'), ['name' => 'Turquesa', 'hex' => 'turquesa'])
+            ->assertRedirect()
+            ->assertSessionHasErrors('hex');
+
+        $this->assertDatabaseMissing('colors', ['name' => 'Turquesa']);
+    }
+
+    #[Test]
+    public function actualiza_el_hex_de_un_color(): void
+    {
+        $this->actingAs($this->admin());
+
+        $color = Color::create(['name' => 'Rojo']);
+
+        $this->patch(route('admin.catalog.colors.update', $color), ['name' => 'Rojo', 'hex' => '#e0342b'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('colors', ['id' => $color->id, 'hex' => '#E0342B']);
+    }
+
+    #[Test]
     public function no_agrega_un_color_repetido(): void
     {
         $this->actingAs($this->admin());

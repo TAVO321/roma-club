@@ -115,4 +115,19 @@ class ProductColorsTest extends TestCase
                 ->component('Catalog/Show')
                 ->where('product.colors', ['Rojo', 'Azul']));
     }
+
+    #[Test]
+    public function expone_los_swatches_con_hex_y_orden_principal_primero(): void
+    {
+        $product = $this->makeProduct(['name' => 'Zapatilla swatches']);
+        $rojo = Color::create(['name' => 'Rojo', 'hex' => '#DC2626']);
+        $azul = Color::create(['name' => 'Azul']);
+        $product->colorsRel()->sync([$rojo->id, $azul->id]);
+        $product->update(['color_id' => $azul->id]);
+
+        $this->assertSame([
+            ['name' => 'Azul', 'hex' => null],
+            ['name' => 'Rojo', 'hex' => '#DC2626'],
+        ], $product->color_swatches);
+    }
 }

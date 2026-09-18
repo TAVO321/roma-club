@@ -41,7 +41,7 @@ class Product extends Model
         'brandRel', 'categoryRel', 'colorRel', 'colorsRel',
     ];
 
-    protected $appends = ['brand', 'brand_logo', 'category', 'category_icon', 'color', 'colors', 'image_webp', 'image_large'];
+    protected $appends = ['brand', 'brand_logo', 'category', 'category_icon', 'color', 'colors', 'color_swatches', 'image_webp', 'image_large'];
 
     public function cartItems(): HasMany
     {
@@ -121,6 +121,19 @@ class Product extends Model
         return $this->colorsRel
             ->sortByDesc(fn (Color $color) => $color->id === $this->color_id)
             ->pluck('name')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Colores ordenados con su código hex (principal primero), para
+     * mostrar bolitas de color en la tienda.
+     */
+    protected function getColorSwatchesAttribute(): array
+    {
+        return $this->colorsRel
+            ->sortByDesc(fn (Color $color) => $color->id === $this->color_id)
+            ->map(fn (Color $color) => ['name' => $color->name, 'hex' => $color->hex])
             ->values()
             ->all();
     }

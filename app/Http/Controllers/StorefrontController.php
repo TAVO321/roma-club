@@ -17,7 +17,7 @@ use Inertia\Response;
 
 class StorefrontController extends Controller
 {
-    private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel', 'colorRel:id,name', 'colorsRel:id,name', 'categories:id,name,icon'];
+    private const WITH_BRAND_CATEGORY = ['brandRel', 'categoryRel', 'colorRel:id,name', 'colorsRel:id,name,hex', 'categories:id,name,icon'];
 
     public const FILTERS_CACHE_KEY = 'catalog.filters.v6';
 

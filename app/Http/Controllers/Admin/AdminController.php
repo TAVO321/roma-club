@@ -43,7 +43,7 @@ class AdminController extends Controller
                 ->where('stock_total', '<=', 0)
                 ->orderByDesc('id')
                 ->take(8)
-                ->with(['colorRel:id,name', 'colorsRel:id,name', 'brandRel:id,name', 'categoryRel:id,name'])
+                ->with(['colorRel:id,name', 'colorsRel:id,name,hex', 'brandRel:id,name', 'categoryRel:id,name'])
                 ->get(['id', 'name', 'stock_total', 'color_id']),
         ]);
     }
@@ -51,7 +51,7 @@ class AdminController extends Controller
     public function products(Request $request): InertiaResponse
     {
         $query = Product::withCount('cartItems')
-            ->with(['categories:id,name', 'brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name', 'colorsRel:id,name']);
+            ->with(['categories:id,name', 'brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name', 'colorsRel:id,name,hex']);
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -65,7 +65,7 @@ class AdminController extends Controller
             'filters' => $request->only(['search']),
             'brands' => Brand::orderBy('name')->get(['id', 'name', 'logo']),
             'categories' => Category::orderBy('name')->get(['id', 'name', 'icon']),
-            'colors' => Color::orderBy('name')->get(['id', 'name']),
+            'colors' => Color::orderBy('name')->get(['id', 'name', 'hex']),
         ]);
     }
 
