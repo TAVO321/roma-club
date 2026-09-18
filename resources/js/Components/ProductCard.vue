@@ -14,18 +14,14 @@ const props = defineProps({
     state: { type: String, default: 'available' },
 });
 
-const { money } = useMoney();
+const { money, moneyTrim } = useMoney();
 
 const unavailable = computed(() => props.state !== 'available');
 const stateLabel = computed(() => (props.state === 'reserved' ? 'Apartado' : 'Agotado'));
 
-const withIcons = computed(() => (props.product?.categories ?? []).filter((c) => c.icon));
+const primaryCategory = computed(() => props.product?.categories?.[0] ?? null);
 
-const MAX_ICONS = 3;
 const MAX_COLORS = 3;
-
-const shownIcons = computed(() => withIcons.value.slice(0, MAX_ICONS));
-const hiddenIconCount = computed(() => withIcons.value.length - shownIcons.value.length);
 
 const swatches = computed(() => [...(props.product?.color_swatches ?? [])]);
 const dotSwatches = computed(() => swatches.value.filter((c) => c.hex));
@@ -57,14 +53,14 @@ const emit = defineEmits(['toggleFav']);
                 <p class="mt-0 truncate text-base font-black leading-tight tracking-tight text-ink md:text-lg" :title="product.name" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</p>
             </div>
             <div class="mt-0 flex items-center gap-2">
-                <p class="text-lg font-black leading-tight tracking-tight text-ink md:text-xl" :class="unavailable ? 'line-through opacity-70' : ''">{{ money(product.price) }}</p>
-                <p v-if="product.compare_at_price" class="text-sm text-stone-400 line-through">{{ money(product.compare_at_price) }}</p>
+                <p class="text-lg font-black leading-tight tracking-tight text-ink md:text-xl" :class="unavailable ? 'line-through opacity-70' : ''">{{ moneyTrim(product.price) }}</p>
+                <p v-if="product.compare_at_price" class="text-sm text-stone-400 line-through">{{ moneyTrim(product.compare_at_price) }}</p>
             </div>
             <div v-if="unavailable || (badges !== 'none' && product.compare_at_price)" class="mt-1 flex flex-wrap items-center gap-1">
                 <span v-if="unavailable" class="rounded-full px-2 py-0.5 text-[10px] font-bold text-ivory" :class="state === 'reserved' ? 'bg-amber-600' : 'bg-ink/80'">{{ stateLabel }}</span>
                 <span v-if="product.compare_at_price" class="rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
             </div>
-            <div v-if="swatches.length" class="mt-1 flex flex-wrap items-center gap-1">
+            <div v-if="swatches.length || primaryCategory" class="mt-1 flex flex-wrap items-center gap-1.5">
                 <span v-for="c in shownDots" :key="c.name" class="h-4 w-4 rounded-full border border-stone-300/60"
                       :style="{ backgroundColor: c.hex }" :title="c.name" :aria-label="c.name"></span>
                 <span v-if="hiddenDotCount" class="grid h-4 w-4 place-items-center rounded-full bg-ink text-[9px] font-bold leading-none text-ivory"
@@ -72,19 +68,13 @@ const emit = defineEmits(['toggleFav']);
                       :aria-label="`+${hiddenDotCount} más`">
                     +{{ hiddenDotCount }}
                 </span>
-                <span v-for="c in textSwatches" :key="c.name" class="rounded-full bg-stone-500 px-2.5 py-0.5 text-[10px] font-bold text-ivory capitalize" :title="c.name">{{ c.name }}</span>
-            </div>
-            <div v-if="withIcons.length" class="mt-1 flex items-center gap-1">
-                <span v-for="c in shownIcons" :key="c.id"
-                      class="grid h-7 w-7 place-items-center rounded-full bg-ivory text-ink shadow-sm"
-                      :title="c.name" :aria-label="c.name">
-                    <CategoryIcon :icon="c.icon" size="h-6 w-6" icon-size="h-6 w-6" />
+                <span v-for="c in textSwatches" :key="c.name" class="rounded-full bg-stone-500 px-2.5 py-1 text-[10px] font-bold leading-none text-ivory capitalize" :title="c.name">{{ c.name }}</span>
+                <span v-if="primaryCategory?.icon" class="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ivory text-ink shadow-sm"
+                      :title="primaryCategory.name" :aria-label="primaryCategory.name">
+                    <CategoryIcon :icon="primaryCategory.icon" size="h-7 w-7" icon-size="h-7 w-7" />
                 </span>
-                <span v-if="hiddenIconCount" class="grid h-7 w-7 place-items-center rounded-full bg-ink text-[10px] font-bold text-ivory shadow-sm"
-                      :title="withIcons.slice(MAX_ICONS).map((c) => c.name).join(', ')"
-                      :aria-label="`+${hiddenIconCount} más`">
-                    +{{ hiddenIconCount }}
-                </span>
+                <span v-else-if="primaryCategory" class="ml-auto rounded-full bg-stone-200 px-2.5 py-1 text-[10px] font-bold leading-none text-stone-600 capitalize"
+                      :title="primaryCategory.name">{{ primaryCategory.name }}</span>
             </div>
         </div>
         <button v-if="showFav" @click.prevent="emit('toggleFav', product.id)"

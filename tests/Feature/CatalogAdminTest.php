@@ -263,6 +263,49 @@ class CatalogAdminTest extends TestCase
     }
 
     #[Test]
+    public function guarda_el_orden_en_que_se_marcan_las_categorias(): void
+    {
+        $this->actingAs($this->admin());
+
+        $bota = Category::create(['name' => 'Botas']);
+        $trekking = Category::create(['name' => 'Trekking']);
+        $altura = Category::create(['name' => 'Altura']);
+
+        $this->post(route('admin.products.store'), [
+            'name' => 'Bota de prueba',
+            'price' => 100,
+            'sizes' => ['40' => 2],
+            'category_ids' => [$bota->id, $trekking->id, $altura->id],
+        ])->assertRedirect();
+
+        $product = Product::where('name', 'Bota de prueba')->firstOrFail();
+
+        $this->assertSame([$bota->id, $trekking->id, $altura->id], $product->categories()->pluck('categories.id')->all());
+        $this->assertSame(0, $product->categories()->first()?->pivot->position);
+        $this->assertSame(1, $product->categories()->get()[1]->pivot->position);
+        $this->assertSame(2, $product->categories()->get()[2]->pivot->position);
+    }
+
+    #[Test]
+    public function el_orden_de_categorias_no_es_alfabetico(): void
+    {
+        $product = Product::create(['name' => 'Bota orden', 'slug' => 'bota-orden', 'price' => 100, 'sizes' => ['40' => 2]]);
+        $bota = Category::create(['name' => 'Botas']);
+        $trekking = Category::create(['name' => 'Trekking']);
+        $altura = Category::create(['name' => 'Altura']);
+
+        $product->categories()->sync([
+            $trekking->id => ['position' => 0],
+            $altura->id => ['position' => 1],
+            $bota->id => ['position' => 2],
+        ]);
+
+        $product->refresh();
+
+        $this->assertSame([$trekking->id, $altura->id, $bota->id], $product->categories()->pluck('categories.id')->all());
+    }
+
+    #[Test]
     public function agrega_un_color(): void
     {
         $this->actingAs($this->admin());

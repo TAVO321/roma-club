@@ -49,7 +49,7 @@ class ProductController extends Controller
         $product = Product::create($data + [
             'slug' => $this->uniqueSlug($request->input('name')),
         ]);
-        $product->categories()->sync($categoryIds);
+        $product->categories()->sync($this->categorySyncPayload($categoryIds));
         $product->colorsRel()->sync($colorIds);
 
         if ($request->has('images')) {
@@ -81,7 +81,7 @@ class ProductController extends Controller
         unset($data['category_ids'], $data['color_ids'], $data['images']);
 
         $product->update($data);
-        $product->categories()->sync($categoryIds);
+        $product->categories()->sync($this->categorySyncPayload($categoryIds));
         $product->colorsRel()->sync($colorIds);
 
         if ($request->has('images')) {
@@ -89,6 +89,20 @@ class ProductController extends Controller
         }
 
         return redirect()->route('admin.products')->with('success', "{$product->name} actualizado.");
+    }
+
+    /**
+     * Construye el payload de sync de categorías conservando el orden en que
+     * el admin las marcó en el formulario (la primera seleccionada va primero).
+     *
+     * @param  array<int>  $categoryIds
+     * @return array<int, array{position: int}>
+     */
+    private function categorySyncPayload(array $categoryIds): array
+    {
+        return collect($categoryIds)->values()
+            ->mapWithKeys(fn (int $id, int $index) => [$id => ['position' => $index]])
+            ->all();
     }
 
     public function destroy(Product $product): RedirectResponse
