@@ -13,7 +13,7 @@ class Category extends Model
 
     protected $fillable = ['name', 'icon'];
 
-    private static array $deletingIconPaths = [];
+    private static array $pendingDiskPaths = [];
 
     public function products(): HasMany
     {
@@ -22,22 +22,33 @@ class Category extends Model
 
     protected static function booted(): void
     {
-        static::deleting(function (Category $category) {
-            $path = static::iconDiskPath($category->icon);
+        static::updating(function (Category $category) {
+            if ($category->isDirty('icon')) {
+                $oldPath = static::iconDiskPath($category->getOriginal('icon'));
 
-            if ($path !== null) {
-                self::$deletingIconPaths[$category->id] = $path;
+                if ($oldPath !== null) {
+                    self::$pendingDiskPaths[$category->id] = $oldPath;
+                }
             }
+        });
+
+        static::updated(function (Category $category) {
+            $path = self::$pendingDiskPaths[$category->id] ?? null;
+            unset(self::$pendingDiskPaths[$category->id]);
+
+            static::deleteStoredFile($path);
         });
 
         static::deleted(function (Category $category) {
-            $path = self::$deletingIconPaths[$category->id] ?? null;
-            unset(self::$deletingIconPaths[$category->id]);
-
-            if ($path !== null && Storage::disk('public')->exists($path)) {
-                Storage::disk('public')->delete($path);
-            }
+            static::deleteStoredFile(static::iconDiskPath($category->icon));
         });
+    }
+
+    private static function deleteStoredFile(?string $path): void
+    {
+        if ($path !== null && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     /**

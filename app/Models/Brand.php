@@ -13,7 +13,7 @@ class Brand extends Model
 
     protected $fillable = ['name', 'logo'];
 
-    private static array $deletingLogoPaths = [];
+    private static array $pendingDiskPaths = [];
 
     public function products(): HasMany
     {
@@ -22,22 +22,33 @@ class Brand extends Model
 
     protected static function booted(): void
     {
-        static::deleting(function (Brand $brand) {
-            $path = static::logoDiskPath($brand->logo);
+        static::updating(function (Brand $brand) {
+            if ($brand->isDirty('logo')) {
+                $oldPath = static::logoDiskPath($brand->getOriginal('logo'));
 
-            if ($path !== null) {
-                self::$deletingLogoPaths[$brand->id] = $path;
+                if ($oldPath !== null) {
+                    self::$pendingDiskPaths[$brand->id] = $oldPath;
+                }
             }
+        });
+
+        static::updated(function (Brand $brand) {
+            $path = self::$pendingDiskPaths[$brand->id] ?? null;
+            unset(self::$pendingDiskPaths[$brand->id]);
+
+            static::deleteStoredFile($path);
         });
 
         static::deleted(function (Brand $brand) {
-            $path = self::$deletingLogoPaths[$brand->id] ?? null;
-            unset(self::$deletingLogoPaths[$brand->id]);
-
-            if ($path !== null && Storage::disk('public')->exists($path)) {
-                Storage::disk('public')->delete($path);
-            }
+            static::deleteStoredFile(static::logoDiskPath($brand->logo));
         });
+    }
+
+    private static function deleteStoredFile(?string $path): void
+    {
+        if ($path !== null && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     /**

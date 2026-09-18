@@ -343,4 +343,55 @@ class CatalogAdminTest extends TestCase
         $disk->assertExists('iconos/intacto.jpg');
         $this->assertDatabaseCount('categories', 0);
     }
+
+    #[Test]
+    public function reemplazar_el_logo_de_una_marca_borra_el_logo_anterior(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $disk->put('logos/logo-viejo.png', 'viejo');
+        $this->actingAs($this->admin());
+
+        $brand = Brand::create(['name' => 'Adidas', 'logo' => $disk->url('logos/logo-viejo.png')]);
+
+        $this->patch(route('admin.catalog.brands.update', $brand), ['name' => 'Adidas', 'logo' => $disk->url('logos/logo-nuevo.png')])
+            ->assertRedirect();
+
+        $disk->assertMissing('logos/logo-viejo.png');
+        $this->assertDatabaseHas('brands', ['id' => $brand->id, 'logo' => $disk->url('logos/logo-nuevo.png')]);
+    }
+
+    #[Test]
+    public function reemplazar_el_logo_de_una_marca_no_borra_el_logo_si_no_cambia(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $disk->put('logos/logo-estable.png', 'estable');
+        $this->actingAs($this->admin());
+
+        $brand = Brand::create(['name' => 'Adidas', 'logo' => $disk->url('logos/logo-estable.png')]);
+
+        $this->patch(route('admin.catalog.brands.update', $brand), ['name' => 'Adidas Rendimiento'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('brands', ['id' => $brand->id, 'name' => 'Adidas Rendimiento']);
+        $disk->assertExists('logos/logo-estable.png');
+    }
+
+    #[Test]
+    public function reemplazar_el_icono_de_una_categoria_borra_el_icono_anterior(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $disk->put('iconos/icono-viejo.jpg', 'viejo');
+        $this->actingAs($this->admin());
+
+        $category = Category::create(['name' => 'Senderismo', 'icon' => $disk->url('iconos/icono-viejo.jpg')]);
+
+        $this->patch(route('admin.catalog.categories.update', $category), ['name' => 'Senderismo', 'icon' => $disk->url('iconos/icono-nuevo.jpg')])
+            ->assertRedirect();
+
+        $disk->assertMissing('iconos/icono-viejo.jpg');
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'icon' => $disk->url('iconos/icono-nuevo.jpg')]);
+    }
 }
