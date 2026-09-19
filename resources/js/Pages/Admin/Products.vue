@@ -3,7 +3,6 @@ import { ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import AppIcon from '../../Components/AppIcon.vue';
-import DownloadFile from '../../Components/DownloadFile.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 import Pagination from '../../Components/Pagination.vue';
 import { useMoney } from '../../composables/useMoney.js';
@@ -273,7 +272,6 @@ function destroyCategory(c) {
                             <td class="p-3">
                                 <div class="flex items-center gap-3">
                                     <img :src="p.image_webp || p.image" :alt="p.name" loading="lazy" decoding="async" class="h-10 w-10 rounded-lg object-cover" />
-                                    <DownloadFile :url="p.image_webp || p.image" />
                                     <span class="font-semibold">{{ p.name }}</span>
                                 </div>
                             </td>
@@ -307,10 +305,10 @@ function destroyCategory(c) {
                                 </span>
                             </td>
                             <td class="p-3">
-                                <div class="flex gap-2">
-                                    <button @click="openRestock(p)" class="rounded-lg border border-amber-600/50 px-3 py-1 text-amber-700 hover:bg-amber-600/10">Recargar</button>
-                                    <Link :href="route('admin.products.edit', p.id)" class="rounded-lg border border-stone-300 px-3 py-1 hover:border-stone-400">Editar</Link>
-                                    <button @click="destroy(p)" class="rounded-lg border border-verde/50 px-3 py-1 text-verde hover:bg-verde-dark/10">Eliminar</button>
+                                <div class="flex items-center gap-1.5 whitespace-nowrap">
+                                    <button @click="openRestock(p)" class="rounded-lg border border-amber-600/50 px-2 py-1 text-xs text-amber-700 hover:bg-amber-600/10 sm:px-3 sm:text-sm">Recargar</button>
+                                    <Link :href="route('admin.products.edit', p.id)" class="rounded-lg border border-stone-300 px-2 py-1 text-xs hover:border-stone-400 sm:px-3 sm:text-sm">Editar</Link>
+                                    <button @click="destroy(p)" class="rounded-lg border border-verde/50 px-2 py-1 text-xs text-verde hover:bg-verde-dark/10 sm:px-3 sm:text-sm">Eliminar</button>
                                 </div>
                             </td>
                         </tr>

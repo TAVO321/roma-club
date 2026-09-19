@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Services\CartService;
 use App\Services\StoreConfig;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -27,7 +28,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'favorites' => $request->user()
-                ? Favorite::where('user_id', $request->user()->id)->pluck('product_id')->all()
+                ? Cache::remember("user.{$request->user()->id}.favorites", 60, fn () => Favorite::where('user_id', $request->user()->id)->pluck('product_id')->all())
                 : [],
             'cart' => [
                 'count' => $request->user() || $request->hasSession()

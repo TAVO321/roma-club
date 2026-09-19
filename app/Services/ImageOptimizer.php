@@ -35,7 +35,7 @@ class ImageOptimizer
      */
     public static function configuredBase(): ?string
     {
-        $configured = (string) Setting::get('images.public_url', '');
+        $configured = (string) (Setting::get('images.public_url') ?: config('images.public_url', ''));
 
         return $configured === '' ? null : rtrim($configured, '/');
     }
@@ -169,10 +169,11 @@ class ImageOptimizer
 
     /**
      * Indica si la variante de un ancho concreto existe. Verifica primero el
-     * disco público (local en desarrollo, S3 en producción); si la imagen es
-     * remota y el disco local no la tiene, comprueba la variante con un HEAD
-     * HTTP cacheado. Todo queda cacheado para siempre (los nombres de archivo
-     * son únicos por subida).
+     * disco público (local en desarrollo, S3 en producción).
+     *
+     * En producción con bucket remoto se asume que la variante existe si el
+     * archivo original existe, porque uploadImage() genera las variantes al
+     * subir. Esto evita bloquear el request con HEAD requests HTTP.
      */
     public static function variantExists(string $url, int $width): bool
     {
@@ -191,19 +192,43 @@ class ImageOptimizer
 
             $origin = static::configuredBase() ?? static::urlOrigin($url);
             $localBase = rtrim((string) Storage::disk('public')->url(''), '/');
+            $isRemote = $origin !== null && $origin !== static::urlOrigin($localBase);
 
-            if ($origin === null || $origin === static::urlOrigin($localBase)) {
+            if (! $isRemote) {
                 return false;
             }
 
+            // Si la imagen vive en un origen remoto y la configuración lo
+            // permite, asumimos que la variante existe si el archivo original
+            // existe. Esto evita HEAD requests síncronos en cada carga de
+            // página. En tests o hasta migrar datos históricos se deja en
+            // false para seguir verificando con HEAD.
+            if (static::shouldAssumeVariantsExist()) {
+                return Storage::disk('public')->exists($path);
+            }
+
             try {
-                $response = Http::head($origin.'/'.$variant);
+                $response = Http::timeout(2)->head($origin.'/'.$variant);
 
                 return $response->successful();
             } catch (Throwable) {
                 return false;
             }
         });
+    }
+
+    /**
+     * Indica si se debe asumir que las variantes WebP remotas existen sin
+     * verificar con HEAD. En producción con bucket esto elimina cientos de
+     * milisegundos (o segundos) del TTFB. En tests/development se deja en
+     * false para mantener el comportamiento verificable.
+     */
+    public static function shouldAssumeVariantsExist(): bool
+    {
+        return filter_var(
+            config('images.assume_variants_exist', env('IMAGES_ASSUME_VARIANTS_EXIST', false)),
+            FILTER_VALIDATE_BOOLEAN,
+        );
     }
 
     /**
@@ -223,12 +248,17 @@ class ImageOptimizer
      * variantes faltantes en un único Http::pool. Pensado para listados
      * (favoritos, recientes) y evitar un HEAD en serie por producto.
      *
+     * Cuando IMAGES_ASSUME_VARIANTS_EXIST=true, no dispara HEAD requests:
+     * asume que la variante existe si el archivo original existe.
+     *
      * @param  iterable<string|null>  $urls
      * @param  array<int, int>  $widths
      */
     public static function primeVariantsBatch(iterable $urls, array $widths): void
     {
         $pending = [];
+        $assumeExists = static::shouldAssumeVariantsExist();
+        $localBase = static::urlOrigin(rtrim((string) Storage::disk('public')->url(''), '/'));
 
         foreach ($urls as $url) {
             if (! is_string($url) || $url === '') {
@@ -243,14 +273,21 @@ class ImageOptimizer
 
             $origin = static::configuredBase() ?? static::urlOrigin($url);
 
-            if ($origin === null || $origin === static::urlOrigin(rtrim((string) Storage::disk('public')->url(''), '/'))) {
+            if ($origin === null || $origin === $localBase) {
                 continue;
             }
 
             foreach ($widths as $width) {
                 $width = (int) $width;
+                $cacheKey = static::existsCacheKey($path, $width);
 
-                if ($width < 1 || Cache::has(static::existsCacheKey($path, $width))) {
+                if ($width < 1 || Cache::has($cacheKey)) {
+                    continue;
+                }
+
+                if ($assumeExists) {
+                    Cache::forever($cacheKey, Storage::disk('public')->exists($path));
+
                     continue;
                 }
 
@@ -266,7 +303,7 @@ class ImageOptimizer
             return;
         }
 
-        $responses = Http::pool(fn (Pool $pool) => array_map(
+        $responses = Http::timeout(2)->pool(fn (Pool $pool) => array_map(
             fn (array $item) => $pool->head($item['url']),
             array_values($pending),
         ));

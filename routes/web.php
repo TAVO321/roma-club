@@ -18,16 +18,21 @@ use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', [StorefrontController::class, 'home'])->name('home');
-Route::get('/catalogo', [StorefrontController::class, 'index'])->name('products.index');
-Route::get('/catalogo/{product:slug}', [StorefrontController::class, 'show'])->name('products.show');
-Route::get('/talles', [SiteController::class, 'talles'])->name('talles');
-Route::get('/ayuda', [SiteController::class, 'ayuda'])->name('ayuda');
-Route::get('/favoritos', [SiteController::class, 'favorites'])->name('favorites');
-Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
-Route::get('/api/recientes', [SiteController::class, 'recentData']);
-Route::post('/api/favoritos/{product}', [SiteController::class, 'toggleFavorite'])
-    ->name('favorites.toggle')->middleware('auth');
+Route::middleware('throttle:global')->group(function () {
+    Route::get('/', [StorefrontController::class, 'home'])->name('home');
+    Route::get('/catalogo', [StorefrontController::class, 'index'])->name('products.index');
+    Route::get('/catalogo/{product:slug}', [StorefrontController::class, 'show'])->name('products.show');
+    Route::get('/talles', [SiteController::class, 'talles'])->name('talles');
+    Route::get('/ayuda', [SiteController::class, 'ayuda'])->name('ayuda');
+    Route::get('/favoritos', [SiteController::class, 'favorites'])->name('favorites');
+});
+
+Route::middleware('throttle:api')->group(function () {
+    Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
+    Route::get('/api/recientes', [SiteController::class, 'recentData']);
+    Route::post('/api/favoritos/{product}', [SiteController::class, 'toggleFavorite'])
+        ->name('favorites.toggle')->middleware('auth');
+});
 
 Route::post('/catalogo/{product}/resenas', [ReviewController::class, 'store'])
     ->name('reviews.store')->middleware(['auth', 'throttle:10,1']);

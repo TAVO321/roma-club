@@ -14,6 +14,8 @@ class ReviewController extends Controller
     {
         abort_unless($product->active, 404);
 
+        $this->authorize('create', Review::class);
+
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'string', 'max:1000'],

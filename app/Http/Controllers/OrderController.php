@@ -142,7 +142,7 @@ class OrderController extends Controller
 
     public function show(Order $order): Response
     {
-        abort_unless($order->user_id === auth()->id() || auth()->user()?->isAdmin(), 403);
+        $this->authorize('view', $order);
         $order->load('items');
 
         return Inertia::render('Orders/Show', [
@@ -155,7 +155,7 @@ class OrderController extends Controller
      */
     public function cancel(Order $order): RedirectResponse
     {
-        abort_unless($order->user_id === auth()->id(), 403);
+        $this->authorize('cancel', $order);
 
         $cancelled = DB::transaction(function () use ($order): bool {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();

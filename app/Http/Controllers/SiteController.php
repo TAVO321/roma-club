@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -47,6 +48,8 @@ class SiteController extends Controller
             ]);
             $favorited = true;
         }
+
+        Cache::forget("user.{$request->user()->id}.favorites");
 
         return response()->json(['favorited' => $favorited]);
     }
