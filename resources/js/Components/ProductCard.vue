@@ -70,11 +70,11 @@ const emit = defineEmits(['toggleFav']);
                     +{{ hiddenDotCount }}
                 </span>
                 <span v-for="c in textSwatches" :key="c.name" class="rounded-full bg-stone-500 px-2.5 py-1 text-[10px] font-bold leading-none text-ivory capitalize" :title="c.name">{{ c.name }}</span>
-                <span v-if="primaryCategory?.icon" class="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ivory text-ink shadow-sm"
+                <span v-if="primaryCategory?.icon" class="ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ivory text-ink shadow-sm"
                       :title="primaryCategory.name" :aria-label="primaryCategory.name">
-                    <CategoryIcon :icon="primaryCategory.icon" size="h-7 w-7" icon-size="h-7 w-7" />
+                    <CategoryIcon :icon="primaryCategory.icon" size="h-9 w-9" icon-size="h-9 w-9" />
                 </span>
-                <span v-else-if="primaryCategory" class="ml-auto rounded-full bg-stone-200 px-2.5 py-1 text-[10px] font-bold leading-none text-stone-600 capitalize"
+                <span v-else-if="primaryCategory" class="ml-auto rounded-full bg-stone-200 px-3 py-1.5 text-[11px] font-bold leading-none text-stone-600 capitalize"
                       :title="primaryCategory.name">{{ primaryCategory.name }}</span>
             </div>
         </div>
