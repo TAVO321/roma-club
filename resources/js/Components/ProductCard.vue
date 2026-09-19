@@ -61,7 +61,7 @@ const emit = defineEmits(['toggleFav']);
                 <span v-if="unavailable" class="rounded-full px-2 py-0.5 text-[10px] font-bold text-ivory" :class="state === 'reserved' ? 'bg-amber-600' : 'bg-ink/80'">{{ stateLabel }}</span>
                 <span v-if="product.compare_at_price" class="rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
             </div>
-            <div v-if="swatches.length || primaryCategory" class="mt-1 flex flex-wrap items-center gap-1.5">
+            <div v-if="swatches.length" class="mt-1 flex flex-wrap items-center gap-1.5">
                 <span v-for="c in shownDots" :key="c.name" class="h-4 w-4 rounded-full border border-stone-300/60"
                       :style="{ backgroundColor: c.hex }" :title="c.name" :aria-label="c.name"></span>
                 <span v-if="hiddenDotCount" class="grid h-4 w-4 place-items-center rounded-full bg-ink text-[9px] font-bold leading-none text-ivory"
@@ -70,13 +70,14 @@ const emit = defineEmits(['toggleFav']);
                     +{{ hiddenDotCount }}
                 </span>
                 <span v-for="c in textSwatches" :key="c.name" class="rounded-full bg-stone-500 px-2.5 py-1 text-[10px] font-bold leading-none text-ivory capitalize" :title="c.name">{{ c.name }}</span>
-                <span v-if="primaryCategory?.icon" class="ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ivory text-ink shadow-sm"
-                      :title="primaryCategory.name" :aria-label="primaryCategory.name">
-                    <CategoryIcon :icon="primaryCategory.icon" size="h-9 w-9" icon-size="h-9 w-9" />
-                </span>
-                <span v-else-if="primaryCategory" class="ml-auto rounded-full bg-stone-200 px-3 py-1.5 text-[11px] font-bold leading-none text-stone-600 capitalize"
-                      :title="primaryCategory.name">{{ primaryCategory.name }}</span>
             </div>
+
+            <span v-if="primaryCategory?.icon" class="absolute bottom-3 right-3 z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ivory text-ink shadow-md"
+                  :title="primaryCategory.name" :aria-label="primaryCategory.name">
+                <CategoryIcon :icon="primaryCategory.icon" size="h-10 w-10" icon-size="h-10 w-10" />
+            </span>
+            <span v-else-if="primaryCategory" class="absolute bottom-3 right-3 z-10 rounded-full bg-stone-200 px-3.5 py-2 text-xs font-bold leading-none text-stone-600 capitalize shadow-md"
+                  :title="primaryCategory.name">{{ primaryCategory.name }}</span>
         </div>
         <button v-if="showFav" @click.prevent="emit('toggleFav', product.id)"
                 :class="isFav ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
