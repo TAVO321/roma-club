@@ -72,11 +72,11 @@ const emit = defineEmits(['toggleFav']);
                 <span v-for="c in textSwatches" :key="c.name" class="rounded-full bg-stone-500 px-2.5 py-1 text-[10px] font-bold leading-none text-ivory capitalize" :title="c.name">{{ c.name }}</span>
             </div>
 
-            <span v-if="primaryCategory?.icon" class="absolute bottom-3 right-3 z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full text-ink"
+            <span v-if="primaryCategory?.icon" class="absolute bottom-3 right-3 z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full text-ink sm:h-14 sm:w-14"
                   :title="primaryCategory.name" :aria-label="primaryCategory.name">
-                <CategoryIcon :icon="primaryCategory.icon" size="h-10 w-10" icon-size="h-10 w-10" />
+                <CategoryIcon :icon="primaryCategory.icon" size="h-10 w-10 sm:h-12 sm:w-12" icon-size="h-10 w-10 sm:h-12 sm:w-12" />
             </span>
-            <span v-else-if="primaryCategory" class="absolute bottom-3 right-3 z-10 rounded-full px-3.5 py-2 text-xs font-bold leading-none text-stone-600 capitalize"
+            <span v-else-if="primaryCategory" class="absolute bottom-3 right-3 z-10 rounded-full px-3.5 py-2 text-xs font-bold leading-none text-stone-600 capitalize sm:px-4 sm:py-2.5 sm:text-sm"
                   :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'"
                   :title="primaryCategory.name">{{ primaryCategory.name }}</span>
         </div>
