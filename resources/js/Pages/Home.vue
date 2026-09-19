@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, onBeforeUnmount, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
@@ -12,19 +12,42 @@ const props = defineProps({
 });
 
 const recentProducts = ref([]);
+const recentSentinel = ref(null);
+let recentObserver = null;
 
-onMounted(async () => {
+async function loadRecent() {
+    if (recentObserver) {
+        recentObserver.disconnect();
+        recentObserver = null;
+    }
     try {
         const raw = localStorage.getItem('roma_recent');
         const ids = (raw ? JSON.parse(raw) : []).filter(Number).slice(0, 4);
-        if (ids.length) {
-            const res = await fetch('/api/recientes?ids=' + encodeURIComponent(ids.join(',')));
-            const data = await res.json();
-            recentProducts.value = data.products ?? [];
-        }
+        if (!ids.length) return;
+        const res = await fetch('/api/recientes?ids=' + encodeURIComponent(ids.join(',')));
+        const data = await res.json();
+        recentProducts.value = data.products ?? [];
     } catch {
         /* ignore */
     }
+}
+
+onMounted(() => {
+    if (!recentSentinel.value) return;
+    if (typeof IntersectionObserver === 'undefined') {
+        loadRecent();
+        return;
+    }
+    recentObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+            loadRecent();
+        }
+    }, { rootMargin: '400px 0px' });
+    recentObserver.observe(recentSentinel.value);
+});
+
+onBeforeUnmount(() => {
+    if (recentObserver) recentObserver.disconnect();
 });
 </script>
 
@@ -85,6 +108,8 @@ onMounted(async () => {
                 </div>
             </div>
         </section>
+
+        <section ref="recentSentinel" aria-hidden="true" class="h-px"></section>
 
         <section v-if="recentProducts.length" class="mx-auto max-w-7xl px-4 pb-16 pt-14">
             <div class="mb-6 flex items-end justify-between">

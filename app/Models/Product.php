@@ -141,6 +141,15 @@ class Product extends Model
             ->all();
     }
 
+    /**
+     * Reescribe el origen de la imagen hacia la base configurada (`images.public_url`)
+     * para que las URLs históricas de otro bucket sigan resolviendo en producción.
+     */
+    protected function getImageAttribute(): ?string
+    {
+        return ImageOptimizer::publicUrl($this->attributes['image'] ?? null);
+    }
+
     protected function getImageWebpAttribute(): ?string
     {
         return $this->image ? ImageOptimizer::variantUrl($this->image, 480) : null;

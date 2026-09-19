@@ -1,14 +1,16 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
+import { useOrderStatuses } from '../../composables/useOrderStatuses.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import { formatCartLines, waLink } from '../../composables/useWhatsApp';
-import { statusClass, statusEs } from '../../utils/orderStatuses';
 import AppIcon from '../../Components/AppIcon.vue';
 
 const props = defineProps({ order: Object });
 
 const { money } = useMoney();
+
+const { statusEs, statusClass } = useOrderStatuses();
 
 function consultar() {
     const items = formatCartLines(props.order.items, (it) => money(it.qty * it.price));

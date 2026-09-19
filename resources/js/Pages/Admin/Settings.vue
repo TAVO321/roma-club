@@ -7,23 +7,14 @@ const props = defineProps({
     whatsapp_code: String,
     whatsapp_number: String,
     store_name: String,
+    currency: Object,
+    countries: {
+        type: Array,
+        default: () => [],
+    },
 });
 
-const COUNTRIES = [
-    { code: '+54', name: 'Argentina' },
-    { code: '+591', name: 'Bolivia' },
-    { code: '+55', name: 'Brasil' },
-    { code: '+1', name: 'Canadá / EE.UU.' },
-    { code: '+56', name: 'Chile' },
-    { code: '+57', name: 'Colombia' },
-    { code: '+593', name: 'Ecuador' },
-    { code: '+34', name: 'España' },
-    { code: '+52', name: 'México' },
-    { code: '+595', name: 'Paraguay' },
-    { code: '+51', name: 'Perú' },
-    { code: '+598', name: 'Uruguay' },
-    { code: '+58', name: 'Venezuela' },
-];
+const COUNTRIES = Array.isArray(props.countries) ? props.countries : [];
 
 const known = COUNTRIES.some((c) => c.code === props.whatsapp_code);
 const country = ref(known ? props.whatsapp_code : 'custom');
@@ -81,6 +72,14 @@ function save() {
                     <input v-model="form.store_name" type="text" maxlength="60"
                            class="mt-2 w-full rounded-xl border-stone-300 bg-ivory" />
                     <p v-if="form.errors.store_name" class="mt-1 text-sm text-red-600">{{ form.errors.store_name }}</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-stone-700">Moneda</label>
+                    <p class="mt-0.5 text-xs text-stone-500">
+                        Se usa en toda la tienda. Configurada: <strong>{{ currency?.code ?? 'BOB' }}</strong>
+                        ({{ currency?.symbol ?? 'Bs' }} · {{ currency?.locale ?? 'es-BO' }}).
+                    </p>
                 </div>
 
                 <div class="flex items-center justify-end gap-3">

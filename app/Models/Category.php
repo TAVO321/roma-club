@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageOptimizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,14 @@ class Category extends Model
     protected $fillable = ['name', 'icon'];
 
     private static array $pendingDiskPaths = [];
+
+    /**
+     * Reescribe el origen del icono hacia la base configurada (`images.public_url`).
+     */
+    protected function getIconAttribute(): ?string
+    {
+        return ImageOptimizer::publicUrl($this->attributes['icon'] ?? null);
+    }
 
     public function products(): HasMany
     {

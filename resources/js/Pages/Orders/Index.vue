@@ -2,14 +2,16 @@
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
+import { useOrderStatuses } from '../../composables/useOrderStatuses.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import { formatCartLines, waLink } from '../../composables/useWhatsApp';
-import { statusClass, statusEs } from '../../utils/orderStatuses';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
 
 const props = defineProps({ orders: Array });
 
 const { money } = useMoney();
+
+const { statusEs, statusClass } = useOrderStatuses();
 
 const cancelTarget = ref(null);
 

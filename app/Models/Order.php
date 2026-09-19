@@ -45,6 +45,22 @@ class Order extends Model
 
     public const APARTADO_DIAS = 2;
 
+    /**
+     * Días de vigencia de un apartado (configurable en settings).
+     */
+    public static function apartadoDays(): int
+    {
+        return Setting::int('store.apartado_days', self::APARTADO_DIAS);
+    }
+
+    /**
+     * Cantidad máxima de apartados activos por cliente (configurable en settings).
+     */
+    public static function maxActiveApartados(): int
+    {
+        return Setting::int('store.max_active_apartados', 3);
+    }
+
     protected $fillable = ['code', 'user_id', 'status', 'total', 'discount', 'coupon_id', 'coupon_code', 'expires_at', 'notes'];
 
     protected function casts(): array

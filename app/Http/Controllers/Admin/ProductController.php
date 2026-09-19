@@ -262,20 +262,18 @@ class ProductController extends Controller
     }
 
     /**
-     * Devuelve las rutas de archivos locales (storage/productos) que dejaron de usarse.
+     * Devuelve las rutas del disco (local o bucket) que dejaron de usarse y deben borrarse.
      */
     private function removedLocalPaths(array $old, array $urls): array
     {
-        $localPrefix = Storage::disk('public')->url('productos');
+        $keep = collect($urls)->map(fn (string $url) => ImageOptimizer::diskPathFromUrl($url))->filter()->values()->all();
 
-        $pathOf = fn (string $url) => str_starts_with($url, $localPrefix)
-            ? 'productos/'.substr($url, strlen($localPrefix) + 1)
-            : null;
-
-        $oldPaths = collect($old)->map($pathOf)->filter()->values()->all();
-        $newUrls = collect($urls)->filter(fn ($url) => str_starts_with($url, $localPrefix))->all();
-
-        return array_values(array_diff($oldPaths, collect($newUrls)->map($pathOf)->filter()->all()));
+        return collect($old)
+            ->map(fn (string $url) => ImageOptimizer::diskPathFromUrl($url))
+            ->filter()
+            ->filter(fn (string $path) => ! in_array($path, $keep, true))
+            ->values()
+            ->all();
     }
 
     private function uniqueSlug(string $name): string

@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -34,6 +35,34 @@ class StorefrontController extends Controller
 
     public const IMG_LARGE = 1200;
 
+    private function homeCacheTtl(): int
+    {
+        return Setting::int('cache.catalog_home_ttl', self::HOME_CACHE_TTL);
+    }
+
+    private function relatedCacheTtl(): int
+    {
+        return Setting::int('cache.catalog_related_ttl', self::RELATED_CACHE_TTL);
+    }
+
+    private function euSizes(): array
+    {
+        $start = Setting::int('catalog.eu_sizes_start', self::EU_SIZES_START);
+        $end = Setting::int('catalog.eu_sizes_end', self::EU_SIZES_END);
+
+        return $end >= $start ? range($start, $end) : [];
+    }
+
+    private function pageSize(): int
+    {
+        return Setting::int('catalog.page_size', 12);
+    }
+
+    private function homeCount(string $key): int
+    {
+        return Setting::int($key, 4);
+    }
+
     /** Rango estándar de tallas europeas: niños (18–35) y adultos (36–47). */
     private const EU_SIZES_START = 18;
 
@@ -41,13 +70,13 @@ class StorefrontController extends Controller
 
     private function catalogFilters(): array
     {
-        return Cache::remember(self::FILTERS_CACHE_KEY, 3600, function () {
+        return Cache::remember(self::FILTERS_CACHE_KEY, Setting::int('cache.catalog_filters_ttl', 3600), function () {
             $sizes = Product::available()->pluck('sizes')
                 ->filter()
                 ->flatMap(fn (array $list) => collect($list)->filter(fn ($qty) => $qty > 0)->keys())
                 ->unique();
 
-            $sizes = collect(range(self::EU_SIZES_START, self::EU_SIZES_END))
+            $sizes = collect($this->euSizes())
                 ->merge($sizes)
                 ->unique()
                 ->sortBy(fn ($size) => (float) $size)
@@ -70,25 +99,33 @@ class StorefrontController extends Controller
     {
         ['featured' => $featured, 'latest' => $latest, 'unavailable' => $unavailable, 'stats' => $stats] = Cache::remember(
             self::HOME_CACHE_KEY,
-            self::HOME_CACHE_TTL,
+            $this->homeCacheTtl(),
             function (): array {
-                return [
-                    'featured' => Product::available()->with(self::WITH_BRAND_CATEGORY)->where('featured', true)
-                        ->orderBy('id')->take(4)->get()->toArray(),
-                    'latest' => Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take(4)->get()->toArray(),
-                    'unavailable' => Product::unavailable()->with(self::WITH_BRAND_CATEGORY)
-                        ->withCount(['orderItems as active_apartados_count' => fn ($query) => $query->whereHas('order', fn ($order) => $order->where('status', Order::STATUS_APARTADO))])
-                        ->latest()
-                        ->take(4)
-                        ->get()
-                        ->map(function (Product $product): array {
-                            $data = $product->toArray();
-                            $data['state'] = $product->active_apartados_count > 0 ? 'reserved' : 'soldout';
-                            unset($data['active_apartados_count']);
+                $featured = Product::available()->with(self::WITH_BRAND_CATEGORY)->where('featured', true)
+                    ->orderBy('id')->take($this->homeCount('home.featured_count'))->get();
 
-                            return $data;
-                        })
-                        ->all(),
+                $latest = Product::available()->with(self::WITH_BRAND_CATEGORY)->latest()->take($this->homeCount('home.latest_count'))->get();
+
+                ImageOptimizer::primeVariantsBatch($featured->pluck('image')->merge($latest->pluck('image')), [self::IMG_WEBP]);
+
+                $unavailable = Product::unavailable()->with(self::WITH_BRAND_CATEGORY)
+                    ->withCount(['orderItems as active_apartados_count' => fn ($query) => $query->whereHas('order', fn ($order) => $order->where('status', Order::STATUS_APARTADO))])
+                    ->latest()
+                    ->take($this->homeCount('home.unavailable_count'))
+                    ->get();
+
+                ImageOptimizer::primeVariantsBatch($unavailable->pluck('image'), [self::IMG_WEBP]);
+
+                return [
+                    'featured' => $featured->toArray(),
+                    'latest' => $latest->toArray(),
+                    'unavailable' => $unavailable->map(function (Product $product): array {
+                        $data = $product->toArray();
+                        $data['state'] = $product->active_apartados_count > 0 ? 'reserved' : 'soldout';
+                        unset($data['active_apartados_count']);
+
+                        return $data;
+                    })->all(),
                     'stats' => [
                         'products' => Product::available()->count(),
                         'brands' => Product::available()->distinct('brand_id')->count('brand_id'),
@@ -145,7 +182,10 @@ class StorefrontController extends Controller
             default => 'created_at',
         }, in_array($dir, ['asc', 'desc']) ? $dir : 'desc');
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate($this->pageSize())->withQueryString();
+
+        ImageOptimizer::primeVariantsBatch($products->pluck('image'), [self::IMG_WEBP]);
+
         $catalogFilters = $this->catalogFilters();
 
         return Inertia::render('Catalog/Index', [
@@ -201,13 +241,18 @@ class StorefrontController extends Controller
                 'count' => $approved->count(),
             ],
             'myReview' => $reviews->first(fn (Review $r) => auth()->check() && $r->user_id === auth()->id()),
-            'related' => Cache::remember(self::RELATED_CACHE_KEY.'.'.$product->id, self::RELATED_CACHE_TTL, fn () => Product::available()->with(self::WITH_BRAND_CATEGORY)
-                ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
-                ->where('id', '!=', $product->id)
-                ->orderBy('id')
-                ->take(4)
-                ->get()
-                ->each->setAppends(['brand', 'category', 'color', 'colors', 'image_webp'])),
+            'related' => Cache::remember(self::RELATED_CACHE_KEY.'.'.$product->id, $this->relatedCacheTtl(), function () use ($product) {
+                $related = Product::available()->with(self::WITH_BRAND_CATEGORY)
+                    ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
+                    ->where('id', '!=', $product->id)
+                    ->orderBy('id')
+                    ->take($this->homeCount('home.latest_count'))
+                    ->get();
+
+                ImageOptimizer::primeVariantsBatch($related->pluck('image'), [self::IMG_WEBP]);
+
+                return $related->each->setAppends(['brand', 'category', 'color', 'colors', 'image_webp']);
+            }),
         ]);
     }
 }

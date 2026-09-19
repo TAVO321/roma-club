@@ -20,6 +20,14 @@ class ProductImage extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /**
+     * Reescribe el origen hacia la base configurada (`images.public_url`).
+     */
+    protected function getUrlAttribute(): ?string
+    {
+        return ImageOptimizer::publicUrl($this->attributes['url'] ?? null);
+    }
+
     protected function getUrlWebpAttribute(): ?string
     {
         return $this->url ? ImageOptimizer::variantUrl($this->url, 480) : null;

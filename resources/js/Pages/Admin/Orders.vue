@@ -2,15 +2,17 @@
 import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
+import { useOrderStatuses } from '../../composables/useOrderStatuses.js';
 import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import Pagination from '../../Components/Pagination.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
-import { STATUS_ES, statusClass, statusEs } from '../../utils/orderStatuses';
 
 const props = defineProps({ orders: Object, filters: Object, overdue: Object });
 
 const { money } = useMoney();
+
+const { STATUS_ES, statusEs, statusClass } = useOrderStatuses();
 
 const ROUTES = ['apartado', 'confirmado', 'enviado', 'entregado'];
 

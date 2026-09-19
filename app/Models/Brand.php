@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageOptimizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,14 @@ class Brand extends Model
     protected $fillable = ['name', 'logo'];
 
     private static array $pendingDiskPaths = [];
+
+    /**
+     * Reescribe el origen del logo hacia la base configurada (`images.public_url`).
+     */
+    protected function getLogoAttribute(): ?string
+    {
+        return ImageOptimizer::publicUrl($this->attributes['logo'] ?? null);
+    }
 
     public function products(): HasMany
     {

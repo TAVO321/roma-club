@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Favorite;
 use App\Models\Setting;
 use App\Services\CartService;
+use App\Services\StoreConfig;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,6 +40,9 @@ class HandleInertiaRequests extends Middleware
             'store' => [
                 'name' => (string) Setting::get('store_name', config('app.name')),
             ],
+            'currency' => StoreConfig::currency(),
+            'order_statuses' => StoreConfig::statuses(),
+            'catalog_icons' => StoreConfig::catalogIcons(),
         ];
     }
 }

@@ -58,8 +58,9 @@ class ApartadoService
     /**
      * Renueva (extiende) un apartado activo por dias adicionales.
      */
-    public function renew(Order $order, int $days = 2): bool
+    public function renew(Order $order, ?int $days = null): bool
     {
+        $days ??= Order::apartadoDays();
         if (! $order->isActiveApartado()) {
             return false;
         }

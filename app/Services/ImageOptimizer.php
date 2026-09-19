@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -26,22 +27,57 @@ class ImageOptimizer
 
     private const EXIST_CACHE_PREFIX = 'img.opt.v1.';
 
+    /**
+     * Base pública configurada para las imágenes (settings `images.public_url`),
+     * o null si no se definió. Permite reescribir URLs históricas de otro
+     * dominio (por ejemplo, el bucket original de Laravel Cloud) hacia la base
+     * nueva (bucket R2) sin tocar los datos de la BD.
+     */
+    public static function configuredBase(): ?string
+    {
+        $configured = (string) Setting::get('images.public_url', '');
+
+        return $configured === '' ? null : rtrim($configured, '/');
+    }
+
+    /**
+     * Bases públicas candidatas en orden de prioridad: la configurada y la del
+     * disco público actual. Se usan para extraer la ruta de una URL.
+     *
+     * @return array<int, string>
+     */
+    private static function publicBases(): array
+    {
+        $bases = [];
+
+        if (($configured = static::configuredBase()) !== null) {
+            $bases[] = $configured;
+        }
+
+        if (($storage = rtrim((string) Storage::disk('public')->url(''), '/')) !== '') {
+            $bases[] = $storage;
+        }
+
+        return array_values(array_unique($bases));
+    }
+
     public static function baseUrl(): string
     {
-        return rtrim((string) Storage::disk('public')->url(''), '/');
+        return static::configuredBase() ?? rtrim((string) Storage::disk('public')->url(''), '/');
     }
 
     /**
      * Convierte una URL pública a la ruta del disco público (o null si no es una
-     * imagen de producto del disco público remoto). Admite URLs del disco local
-     * y URLs del bucket remoto para que `img` se resuelva igual en cualquier entorno.
+     * imagen de producto del disco público remoto). Admite URLs del disco local,
+     * URLs del bucket remoto y URLs de la base configurada (`images.public_url`)
+     * para que `img` se resuelva igual en cualquier entorno.
      */
     public static function diskPathFromUrl(string $url): ?string
     {
-        $base = static::baseUrl();
-
-        if ($base !== '' && str_starts_with($url, $base.'/')) {
-            return substr($url, strlen($base) + 1);
+        foreach (static::publicBases() as $base) {
+            if (str_starts_with($url, $base.'/')) {
+                return substr($url, strlen($base) + 1);
+            }
         }
 
         $path = (string) parse_url($url, PHP_URL_PATH);
@@ -51,6 +87,36 @@ class ImageOptimizer
         }
 
         return ltrim($path, '/');
+    }
+
+    /**
+     * Reescribe el origen de una URL absoluta hacia la base configurada
+     * (`images.public_url`) cuando difiere, sin tocar rutas locales `/storage`.
+     * Sirve para que productos, logos e iconos históricos de otro dominio sigan
+     * resolviendo contra el bucket nuevo. Devuelve la URL tal cual si no aplica.
+     */
+    public static function publicUrl(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return $url;
+        }
+
+        $configured = static::configuredBase();
+
+        if ($configured === null) {
+            return $url;
+        }
+
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        if ($path === ''
+            || str_starts_with($path, '/storage')
+            || (! str_starts_with($path, '/productos/') && ! str_starts_with($path, '/logos/') && ! str_starts_with($path, '/iconos/'))
+            || static::urlOrigin($url) === static::urlOrigin($configured)) {
+            return $url;
+        }
+
+        return $configured.$path;
     }
 
     /**
@@ -81,7 +147,7 @@ class ImageOptimizer
             return $url;
         }
 
-        $base = static::urlOrigin($url) ?? static::baseUrl();
+        $base = static::configuredBase() ?? static::urlOrigin($url) ?? static::baseUrl();
 
         return $base.'/'.static::variantPath($path, $width);
     }
@@ -123,10 +189,10 @@ class ImageOptimizer
                 return true;
             }
 
-            $origin = static::urlOrigin($url);
-            $base = static::baseUrl();
+            $origin = static::configuredBase() ?? static::urlOrigin($url);
+            $localBase = rtrim((string) Storage::disk('public')->url(''), '/');
 
-            if ($origin === null || $origin === static::urlOrigin($base)) {
+            if ($origin === null || $origin === static::urlOrigin($localBase)) {
                 return false;
             }
 
@@ -175,9 +241,9 @@ class ImageOptimizer
                 continue;
             }
 
-            $origin = static::urlOrigin($url);
+            $origin = static::configuredBase() ?? static::urlOrigin($url);
 
-            if ($origin === null || $origin === static::urlOrigin(static::baseUrl())) {
+            if ($origin === null || $origin === static::urlOrigin(rtrim((string) Storage::disk('public')->url(''), '/'))) {
                 continue;
             }
 

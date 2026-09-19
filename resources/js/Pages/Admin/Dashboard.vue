@@ -1,10 +1,12 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
+import { useOrderStatuses } from '../../composables/useOrderStatuses.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
-import { statusClass, statusEs } from '../../utils/orderStatuses';
 
 const { money, moneyK } = useMoney();
+
+const { statusEs, statusClass } = useOrderStatuses();
 
 const props = defineProps({
     stats: Object,

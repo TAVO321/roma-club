@@ -32,8 +32,8 @@ class OrderController extends Controller
             ->where('user_id', $request->user()->id)
             ->count();
 
-        if ($apartadosActivos >= 3) {
-            return back()->with('error', 'Ya tenés 3 apartados activos. Finalizá o dejá vencer uno antes.');
+        if ($apartadosActivos >= Order::maxActiveApartados()) {
+            return back()->with('error', 'Ya tenés '.Order::maxActiveApartados().' apartados activos. Finalizá o dejá vencer uno antes.');
         }
 
         $coupon = $this->cart->coupon();
@@ -86,7 +86,7 @@ class OrderController extends Controller
                     'coupon_id' => $coupon?->id,
                     'coupon_code' => $coupon?->code,
                     'notes' => $notes ?: null,
-                    'expires_at' => now()->addDays(Order::APARTADO_DIAS),
+                    'expires_at' => now()->addDays(Order::apartadoDays()),
                 ]);
 
                 foreach ($items as $item) {

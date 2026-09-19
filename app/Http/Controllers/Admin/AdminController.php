@@ -114,7 +114,7 @@ class AdminController extends Controller
         $renewed = app(ApartadoService::class)->renew($order);
 
         return back()->with($renewed ? 'success' : 'error', $renewed
-            ? 'Apartado renovado por 2 días.'
+            ? 'Apartado renovado por '.Order::apartadoDays().' días.'
             : 'El apartado ya no está activo y no puede renovarse.');
     }
 

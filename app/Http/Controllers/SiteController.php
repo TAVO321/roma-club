@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Favorite;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ class SiteController extends Controller
      */
     public function favoritesData(Request $request): JsonResponse
     {
-        return $this->productsByIds($request, 50, false);
+        return $this->productsByIds($request, Setting::int('store.favorites_api_max', 50), false);
     }
 
     /**
@@ -63,7 +64,7 @@ class SiteController extends Controller
      */
     public function recentData(Request $request): JsonResponse
     {
-        return $this->productsByIds($request, 8, true);
+        return $this->productsByIds($request, Setting::int('store.recent_api_max', 8), true);
     }
 
     private function productsByIds(Request $request, int $limit, bool $preserveOrder): JsonResponse
@@ -76,7 +77,7 @@ class SiteController extends Controller
             ->values();
 
         $byId = Product::available()
-            ->with('brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name', 'colorsRel:id,name,hex')
+            ->with('brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name', 'colorsRel:id,name,hex', 'categories:id,name,icon')
             ->whereIn('id', $ids)
             ->get()
             ->keyBy('id');
@@ -98,6 +99,7 @@ class SiteController extends Controller
             'id' => $p->id,
             'name' => $p->name,
             'brand' => $p->brand,
+            'brand_logo' => $p->brand_logo,
             'price' => (float) $p->price,
             'compare_at_price' => $p->compare_at_price !== null ? (float) $p->compare_at_price : null,
             'image' => $p->image,
@@ -107,6 +109,8 @@ class SiteController extends Controller
             'gender' => $p->gender,
             'color' => $p->color,
             'colors' => $p->colors,
+            'color_swatches' => $p->color_swatches,
+            'categories' => $p->categories,
         ];
     }
 }

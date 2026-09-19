@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\StoreConfig;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,6 +21,8 @@ class SettingController extends Controller
             'whatsapp_code' => $code,
             'whatsapp_number' => Setting::normalizeNumber($number, $code),
             'store_name' => (string) Setting::get('store_name', config('app.name')),
+            'currency' => StoreConfig::currency(),
+            'countries' => StoreConfig::countries(),
         ]);
     }
 

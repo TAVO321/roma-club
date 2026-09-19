@@ -38,14 +38,15 @@ const emit = defineEmits(['toggleFav']);
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-70' : ''" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
-            <img v-if="unavailable" src="/stamps/agotado.png" alt="Agotado"
+            <img v-if="unavailable" src="/stamps/agotado.webp" alt="Agotado"
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
             <span v-if="product.gender" class="absolute left-3 top-3 rounded-full border border-white/60 bg-ink/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-ivory capitalize backdrop-blur-sm">{{ product.gender }}</span>
         </div>
         <div class="p-4">
             <p class="flex min-w-0 items-center gap-1.5">
-                <img v-if="product.brand_logo" :src="product.brand_logo" :alt="product.brand"
-                     loading="lazy" decoding="async" class="h-5 w-auto shrink-0 object-contain md:h-6" />
+<img v-if="product.brand_logo" :src="product.brand_logo" :alt="product.brand"
+                 loading="lazy" decoding="async" width="160" height="64"
+                 class="h-5 w-auto shrink-0 object-contain md:h-6" />
                 <span v-if="product.brand" class="text-sm font-black tracking-tight text-ink md:text-lg">{{ product.brand }}</span>
             </p>
             <div class="mt-0">

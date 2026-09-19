@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
+import { useOrderStatuses } from '../../composables/useOrderStatuses.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
-import { statusClass, statusEs } from '../../utils/orderStatuses';
 
 const props = defineProps({
     month: String,
@@ -15,6 +15,8 @@ const props = defineProps({
 });
 
 const { money } = useMoney();
+
+const { statusEs, statusClass } = useOrderStatuses();
 
 const monthInput = ref(props.month ?? '');
 const fromInput = ref('');
