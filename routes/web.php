@@ -25,6 +25,7 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/talles', [SiteController::class, 'talles'])->name('talles');
     Route::get('/ayuda', [SiteController::class, 'ayuda'])->name('ayuda');
     Route::get('/favoritos', [SiteController::class, 'favorites'])->name('favorites');
+    Route::get('/agotados', [StorefrontController::class, 'soldOut'])->name('sold-out');
 });
 
 Route::middleware('throttle:api')->group(function () {

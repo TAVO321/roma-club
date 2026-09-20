@@ -170,14 +170,19 @@ class Product extends Model
         return (int) ($this->stock_total ?? array_sum($this->sizes ?? []));
     }
 
+    public function scopeActive($query)
+    {
+        return $query->where('active', true);
+    }
+
     public function scopeAvailable($query)
     {
-        return $query->where('active', true)->where('stock_total', '>', 0);
+        return $query->active()->where('stock_total', '>', 0);
     }
 
     public function scopeUnavailable($query)
     {
-        return $query->where('active', true)->where('stock_total', '<=', 0);
+        return $query->active()->where('stock_total', '<=', 0);
     }
 
     protected static function booted(): void

@@ -121,12 +121,12 @@ class StorefrontStockTest extends TestCase
         $this->get(route('home'))
             ->assertInertia(fn ($page) => $page
                 ->component('Home')
-                ->has('unavailable', 1)
-                ->where('unavailable.0.state', 'soldout'));
+                ->has('soldOut', 1)
+                ->where('soldOut.0.state', 'soldout'));
     }
 
     #[Test]
-    public function la_home_marca_los_apartados_al_final(): void
+    public function la_home_no_lista_apartados_en_agotados(): void
     {
         $product = $this->makeProduct(['40' => 0]);
 
@@ -148,8 +148,65 @@ class StorefrontStockTest extends TestCase
         $this->get(route('home'))
             ->assertInertia(fn ($page) => $page
                 ->component('Home')
-                ->has('unavailable', 1)
-                ->where('unavailable.0.state', 'reserved'));
+                ->has('soldOut', 0));
+    }
+
+    #[Test]
+    public function el_catalogo_incluye_productos_apartados_y_agotados_marcados(): void
+    {
+        $available = $this->makeProduct(['40' => 3]);
+        $soldOut = $this->makeProduct(['41' => 0]);
+
+        $reservedProduct = $this->makeProduct(['42' => 0]);
+        $order = Order::create([
+            'code' => 'TEST-'.uniqid(),
+            'user_id' => User::factory()->create()->id,
+            'status' => Order::STATUS_APARTADO,
+            'total' => 50,
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $reservedProduct->id,
+            'product_name' => $reservedProduct->name,
+            'qty' => 1,
+            'price' => 50,
+        ]);
+
+        $this->get(route('products.index'))
+            ->assertInertia(fn ($page) => $page
+                ->component('Catalog/Index')
+                ->has('products.data', 3)
+                ->where('products.data.0.state', 'available')
+                ->where('products.data.1.state', fn ($state) => in_array($state, ['reserved', 'soldout'], true))
+                ->where('products.data.2.state', fn ($state) => in_array($state, ['reserved', 'soldout'], true)));
+    }
+
+    #[Test]
+    public function la_pagina_agotados_muestra_solo_productos_sin_stock_ni_apartados(): void
+    {
+        $soldOut = $this->makeProduct(['41' => 0]);
+
+        $reservedProduct = $this->makeProduct(['42' => 0]);
+        $order = Order::create([
+            'code' => 'TEST-'.uniqid(),
+            'user_id' => User::factory()->create()->id,
+            'status' => Order::STATUS_APARTADO,
+            'total' => 50,
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $reservedProduct->id,
+            'product_name' => $reservedProduct->name,
+            'qty' => 1,
+            'price' => 50,
+        ]);
+
+        $this->get(route('sold-out'))
+            ->assertInertia(fn ($page) => $page
+                ->component('Catalog/SoldOut')
+                ->has('products.data', 1)
+                ->where('products.data.0.id', $soldOut->id)
+                ->where('products.data.0.state', 'soldout'));
     }
 
     #[Test]

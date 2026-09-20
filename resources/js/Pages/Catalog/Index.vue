@@ -65,7 +65,7 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Todos los modelos</p>
                     <h1 class="text-4xl font-black tracking-tight">Catálogo</h1>
                 </div>
-                <span class="text-sm text-stone-500">{{ products.total }} artículos disponibles</span>
+                <span class="text-sm text-stone-500">{{ products.total }} artículos</span>
             </div>
 
             <div class="mb-8 flex flex-col gap-3 border-b border-stone-200 pb-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 lg:flex-nowrap">
@@ -106,7 +106,7 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                 <div aria-busy="isFiltering" class="transition-opacity duration-200"
                      :class="isFiltering ? 'pointer-events-none opacity-40' : 'opacity-100'">
                     <div v-if="products.data.length" class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                        <ProductCard v-for="p in products.data" :key="p.id" :product="p" :show-fav="true" :is-fav="isFav(p.id)" badges="detailed" @toggle-fav="toggleFav" />
+                        <ProductCard v-for="p in products.data" :key="p.id" :product="p" :state="p.state" :show-fav="true" :is-fav="isFav(p.id)" badges="detailed" @toggle-fav="toggleFav" />
                     </div>
 
                     <div v-else class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center">

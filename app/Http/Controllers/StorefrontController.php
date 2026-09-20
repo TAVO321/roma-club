@@ -71,7 +71,7 @@ class StorefrontController extends Controller
     private function catalogFilters(): array
     {
         return Cache::remember(self::FILTERS_CACHE_KEY, Setting::int('cache.catalog_filters_ttl', 3600), function () {
-            $sizes = Product::available()->pluck('sizes')
+            $sizes = Product::active()->pluck('sizes')
                 ->filter()
                 ->flatMap(fn (array $list) => collect($list)->filter(fn ($qty) => $qty > 0)->keys())
                 ->unique();
@@ -85,9 +85,9 @@ class StorefrontController extends Controller
                 ->all();
 
             return [
-                'genders' => Product::available()->whereNotNull('gender')->where('gender', '!=', '')
+                'genders' => Product::active()->whereNotNull('gender')->where('gender', '!=', '')
                     ->distinct()->orderBy('gender')->pluck('gender')->all(),
-                'colors' => Color::whereHas('productColors', fn ($q) => $q->available())->orderBy('name')->pluck('name')->all(),
+                'colors' => Color::whereHas('productColors', fn ($q) => $q->active())->orderBy('name')->pluck('name')->all(),
                 'sizes' => $sizes,
                 'brands' => Brand::orderBy('name')->pluck('name')->all(),
                 'categories' => Category::orderBy('name')->get(['id', 'name', 'icon'])->map(fn (Category $c) => ['id' => $c->id, 'name' => $c->name, 'icon' => $c->icon])->all(),
@@ -97,7 +97,7 @@ class StorefrontController extends Controller
 
     public function home(): Response
     {
-        ['featured' => $featured, 'latest' => $latest, 'unavailable' => $unavailable, 'stats' => $stats] = Cache::remember(
+        ['featured' => $featured, 'latest' => $latest, 'soldOut' => $soldOut, 'stats' => $stats] = Cache::remember(
             self::HOME_CACHE_KEY,
             $this->homeCacheTtl(),
             function (): array {
@@ -108,21 +108,20 @@ class StorefrontController extends Controller
 
                 ImageOptimizer::primeVariantsBatch($featured->pluck('image')->merge($latest->pluck('image')), [self::IMG_WEBP]);
 
-                $unavailable = Product::unavailable()->with(self::WITH_BRAND_CATEGORY)
-                    ->withCount(['orderItems as active_apartados_count' => fn ($query) => $query->whereHas('order', fn ($order) => $order->where('status', Order::STATUS_APARTADO))])
+                $soldOut = Product::unavailable()->with(self::WITH_BRAND_CATEGORY)
+                    ->whereDoesntHave('orderItems.order', fn ($query) => $query->where('status', Order::STATUS_APARTADO))
                     ->latest()
                     ->take($this->homeCount('home.unavailable_count'))
                     ->get();
 
-                ImageOptimizer::primeVariantsBatch($unavailable->pluck('image'), [self::IMG_WEBP]);
+                ImageOptimizer::primeVariantsBatch($soldOut->pluck('image'), [self::IMG_WEBP]);
 
                 return [
                     'featured' => $featured->toArray(),
                     'latest' => $latest->toArray(),
-                    'unavailable' => $unavailable->map(function (Product $product): array {
+                    'soldOut' => $soldOut->map(function (Product $product): array {
                         $data = $product->toArray();
-                        $data['state'] = $product->active_apartados_count > 0 ? 'reserved' : 'soldout';
-                        unset($data['active_apartados_count']);
+                        $data['state'] = 'soldout';
 
                         return $data;
                     })->all(),
@@ -137,14 +136,16 @@ class StorefrontController extends Controller
         return Inertia::render('Home', [
             'featured' => $featured,
             'latest' => $latest,
-            'unavailable' => $unavailable,
+            'soldOut' => $soldOut,
             'stats' => $stats,
         ]);
     }
 
     public function index(Request $request): Response
     {
-        $query = Product::available()->with(self::WITH_BRAND_CATEGORY);
+        $query = Product::active()
+            ->with(self::WITH_BRAND_CATEGORY)
+            ->withCount(['orderItems as active_apartados_count' => fn ($query) => $query->whereHas('order', fn ($order) => $order->where('status', Order::STATUS_APARTADO))]);
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -186,6 +187,17 @@ class StorefrontController extends Controller
 
         ImageOptimizer::primeVariantsBatch($products->pluck('image'), [self::IMG_WEBP]);
 
+        $products->getCollection()->transform(function (Product $product): Product {
+            if ($product->stock_total <= 0) {
+                $product->state = $product->active_apartados_count > 0 ? 'reserved' : 'soldout';
+            } else {
+                $product->state = 'available';
+            }
+            unset($product->active_apartados_count);
+
+            return $product;
+        });
+
         $catalogFilters = $this->catalogFilters();
 
         return Inertia::render('Catalog/Index', [
@@ -196,6 +208,28 @@ class StorefrontController extends Controller
             'genders' => $catalogFilters['genders'],
             'colors' => $catalogFilters['colors'],
             'sizes' => $catalogFilters['sizes'],
+        ]);
+    }
+
+    public function soldOut(): Response
+    {
+        $products = Product::unavailable()
+            ->with(self::WITH_BRAND_CATEGORY)
+            ->whereDoesntHave('orderItems.order', fn ($query) => $query->where('status', Order::STATUS_APARTADO))
+            ->latest()
+            ->paginate($this->pageSize())
+            ->withQueryString();
+
+        ImageOptimizer::primeVariantsBatch($products->pluck('image'), [self::IMG_WEBP]);
+
+        $products->getCollection()->transform(function (Product $product): Product {
+            $product->state = 'soldout';
+
+            return $product;
+        });
+
+        return Inertia::render('Catalog/SoldOut', [
+            'products' => $products,
         ]);
     }
 

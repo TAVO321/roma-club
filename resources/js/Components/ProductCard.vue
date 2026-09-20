@@ -17,7 +17,9 @@ const props = defineProps({
 const { money, moneyTrim } = useMoney();
 
 const unavailable = computed(() => props.state !== 'available');
-const stateLabel = computed(() => (props.state === 'reserved' ? 'Apartado' : 'Agotado'));
+const isReserved = computed(() => props.state === 'reserved');
+const isSoldOut = computed(() => props.state === 'soldout');
+const stateLabel = computed(() => (isReserved.value ? 'Apartado' : 'Agotado'));
 
 const primaryCategory = computed(() => props.product?.categories?.[0] ?? null);
 
@@ -38,7 +40,9 @@ const emit = defineEmits(['toggleFav']);
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-70' : ''" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
-            <img v-if="unavailable" src="/stamps/agotado.webp" alt="Agotado"
+            <img v-if="isSoldOut" src="/stamps/agotado.webp" alt="Agotado"
+                 class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
+            <img v-else-if="isReserved" src="/stamps/apartado.webp" alt="Apartado"
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
             <span v-if="product.gender" class="absolute left-3 top-3 rounded-full border border-white/60 bg-ink/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-ivory capitalize backdrop-blur-sm">{{ product.gender }}</span>
         </div>
@@ -58,7 +62,8 @@ const emit = defineEmits(['toggleFav']);
                 <p v-if="product.compare_at_price" class="text-sm text-stone-400 line-through">{{ moneyTrim(product.compare_at_price) }}</p>
             </div>
             <div v-if="unavailable || (badges !== 'none' && product.compare_at_price)" class="mt-1 flex flex-wrap items-center gap-1">
-                <span v-if="unavailable" class="rounded-full px-2 py-0.5 text-[10px] font-bold text-ivory" :class="state === 'reserved' ? 'bg-amber-600' : 'bg-ink/80'">{{ stateLabel }}</span>
+                <span v-if="isReserved" class="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-ivory">{{ stateLabel }}</span>
+                <span v-else-if="isSoldOut" class="rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-ivory">{{ stateLabel }}</span>
                 <span v-if="product.compare_at_price" class="rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
             </div>
             <div v-if="swatches.length" class="mt-1 flex flex-wrap items-center gap-1.5">
