@@ -61,6 +61,14 @@ class Order extends Model
         return Setting::int('store.max_active_apartados', 3);
     }
 
+    /**
+     * Cantidad máxima de productos distintos por apartado (configurable en settings).
+     */
+    public static function maxItemsPerApartado(): int
+    {
+        return Setting::int('store.max_items_per_apartado', 3);
+    }
+
     protected $fillable = ['code', 'user_id', 'status', 'total', 'discount', 'coupon_id', 'coupon_code', 'expires_at', 'notes'];
 
     protected function casts(): array

@@ -28,6 +28,12 @@ class OrderController extends Controller
             return redirect()->route('cart.index')->with('error', 'Tu carrito está vacío.');
         }
 
+        $distinctProducts = $items->pluck('product_id')->filter()->unique()->count();
+
+        if ($distinctProducts > Order::maxItemsPerApartado()) {
+            return back()->with('error', 'Cada apartado puede tener hasta '.Order::maxItemsPerApartado().' productos distintos. Quitá algunos del carrito o hacé varios apartados.');
+        }
+
         $apartadosActivos = Order::activeApartados()
             ->where('user_id', $request->user()->id)
             ->count();

@@ -39,14 +39,14 @@ const COUNTRIES = Array.isArray(props.countries) ? props.countries : [];
 </script>
 
 <template>
-    <div class="grid grid-cols-3 gap-3">
-        <div class="col-span-1">
+    <div class="flex flex-col gap-3 sm:flex-row sm:gap-3">
+        <label class="w-full sm:w-48">
             <InputLabel for="country_code" value="País" />
             <select
                 id="country_code"
                 :value="countryCode"
                 :required="required"
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                class="mt-1 block w-full rounded-xl border-stone-300 bg-ivory text-stone-900 focus:border-verde focus:ring-verde"
                 @change="$emit('update:countryCode', $event.target.value)"
             >
                 <option v-for="c in COUNTRIES" :key="c.code" :value="c.code">
@@ -54,8 +54,8 @@ const COUNTRIES = Array.isArray(props.countries) ? props.countries : [];
                 </option>
             </select>
             <InputError class="mt-2" :message="countryCodeError" />
-        </div>
-        <div class="col-span-2">
+        </label>
+        <label class="flex-1">
             <InputLabel for="phone_number" value="Número" />
             <input
                 id="phone_number"
@@ -66,10 +66,10 @@ const COUNTRIES = Array.isArray(props.countries) ? props.countries : [];
                 :autofocus="autofocus"
                 autocomplete="tel"
                 placeholder="Sin código de país"
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                class="mt-1 block w-full rounded-xl border-stone-300 bg-ivory text-stone-900 focus:border-verde focus:ring-verde"
                 @input="$emit('update:phoneNumber', $event.target.value)"
             />
             <InputError class="mt-2" :message="phoneNumberError" />
-        </div>
+        </label>
     </div>
 </template>

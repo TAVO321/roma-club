@@ -37,8 +37,8 @@ const rememberedLogin = (props.rememberedLogin ?? '').toString();
 const rememberedIsEmail = rememberedLogin.includes('@');
 
 const { COUNTRIES, country, parseRememberedPhone } = useCountrySelector({
-    ...props,
-    defaultCountryCode: rememberedIsEmail ? props.defaultCountryCode : '',
+    countries: props.countries,
+    defaultCountryCode: props.defaultCountryCode,
 });
 
 const rememberedPhone = rememberedIsEmail
