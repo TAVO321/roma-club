@@ -77,21 +77,27 @@ class SiteController extends Controller
             ->filter(fn ($id) => $id > 0)
             ->unique()
             ->take($limit)
+            ->values()
+            ->sort()
             ->values();
 
-        $byId = Product::available()
-            ->with('brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name', 'colorsRel:id,name,hex', 'categories:id,name,icon')
-            ->whereIn('id', $ids)
-            ->get()
-            ->keyBy('id');
+        $cacheKey = 'api.products_by_ids.'.md5($ids->implode(','));
 
-        // Resolvemos las variantes de todas las imágenes en un solo pool: en
-        // frío, un HEAD en serie por producto demoraba la lista varios segundos.
-        ImageOptimizer::primeVariantsBatch($byId->pluck('image'), [ImageOptimizer::CARD_WIDTH]);
+        $products = Cache::remember($cacheKey, 60, function () use ($ids, $preserveOrder, $limit) {
+            $byId = Product::available()
+                ->with('brandRel:id,name', 'categoryRel:id,name', 'colorRel:id,name', 'colorsRel:id,name,hex', 'categories:id,name,icon')
+                ->whereIn('id', $ids)
+                ->get()
+                ->keyBy('id');
 
-        $products = $preserveOrder
-            ? collect($ids)->map(fn ($id) => $byId->get($id))->filter()->values()->map($this->cardShape(...))
-            : $byId->sortKeysDesc()->take($limit)->values()->map($this->cardShape(...));
+            // Resolvemos las variantes de todas las imágenes en un solo pool: en
+            // frío, un HEAD en serie por producto demoraba la lista varios segundos.
+            ImageOptimizer::primeVariantsBatch($byId->pluck('image'), [ImageOptimizer::CARD_WIDTH]);
+
+            return $preserveOrder
+                ? collect($ids)->map(fn ($id) => $byId->get($id))->filter()->values()->map($this->cardShape(...))
+                : $byId->sortKeysDesc()->take($limit)->values()->map($this->cardShape(...));
+        });
 
         return response()->json(['products' => $products]);
     }

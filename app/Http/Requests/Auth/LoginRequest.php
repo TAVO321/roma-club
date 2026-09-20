@@ -28,7 +28,10 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'mode' => ['required', 'in:email,phone'],
+            'email' => ['required_if:mode,email', 'nullable', 'string', 'email'],
+            'country_code' => ['required_if:mode,phone', 'nullable', 'string', 'regex:/^\+\d{1,4}$/'],
+            'phone_number' => ['required_if:mode,phone', 'nullable', 'string', 'regex:/^\d{6,14}$/'],
             'password' => ['required', 'string'],
         ];
     }
@@ -42,7 +45,15 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if ($this->input('mode') === 'email') {
+            $field = 'email';
+            $credential = $this->string('email')->value();
+        } else {
+            $field = 'phone';
+            $credential = $this->string('country_code')->value().$this->string('phone_number')->value();
+        }
+
+        if (! Auth::attempt([$field => $credential, 'password' => $this->string('password')->value()], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -81,6 +92,10 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        $identifier = $this->input('mode') === 'email'
+            ? $this->string('email')->value()
+            : $this->string('country_code')->value().$this->string('phone_number')->value();
+
+        return Str::transliterate(Str::lower($identifier).'|'.$this->ip());
     }
 }

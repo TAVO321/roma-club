@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Favorite;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\CartService;
 use App\Services\StoreConfig;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'csrf_token' => fn () => $request->session()->token(),
             'favorites' => $request->user()
                 ? Cache::remember("user.{$request->user()->id}.favorites", 60, fn () => Favorite::where('user_id', $request->user()->id)->pluck('product_id')->all())
                 : [],
@@ -44,6 +46,9 @@ class HandleInertiaRequests extends Middleware
             'currency' => StoreConfig::currency(),
             'order_statuses' => StoreConfig::statuses(),
             'catalog_icons' => StoreConfig::catalogIcons(),
+            'pending_users_count' => $request->user()?->isAdmin()
+                ? User::where('role', 'cliente')->where('is_approved', false)->count()
+                : 0,
         ];
     }
 }

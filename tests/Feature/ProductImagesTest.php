@@ -166,18 +166,22 @@ class ProductImagesTest extends TestCase
     #[Test]
     public function registrarse_crea_usuario_cliente_sin_cupon(): void
     {
+        $this->seedCountry();
         $before = Coupon::count();
 
         $this->post('/register', [
             'name' => 'Nuevo Cliente',
+            'country_code' => '+591',
+            'phone_number' => '70000003',
             'email' => 'nuevo@roma.club',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route('verification.code'));
 
         $this->assertDatabaseHas('users', [
             'email' => 'nuevo@roma.club',
             'role' => 'cliente',
+            'phone' => '+59170000003',
         ]);
 
         $this->assertSame($before, Coupon::count(), 'El registro no debe crear ningún cupón.');

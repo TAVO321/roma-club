@@ -11,6 +11,7 @@ use App\Models\CustomerNote;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\User;
 use App\Services\ApartadoService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -38,6 +39,7 @@ class AdminController extends Controller
                 'pendingNotes' => CustomerNote::where('status', CustomerNote::STATUS_PENDIENTE)->count(),
             ],
             'recentOrders' => Order::with('user:id,name')->with('items')->latest()->take(6)->get(),
+            'pendingUsersCount' => User::where('role', 'cliente')->where('is_approved', false)->count(),
             'outOfStock' => Product::query()
                 ->where('active', true)
                 ->where('stock_total', '<=', 0)

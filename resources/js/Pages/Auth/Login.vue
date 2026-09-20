@@ -3,16 +3,19 @@ import Checkbox from '@/Components/Checkbox.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import PhoneInput from '@/Components/PhoneInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
+import { useCountrySelector } from '../../composables/useCountrySelector';
 import { waLink } from '../../composables/useWhatsApp';
 
 const props = defineProps({
     status: {
         type: String,
     },
-    rememberedEmail: {
+    rememberedLogin: {
         type: String,
         default: '',
     },
@@ -20,12 +23,58 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    countries: {
+        type: Array,
+        default: () => [],
+    },
+    defaultCountryCode: {
+        type: String,
+        default: '',
+    },
 });
 
+const rememberedLogin = (props.rememberedLogin ?? '').toString();
+const rememberedIsEmail = rememberedLogin.includes('@');
+
+const { COUNTRIES, country, parseRememberedPhone } = useCountrySelector({
+    ...props,
+    defaultCountryCode: rememberedIsEmail ? props.defaultCountryCode : '',
+});
+
+const rememberedPhone = rememberedIsEmail
+    ? { countryCode: '', phoneNumber: '' }
+    : parseRememberedPhone(rememberedLogin);
+
+if (!rememberedIsEmail && rememberedPhone.countryCode) {
+    country.value = rememberedPhone.countryCode;
+}
+
+const mode = ref(rememberedIsEmail ? 'email' : 'phone');
+
 const form = useForm({
-    email: props.rememberedEmail ?? '',
+    mode: mode.value,
+    email: rememberedIsEmail ? rememberedLogin : '',
+    country_code: mode.value === 'phone' ? country.value : '',
+    phone_number: rememberedPhone.phoneNumber,
     password: '',
     remember: props.rememberMe,
+});
+
+watch(mode, (value) => {
+    form.mode = value;
+    if (value === 'email') {
+        form.country_code = '';
+        form.phone_number = '';
+    } else {
+        form.country_code = country.value;
+        form.email = '';
+    }
+});
+
+watch(country, (value) => {
+    if (mode.value === 'phone') {
+        form.country_code = value;
+    }
 });
 
 const submit = () => {
@@ -44,7 +93,29 @@ const submit = () => {
         </div>
 
         <form @submit.prevent="submit">
-            <div>
+            <div class="mb-2 grid grid-cols-2 gap-2 rounded-xl bg-stone-100 p-1">
+                <button
+                    type="button"
+                    @click="mode = 'email'"
+                    :class="mode === 'email' ? 'bg-white text-verde-dark shadow-sm' : 'text-stone-500 hover:text-stone-700'"
+                    class="rounded-lg px-4 py-2 text-sm font-semibold transition"
+                >
+                    Correo electrónico
+                </button>
+                <button
+                    type="button"
+                    @click="mode = 'phone'"
+                    :class="mode === 'phone' ? 'bg-white text-verde-dark shadow-sm' : 'text-stone-500 hover:text-stone-700'"
+                    class="rounded-lg px-4 py-2 text-sm font-semibold transition"
+                >
+                    Número de teléfono
+                </button>
+            </div>
+            <p class="mb-6 text-center text-xs text-stone-500">
+                Elegí cómo querés iniciar sesión. Los clientes usan teléfono; los administradores usan correo.
+            </p>
+
+            <div v-if="mode === 'email'">
                 <InputLabel for="email" value="Correo electrónico" />
 
                 <TextInput
@@ -55,9 +126,22 @@ const submit = () => {
                     required
                     autofocus
                     autocomplete="username"
+                    placeholder="admin@roma.club"
                 />
 
                 <InputError class="mt-2" :message="form.errors.email" />
+            </div>
+
+            <div v-else>
+                <PhoneInput
+                    :countries="COUNTRIES"
+                    v-model:country-code="country"
+                    v-model:phone-number="form.phone_number"
+                    :country-code-error="form.errors.country_code"
+                    :phone-number-error="form.errors.phone_number"
+                    required
+                    autofocus
+                />
             </div>
 
             <div class="mt-4">

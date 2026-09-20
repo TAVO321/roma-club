@@ -54,7 +54,12 @@ function logout() {
                         <Link :href="route('products.index')" prefetch class="text-ivory/70 transition hover:text-ivory">Catálogo</Link>
                         <Link :href="route('talles')" prefetch class="text-ivory/70 transition hover:text-ivory">Guía de tallas</Link>
                         <Link :href="route('ayuda')" prefetch class="text-ivory/70 transition hover:text-ivory">Ayuda</Link>
-                        <Link v-if="user()?.role === 'admin'" :href="route('admin.dashboard')" class="rounded-full bg-verde px-4 py-1.5 font-bold text-ink hover:bg-verde-dark">Panel Admin</Link>
+                        <Link v-if="user()?.role === 'admin'" :href="route('admin.dashboard')" class="relative rounded-full bg-verde px-4 py-1.5 font-bold text-ink hover:bg-verde-dark">
+                            Panel Admin
+                            <span v-if="page.props.pending_users_count > 0" class="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                                {{ page.props.pending_users_count > 9 ? '9+' : page.props.pending_users_count }}
+                            </span>
+                        </Link>
                         <template v-else-if="user()">
                             <Link :href="route('orders.mine')" class="text-ivory/70 transition hover:text-ivory">Mis apartados</Link>
                             <Link :href="route('my-coupons.index')" class="text-ivory/70 transition hover:text-ivory">Mis cupones</Link>
@@ -80,8 +85,8 @@ function logout() {
                     </Link>
 
                     <template v-if="!user()">
-                        <Link :href="route('login')" class="hidden text-sm font-medium text-ivory/70 hover:text-ivory md:block">Ingresar</Link>
-                        <Link :href="route('register')" class="hidden rounded-full bg-verde px-4 py-2 text-sm font-semibold text-ink transition hover:bg-verde-dark md:inline-block">Crear cuenta</Link>
+                        <Link :href="route('login')" prefetch class="hidden text-sm font-medium text-ivory/70 hover:text-ivory md:block">Ingresar</Link>
+                        <Link :href="route('register')" prefetch class="hidden rounded-full bg-verde px-4 py-2 text-sm font-semibold text-ink transition hover:bg-verde-dark md:inline-block">Crear cuenta</Link>
                     </template>
                     <template v-else>
                         <span class="hidden text-sm font-medium text-ivory/80 md:block">{{ user().name }}</span>
@@ -92,23 +97,28 @@ function logout() {
 
             <div v-if="menuOpen" class="border-t border-ink-soft bg-ink px-4 pb-5 pt-2 md:hidden">
                 <div class="flex flex-col gap-1">
-                    <Link :href="route('products.index')" @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Catálogo</Link>
-                    <Link :href="route('talles')" @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Guía de tallas</Link>
-                    <Link :href="route('ayuda')" @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Ayuda</Link>
+                    <Link :href="route('products.index')" prefetch @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Catálogo</Link>
+                    <Link :href="route('talles')" prefetch @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Guía de tallas</Link>
+                    <Link :href="route('ayuda')" prefetch @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Ayuda</Link>
                 </div>
 
                 <div v-if="user()" class="mt-3 border-t border-ink-soft pt-3">
                     <p class="px-3 pb-1 text-sm font-semibold text-ivory">{{ user().name }}</p>
-                    <Link v-if="user().role === 'admin'" :href="route('admin.dashboard')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-verde hover:bg-verde/10">Panel Admin</Link>
-                    <Link v-else :href="route('orders.mine')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis apartados</Link>
-                    <Link v-if="user().role !== 'admin'" :href="route('my-coupons.index')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis cupones</Link>
-                    <Link :href="route('favorites')" @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis favoritos</Link>
+                    <Link v-if="user().role === 'admin'" :href="route('admin.dashboard')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-verde hover:bg-verde/10">
+                        Panel Admin
+                        <span v-if="page.props.pending_users_count > 0" class="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                            {{ page.props.pending_users_count > 9 ? '9+' : page.props.pending_users_count }}
+                        </span>
+                    </Link>
+                    <Link v-else :href="route('orders.mine')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis apartados</Link>
+                    <Link v-if="user().role !== 'admin'" :href="route('my-coupons.index')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis cupones</Link>
+                    <Link :href="route('favorites')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis favoritos</Link>
                     <button @click="logout" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ivory/70 hover:bg-ivory/10 hover:text-verde">Salir</button>
                 </div>
 
                 <div v-else class="mt-3 flex flex-col gap-2 border-t border-ink-soft pt-3">
-                    <Link :href="route('login')" @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Ingresar</Link>
-                    <Link :href="route('register')" @click="menuOpen = false" class="rounded-full bg-verde px-4 py-2 text-center text-sm font-semibold text-ink transition hover:bg-verde-dark">Crear cuenta</Link>
+                    <Link :href="route('login')" prefetch @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Ingresar</Link>
+                    <Link :href="route('register')" prefetch @click="menuOpen = false" class="rounded-full bg-verde px-4 py-2 text-center text-sm font-semibold text-ink transition hover:bg-verde-dark">Crear cuenta</Link>
                 </div>
             </div>
         </nav>
@@ -125,10 +135,10 @@ function logout() {
         <footer class="border-t border-ink-soft bg-ink py-10 text-ivory">
             <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 text-sm text-ivory/70">
                 <div class="flex flex-wrap justify-center gap-6 font-medium uppercase tracking-wide">
-                    <Link :href="route('ayuda')" class="transition hover:text-verde">Ayuda y FAQ</Link>
-                    <Link :href="route('talles')" class="transition hover:text-verde">Guía de tallas</Link>
-                    <Link :href="route('favorites')" class="transition hover:text-verde">Mis favoritos</Link>
-                    <Link :href="route('products.index')" class="transition hover:text-verde">Catálogo</Link>
+                    <Link :href="route('ayuda')" prefetch class="transition hover:text-verde">Ayuda y FAQ</Link>
+                    <Link :href="route('talles')" prefetch class="transition hover:text-verde">Guía de tallas</Link>
+                    <Link :href="route('favorites')" prefetch class="transition hover:text-verde">Mis favoritos</Link>
+                    <Link :href="route('products.index')" prefetch class="transition hover:text-verde">Catálogo</Link>
                 </div>
                 <p class="flex items-center gap-2">
                     <img src="/logo/roma-club.jpg" alt="ROM'A CLUB" class="h-8 w-8 shrink-0 rounded-lg object-cover" />

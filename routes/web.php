@@ -31,29 +31,29 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
     Route::get('/api/recientes', [SiteController::class, 'recentData']);
     Route::post('/api/favoritos/{product}', [SiteController::class, 'toggleFavorite'])
-        ->name('favorites.toggle')->middleware('auth');
+        ->name('favorites.toggle')->middleware(['auth', 'approved']);
 });
 
 Route::post('/catalogo/{product}/resenas', [ReviewController::class, 'store'])
-    ->name('reviews.store')->middleware(['auth', 'throttle:10,1']);
+    ->name('reviews.store')->middleware(['auth', 'approved', 'throttle:10,1']);
 
 Route::prefix('carrito')->name('cart.')->group(function () {
     Route::get('/', [CartController::class, 'index'])->name('index');
     Route::post('/', [CartController::class, 'store'])->name('store');
-    Route::post('/cupon', [CartController::class, 'applyCoupon'])->name('coupon')->middleware(['auth', 'throttle:10,1']);
+    Route::post('/cupon', [CartController::class, 'applyCoupon'])->name('coupon')->middleware(['auth', 'approved', 'throttle:10,1']);
     Route::delete('/cupon', [CartController::class, 'removeCoupon'])->name('coupon.remove');
     Route::patch('/items/{cartItem}', [CartController::class, 'update'])->name('update');
     Route::delete('/items/{cartItem}', [CartController::class, 'destroy'])->name('destroy');
 });
 
-Route::prefix('apartados')->name('orders.')->middleware('auth')->group(function () {
+Route::prefix('apartados')->name('orders.')->middleware(['auth', 'approved'])->group(function () {
     Route::get('/', [OrderController::class, 'mine'])->name('mine');
     Route::post('/', [OrderController::class, 'createApartado'])->name('create');
     Route::get('/{order}', [OrderController::class, 'show'])->name('show');
     Route::delete('/{order}', [OrderController::class, 'cancel'])->name('cancel');
 });
 
-Route::prefix('mis-cupones')->name('my-coupons.')->middleware('auth')->group(function () {
+Route::prefix('mis-cupones')->name('my-coupons.')->middleware(['auth', 'approved'])->group(function () {
     Route::get('/', [CustomerCouponController::class, 'index'])->name('index');
 });
 
@@ -102,6 +102,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/usuarios', [UserAdminController::class, 'index'])->name('users');
     Route::patch('/usuarios/{user}', [UserAdminController::class, 'update'])->name('users.update');
     Route::delete('/usuarios/{user}', [UserAdminController::class, 'destroy'])->name('users.destroy');
+    Route::post('/usuarios/{user}/enviar-codigo', [UserAdminController::class, 'sendApprovalCode'])->name('users.send-code');
 
     Route::get('/configuracion', [SettingController::class, 'index'])->name('settings');
     Route::patch('/configuracion', [SettingController::class, 'update'])->name('settings.update');
@@ -118,7 +119,7 @@ Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'approved'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

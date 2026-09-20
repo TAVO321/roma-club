@@ -2,15 +2,37 @@
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import PhoneInput from '@/Components/PhoneInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { watch } from 'vue';
+import { useCountrySelector } from '../../composables/useCountrySelector';
+
+const props = defineProps({
+    countries: {
+        type: Array,
+        default: () => [],
+    },
+    defaultCountryCode: {
+        type: String,
+        default: '',
+    },
+});
+
+const { COUNTRIES, country } = useCountrySelector(props);
 
 const form = useForm({
     name: '',
+    country_code: country.value,
+    phone_number: '',
     email: '',
     password: '',
     password_confirmation: '',
+});
+
+watch(country, (value) => {
+    form.country_code = value;
 });
 
 const submit = () => {
@@ -42,14 +64,24 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="email" value="Correo electrónico" />
+                <PhoneInput
+                    :countries="COUNTRIES"
+                    v-model:country-code="country"
+                    v-model:phone-number="form.phone_number"
+                    :country-code-error="form.errors.country_code"
+                    :phone-number-error="form.errors.phone_number"
+                    required
+                />
+            </div>
+
+            <div class="mt-4">
+                <InputLabel for="email" value="Correo electrónico (opcional)" />
 
                 <TextInput
                     id="email"
                     type="email"
                     class="mt-1 block w-full"
                     v-model="form.email"
-                    required
                     autocomplete="username"
                 />
 

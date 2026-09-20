@@ -18,11 +18,18 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedCountry();
+    }
+
+    public function test_users_can_authenticate_using_email(): void
     {
         $user = User::factory()->create();
 
         $response = $this->post('/login', [
+            'mode' => 'email',
             'email' => $user->email,
             'password' => 'password',
         ]);
@@ -36,11 +43,27 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $this->post('/login', [
+            'mode' => 'email',
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+    }
+
+    public function test_users_can_authenticate_with_phone_and_country_code(): void
+    {
+        $user = User::factory()->create(['phone' => '+59170000099']);
+
+        $response = $this->post('/login', [
+            'mode' => 'phone',
+            'country_code' => '+591',
+            'phone_number' => '70000099',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('home', absolute: false));
     }
 
     public function test_users_can_logout(): void
@@ -68,6 +91,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->post('/login', [
+            'mode' => 'email',
             'email' => $user->email,
             'password' => 'password',
             'remember' => true,
@@ -78,47 +102,64 @@ class AuthenticationTest extends TestCase
         $this->assertNotNull($user->fresh()->remember_token);
     }
 
-    public function test_email_is_remembered_when_remember_checkbox_is_used(): void
+    public function test_login_is_remembered_when_remember_checkbox_is_used(): void
     {
         $user = User::factory()->create();
 
         $response = $this->post('/login', [
+            'mode' => 'email',
             'email' => $user->email,
             'password' => 'password',
             'remember' => true,
         ]);
 
-        $response->assertCookie('remember_email', $user->email);
+        $response->assertCookie('remember_login', $user->email);
     }
 
-    public function test_email_cookie_is_forgotten_when_remember_checkbox_is_not_used(): void
+    public function test_phone_login_is_remembered_when_remember_checkbox_is_used(): void
+    {
+        $user = User::factory()->create(['phone' => '+59170000099']);
+
+        $response = $this->post('/login', [
+            'mode' => 'phone',
+            'country_code' => '+591',
+            'phone_number' => '70000099',
+            'password' => 'password',
+            'remember' => true,
+        ]);
+
+        $response->assertCookie('remember_login', '+59170000099');
+    }
+
+    public function test_login_cookie_is_forgotten_when_remember_checkbox_is_not_used(): void
     {
         $user = User::factory()->create();
 
-        $this->withCookie('remember_email', $user->email)
+        $this->withCookie('remember_login', $user->email)
             ->post('/login', [
+                'mode' => 'email',
                 'email' => $user->email,
                 'password' => 'password',
             ])
-            ->assertCookieExpired('remember_email');
+            ->assertCookieExpired('remember_login');
     }
 
-    public function test_login_screen_prefills_the_remembered_email(): void
+    public function test_login_screen_prefills_the_remembered_login(): void
     {
         $user = User::factory()->create();
 
-        $this->withCookie('remember_email', $user->email)
+        $this->withCookie('remember_login', $user->email)
             ->get('/login')
             ->assertInertia(fn ($page) => $page
-                ->where('rememberedEmail', $user->email)
+                ->where('rememberedLogin', $user->email)
                 ->where('rememberMe', true));
     }
 
-    public function test_login_screen_leaves_remember_unchecked_without_a_remembered_email(): void
+    public function test_login_screen_leaves_remember_unchecked_without_a_remembered_login(): void
     {
         $this->get('/login')
             ->assertInertia(fn ($page) => $page
-                ->where('rememberedEmail', null)
+                ->where('rememberedLogin', null)
                 ->where('rememberMe', false));
     }
 }

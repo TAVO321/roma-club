@@ -12,6 +12,10 @@ const props = defineProps({
     stats: Object,
     recentOrders: Array,
     outOfStock: Array,
+    pendingUsersCount: {
+        type: Number,
+        default: 0,
+    },
 });
 </script>
 
@@ -46,7 +50,11 @@ const props = defineProps({
                 </div>
             </div>
 
-            <div class="mt-4 grid grid-cols-3 gap-4 md:grid-cols-3">
+            <div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+                <Link :href="route('admin.users')" class="rounded-2xl border p-4" :class="pendingUsersCount ? 'border-red-600/40 bg-red-600/10' : 'border-stone-200 bg-ivory'">
+                    <p class="text-xs text-stone-500">Usuarios por aprobar</p>
+                    <p class="mt-1 text-2xl font-black" :class="pendingUsersCount ? 'text-red-700' : ''">{{ pendingUsersCount }}</p>
+                </Link>
                 <Link :href="route('admin.customer-notes')" class="rounded-2xl border p-4" :class="stats.pendingNotes ? 'border-amber-600/40 bg-amber-600/10' : 'border-stone-200 bg-ivory'">
                     <p class="text-xs text-stone-500">Notas de clientes pendientes</p>
                     <p class="mt-1 text-2xl font-black" :class="stats.pendingNotes ? 'text-amber-700' : ''">{{ stats.pendingNotes }}</p>

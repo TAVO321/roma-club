@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\User;
 use App\Rules\PermittedEmailDomain;
+use App\Services\StoreConfig;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +24,10 @@ class RegisteredUserController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Auth/Register');
+        return Inertia::render('Auth/Register', [
+            'countries' => StoreConfig::countries(),
+            'defaultCountryCode' => (string) Setting::get('whatsapp_code', config('services.whatsapp.code')),
+        ]);
     }
 
     /**
@@ -34,24 +39,35 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class, new PermittedEmailDomain],
+            'country_code' => ['required', 'string', 'regex:/^\+\d{1,4}$/'],
+            'phone_number' => ['required', 'string', 'regex:/^\d{6,14}$/'],
+            'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class, new PermittedEmailDomain],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $phone = $request->country_code.$request->phone_number;
+
+        if (User::where('phone', $phone)->exists()) {
+            throw ValidationException::withMessages([
+                'phone_number' => 'Este teléfono ya está registrado.',
+            ]);
+        }
+
         $user = User::create([
             'name' => $request->name,
+            'phone' => $phone,
             'email' => $request->email,
-            'phone' => $request->phone,
             'password' => Hash::make($request->password),
             'role' => 'cliente',
+            'is_approved' => false,
         ]);
+
+        $user->generateApprovalCode();
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        session()->flash('success', "¡Bienvenido a ROMA CLUB, {$user->name}! Gracias por sumarte. Saludos cordiales.");
-
-        return redirect(route('home', absolute: false));
+        return redirect(route('verification.code', absolute: false));
     }
 }

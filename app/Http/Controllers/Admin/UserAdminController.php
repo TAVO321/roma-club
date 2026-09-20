@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\PermittedEmailDomain;
 use App\Services\ApartadoService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -33,9 +34,10 @@ class UserAdminController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:120', 'unique:users,email,'.$user->id, new PermittedEmailDomain],
+            'email' => ['nullable', 'email', 'max:120', 'unique:users,email,'.$user->id, new PermittedEmailDomain],
             'phone' => ['nullable', 'string', 'max:20'],
             'role' => ['required', 'in:cliente,admin'],
+            'is_approved' => ['boolean'],
             'password' => ['nullable', 'string', 'min:6'],
         ]);
 
@@ -44,6 +46,8 @@ class UserAdminController extends Controller
         } else {
             unset($data['password']);
         }
+
+        $data['is_approved'] = $request->boolean('is_approved');
 
         $user->update($data);
 
@@ -69,5 +73,25 @@ class UserAdminController extends Controller
         $user->delete();
 
         return back()->with('success', "Usuario «{$user->name}» eliminado.");
+    }
+
+    public function sendApprovalCode(Request $request, User $user): JsonResponse
+    {
+        if ($user->isAdmin()) {
+            return response()->json(['message' => 'Los administradores no requieren aprobación.'], 422);
+        }
+
+        if (empty($user->phone)) {
+            return response()->json(['message' => 'El usuario no tiene teléfono registrado.'], 422);
+        }
+
+        $code = $user->generateApprovalCode();
+
+        $message = "¡Hola {$user->name}! Tu código de aprobación para ROM'A CLUB es: {$code}. Ingresalo en la página para activar tu cuenta.";
+
+        return response()->json([
+            'code' => $code,
+            'whatsapp_url' => "https://wa.me/{$user->phone}?text=".urlencode($message),
+        ]);
     }
 }

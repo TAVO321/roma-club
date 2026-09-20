@@ -1,9 +1,8 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { onBeforeUnmount, onMounted } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
-import StoreLayout from '../Layouts/StoreLayout.vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ProductCard from '../Components/ProductCard.vue';
+import StoreLayout from '../Layouts/StoreLayout.vue';
 import { useFavorites } from '../composables/useLocal';
 
 const { favorites, toggleFav } = useFavorites();
@@ -14,33 +13,70 @@ const isUser = () => Boolean(usePage().props.auth?.user);
 
 let loadedKey = null;
 
+function cacheKey(ids) {
+    return ids.sort((a, b) => a - b).join(',');
+}
+
+function readCache(key) {
+    try {
+        const raw = sessionStorage.getItem('roma_favorites_' + key);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
+function writeCache(key, data) {
+    try {
+        sessionStorage.setItem('roma_favorites_' + key, JSON.stringify(data));
+    } catch {
+        // ignore
+    }
+}
+
 async function load() {
     const ids = favorites.value;
-    const key = ids.join(',');
+    const key = cacheKey(ids);
 
     if (key === loadedKey) {
         return;
     }
-    loadedKey = key;
 
     if (!ids.length) {
         products.value = [];
         empty.value = true;
         loading.value = false;
+        loadedKey = key;
         return;
     }
-    loading.value = true;
+
+    const cached = readCache(key);
+    if (cached) {
+        products.value = cached;
+        empty.value = products.value.length === 0;
+        loading.value = false;
+    } else {
+        loading.value = true;
+    }
+
+    loadedKey = key;
     empty.value = false;
+
     try {
         const res = await fetch('/api/favoritos?ids=' + encodeURIComponent(key));
         const data = await res.json();
         products.value = data.products ?? [];
         empty.value = products.value.length === 0;
+        writeCache(key, products.value);
     } catch {
-        products.value = [];
-        empty.value = true;
+        if (!cached) {
+            products.value = [];
+            empty.value = true;
+        }
     } finally {
-        loading.value = false;
+        if (!cached) {
+            loading.value = false;
+        }
     }
 }
 
@@ -48,7 +84,7 @@ let debounceTimer = null;
 
 function scheduleLoad() {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(load, 300);
+    debounceTimer = setTimeout(load, 100);
 }
 
 onMounted(load);

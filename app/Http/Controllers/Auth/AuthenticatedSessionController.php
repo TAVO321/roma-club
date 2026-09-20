@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\Setting;
 use App\Services\CartService;
+use App\Services\StoreConfig;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,12 +21,14 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(Request $request): Response
     {
-        $rememberedEmail = $request->cookie('remember_email');
+        $rememberedLogin = $request->cookie('remember_login');
 
         return Inertia::render('Auth/Login', [
             'status' => session('status'),
-            'rememberedEmail' => $rememberedEmail,
-            'rememberMe' => ! is_null($rememberedEmail),
+            'rememberedLogin' => $rememberedLogin,
+            'rememberMe' => ! is_null($rememberedLogin),
+            'countries' => StoreConfig::countries(),
+            'defaultCountryCode' => (string) Setting::get('whatsapp_code', config('services.whatsapp.code')),
         ]);
     }
 
@@ -37,27 +41,39 @@ class AuthenticatedSessionController extends Controller
 
         $request->authenticate();
 
+        $user = $request->user();
+
         if ($token) {
-            (new CartService($request))->mergeGuestInto($request->user(), $token);
+            (new CartService($request))->mergeGuestInto($user, $token);
         }
 
         $request->session()->regenerate();
 
+        if ($user && ! $user->isApproved()) {
+            return redirect()
+                ->route('verification.code')
+                ->withCookie($this->rememberLoginCookie($request));
+        }
+
         return redirect()
             ->intended(route('home', absolute: false))
-            ->withCookie($this->rememberEmailCookie($request));
+            ->withCookie($this->rememberLoginCookie($request));
     }
 
     /**
-     * Build the cookie that remembers the login email when "remember me" is used.
+     * Build the cookie that remembers the login identifier when "remember me" is used.
      */
-    private function rememberEmailCookie(Request $request): Cookie
+    private function rememberLoginCookie(Request $request): Cookie
     {
         if (! $request->boolean('remember')) {
-            return cookie()->forget('remember_email');
+            return cookie()->forget('remember_login');
         }
 
-        return cookie('remember_email', (string) $request->user()->email, (int) config('auth.guards.web.remember'));
+        $login = $request->input('mode') === 'email'
+            ? $request->input('email')
+            : $request->input('country_code').$request->input('phone_number');
+
+        return cookie('remember_login', (string) $login, (int) config('auth.guards.web.remember'));
     }
 
     /**
