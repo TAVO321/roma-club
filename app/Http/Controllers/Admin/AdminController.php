@@ -73,7 +73,7 @@ class AdminController extends Controller
 
     public function orders(Request $request): InertiaResponse
     {
-        $query = Order::with('user:id,name')->with('items');
+        $query = Order::with('user:id,name,phone')->with('items');
 
         if ($status = $request->input('status')) {
             $query->where('status', $status);

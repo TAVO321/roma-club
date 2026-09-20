@@ -145,7 +145,11 @@ class StorefrontController extends Controller
     {
         $query = Product::active()
             ->with(self::WITH_BRAND_CATEGORY)
-            ->withCount(['orderItems as active_apartados_count' => fn ($query) => $query->whereHas('order', fn ($order) => $order->where('status', Order::STATUS_APARTADO))]);
+            ->withCount(['orderItems as active_apartados_count' => fn ($query) => $query->whereHas('order', fn ($order) => $order->where('status', Order::STATUS_APARTADO))])
+            ->where(function ($q) {
+                $q->where('stock_total', '>', 0)
+                    ->orWhereHas('orderItems.order', fn ($query) => $query->where('status', Order::STATUS_APARTADO));
+            });
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {

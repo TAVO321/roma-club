@@ -29,9 +29,9 @@ function doCancel() {
     }
 }
 
-function intercambio(o) {
+function contactar(o) {
     const items = formatCartLines(o.items);
-    return waLink(`Hola ROM'A CLUB! Mi apartado es ${o.code}. Quiero coordinar un intercambio de:\n${items}`);
+    return waLink(`Hola ROM'A CLUB! Mi apartado es ${o.code}. Quiero coordinar la compra o prueba de el/los artículo/s:\n${items}`);
 }
 </script>
 
@@ -80,7 +80,7 @@ function intercambio(o) {
                     <div v-if="isActive(o)" class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-sm">
                         <p class="font-semibold text-amber-800">Vence el {{ new Date(o.expires_at).toLocaleString('es-ES') }}</p>
                         <div class="flex gap-2">
-                            <a :href="intercambio(o)" target="_blank" rel="noopener" class="rounded-full border border-green-500 px-4 py-1.5 font-semibold text-green-700 transition hover:bg-green-50">Solicitar intercambio</a>
+                            <a :href="contactar(o)" target="_blank" rel="noopener" class="rounded-full border border-green-500 px-4 py-1.5 font-semibold text-green-700 transition hover:bg-green-50">Coordinar compra o prueba</a>
                             <Link :href="route('orders.show', o.id)" class="rounded-full border border-amber-500 px-4 py-1.5 font-semibold text-amber-700 transition hover:bg-amber-50">Ver detalle</Link>
                             <button @click="askCancel(o)" class="rounded-full border border-verde px-4 py-1.5 font-semibold text-verde transition hover:bg-verde/5" aria-label="Cancelar apartado {{ o.code }}">Cancelar apartado</button>
                         </div>

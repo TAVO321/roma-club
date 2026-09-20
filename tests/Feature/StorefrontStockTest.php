@@ -152,7 +152,7 @@ class StorefrontStockTest extends TestCase
     }
 
     #[Test]
-    public function el_catalogo_incluye_productos_apartados_y_agotados_marcados(): void
+    public function el_catalogo_incluye_disponibles_y_apartados_marcados(): void
     {
         $available = $this->makeProduct(['40' => 3]);
         $soldOut = $this->makeProduct(['41' => 0]);
@@ -175,10 +175,11 @@ class StorefrontStockTest extends TestCase
         $this->get(route('products.index'))
             ->assertInertia(fn ($page) => $page
                 ->component('Catalog/Index')
-                ->has('products.data', 3)
+                ->has('products.data', 2)
+                ->where('products.data.0.id', $available->id)
                 ->where('products.data.0.state', 'available')
-                ->where('products.data.1.state', fn ($state) => in_array($state, ['reserved', 'soldout'], true))
-                ->where('products.data.2.state', fn ($state) => in_array($state, ['reserved', 'soldout'], true)));
+                ->where('products.data.1.id', $reservedProduct->id)
+                ->where('products.data.1.state', 'reserved'));
     }
 
     #[Test]
