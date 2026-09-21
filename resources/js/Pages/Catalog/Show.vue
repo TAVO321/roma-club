@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
+import { useProductState } from '../../composables/useProductState.js';
 import { formatCartLines, shareLink, waLink } from '../../composables/useWhatsApp';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ProductCard from '../../Components/ProductCard.vue';
@@ -24,26 +25,14 @@ const user = () => page.props.auth?.user ?? null;
 const { isFav, toggleFav } = useFavorites();
 const { money } = useMoney();
 
-const unavailable = computed(() => props.state !== 'available');
-const stateLabel = computed(() => (props.state === 'reserved' ? 'Apartado' : 'Agotado'));
-
-const hasDiscount = computed(() => {
-    const price = Number(props.product?.price ?? 0);
-    const compare = Number(props.product?.compare_at_price ?? 0);
-
-    return compare > price && compare > 0;
-});
-
-const discountPercent = computed(() => {
-    if (!hasDiscount.value) {
-        return 0;
-    }
-
-    const price = Number(props.product.price);
-    const compare = Number(props.product.compare_at_price);
-
-    return Math.round((1 - price / compare) * 100);
-});
+const {
+    unavailable,
+    isReserved,
+    isSoldOut,
+    stateLabel,
+    hasDiscount,
+    discountPercent,
+} = useProductState(() => props.product, () => props.state);
 
 const galleryItems = computed(() => (props.product?.images ?? []).filter((i) => i.url));
 

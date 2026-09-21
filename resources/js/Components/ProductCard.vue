@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useMoney } from '../composables/useMoney.js';
+import { useProductState } from '../composables/useProductState.js';
 import AppIcon from './AppIcon.vue';
 import CategoryIcon from './CategoryIcon.vue';
 
@@ -16,28 +17,14 @@ const props = defineProps({
 
 const { money, moneyTrim } = useMoney();
 
-const unavailable = computed(() => props.state !== 'available');
-const isReserved = computed(() => props.state === 'reserved');
-const isSoldOut = computed(() => props.state === 'soldout');
-const stateLabel = computed(() => (isReserved.value ? 'Apartado' : 'Agotado'));
-
-const hasDiscount = computed(() => {
-    const price = Number(props.product?.price ?? 0);
-    const compare = Number(props.product?.compare_at_price ?? 0);
-
-    return compare > price && compare > 0;
-});
-
-const discountPercent = computed(() => {
-    if (!hasDiscount.value) {
-        return 0;
-    }
-
-    const price = Number(props.product.price);
-    const compare = Number(props.product.compare_at_price);
-
-    return Math.round((1 - price / compare) * 100);
-});
+const {
+    unavailable,
+    isReserved,
+    isSoldOut,
+    stateLabel,
+    hasDiscount,
+    discountPercent,
+} = useProductState(() => props.product, () => props.state);
 
 const primaryCategory = computed(() => props.product?.categories?.[0] ?? null);
 
