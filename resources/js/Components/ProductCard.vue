@@ -63,10 +63,10 @@ const emit = defineEmits(['toggleFav']);
             <img v-else-if="isReserved" src="/stamps/apartado.webp" alt="Apartado"
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
             <template v-if="hasDiscount">
-                <svg class="pointer-events-none absolute bottom-0 right-0 z-10 h-[18%] w-[18%] sm:h-[32%] sm:w-[32%]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <svg class="pointer-events-none absolute bottom-0 right-0 z-10 h-[32%] w-[32%]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                     <polygon points="100,100 0,100 100,0" fill="#dc1414" />
                 </svg>
-                <span class="pointer-events-none absolute bottom-[6%] right-[6%] z-30 flex translate-x-1/2 translate-y-1/2 rotate-[-45deg] flex-col items-center text-[8px] font-black leading-none tracking-wide text-white sm:bottom-[10%] sm:right-[10%] sm:text-sm"
+                <span class="pointer-events-none absolute bottom-[10%] right-[10%] z-30 flex translate-x-1/2 translate-y-1/2 rotate-[-45deg] flex-col items-center text-[9px] font-black leading-none tracking-wide text-white sm:text-sm"
                       style="text-shadow: 0 1px 3px rgba(0,0,0,0.35);">
                     <span>OFERTA</span>
                     <span>-{{ discountPercent }}%</span>
