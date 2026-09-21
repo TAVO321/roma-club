@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\StorefrontController;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Product;
+use App\Services\CatalogCache;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,8 +20,8 @@ class CatalogAdminController extends Controller
 {
     private function forgetCatalogCaches(): void
     {
-        Cache::forget(StorefrontController::FILTERS_CACHE_KEY);
-        Cache::forget(StorefrontController::HOME_CACHE_KEY);
+        Cache::forget(CatalogCache::FILTERS_CACHE_KEY);
+        Cache::forget(CatalogCache::HOME_CACHE_KEY);
     }
 
     public function storeBrand(Request $request): RedirectResponse

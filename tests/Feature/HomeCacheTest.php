@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Services\CatalogCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
@@ -35,7 +36,7 @@ class HomeCacheTest extends TestCase
                 ->component('Home')
                 ->where('stats.products', 1));
 
-        $this->assertTrue(Cache::has('catalog.home.v8'));
+        $this->assertTrue(Cache::has(CatalogCache::HOME_CACHE_KEY));
 
         $this->makeProduct(['41' => 1]);
 
