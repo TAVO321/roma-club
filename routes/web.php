@@ -13,8 +13,8 @@ use App\Http\Controllers\CustomerCouponController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -27,6 +27,7 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/ayuda', [SiteController::class, 'ayuda'])->name('ayuda');
     Route::get('/favoritos', [SiteController::class, 'favorites'])->name('favorites');
     Route::get('/agotados', [StorefrontController::class, 'soldOut'])->name('sold-out');
+    Route::get('/ofertas', [StorefrontController::class, 'offers'])->name('offers');
 });
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

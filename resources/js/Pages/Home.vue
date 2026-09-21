@@ -1,5 +1,4 @@
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { Head } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
@@ -9,46 +8,8 @@ const props = defineProps({
     featured: Array,
     latest: Array,
     soldOut: Array,
+    offers: Array,
     stats: Object,
-});
-
-const recentProducts = ref([]);
-const recentSentinel = ref(null);
-let recentObserver = null;
-
-async function loadRecent() {
-    if (recentObserver) {
-        recentObserver.disconnect();
-        recentObserver = null;
-    }
-    try {
-        const raw = localStorage.getItem('roma_recent');
-        const ids = (raw ? JSON.parse(raw) : []).filter(Number).slice(0, 4);
-        if (!ids.length) return;
-        const res = await fetch('/api/recientes?ids=' + encodeURIComponent(ids.join(',')));
-        const data = await res.json();
-        recentProducts.value = data.products ?? [];
-    } catch {
-        /* ignore */
-    }
-}
-
-onMounted(() => {
-    if (!recentSentinel.value) return;
-    if (typeof IntersectionObserver === 'undefined') {
-        loadRecent();
-        return;
-    }
-    recentObserver = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-            loadRecent();
-        }
-    }, { rootMargin: '400px 0px' });
-    recentObserver.observe(recentSentinel.value);
-});
-
-onBeforeUnmount(() => {
-    if (recentObserver) recentObserver.disconnect();
 });
 </script>
 
@@ -133,7 +94,7 @@ onBeforeUnmount(() => {
                         <h2 class="mt-2 text-3xl font-black tracking-tight">Agotados</h2>
                         <p class="mt-1 text-sm text-stone-500">Estos artículos ya no tienen unidades disponibles. Escribinos y te avisamos si vuelven.</p>
                     </div>
-                    <Link :href="route('sold-out')" class="text-sm font-semibold text-red-700 underline-offset-4 hover:underline">Ver catálogo →</Link>
+                    <Link :href="route('sold-out')" class="text-sm font-semibold text-red-700 underline-offset-4 hover:underline">Ver agotados →</Link>
                 </div>
 
                 <div v-if="soldOut.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -161,18 +122,27 @@ onBeforeUnmount(() => {
             </div>
         </section>
 
-        <section ref="recentSentinel" aria-hidden="true" class="h-px"></section>
-
-        <section v-if="recentProducts.length" class="mx-auto max-w-7xl px-4 pb-16 pt-14">
-            <div class="mb-6 flex items-end justify-between">
+        <section class="mx-auto max-w-7xl px-4 pb-16 pt-14">
+            <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Los últimos que viste</p>
-                    <h2 class="text-3xl font-black tracking-tight">Recientemente vistos</h2>
+                    <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-verde">
+                        <span class="inline-block h-2 w-2 rounded-full bg-verde"></span>
+                        <span class="rounded-md bg-verde px-2 py-0.5 text-[10px] font-black tracking-widest text-ivory">Descuentos</span>
+                    </p>
+                    <h2 class="mt-2 text-3xl font-black tracking-tight">Ofertas</h2>
+                    <p class="mt-1 text-sm text-stone-500">Aprovechá estos precios especiales por tiempo limitado.</p>
                 </div>
-                <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todos →</Link>
+                <Link :href="route('offers')" class="text-sm font-semibold text-verde underline-offset-4 hover:underline">Ver ofertas →</Link>
             </div>
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <ProductCard v-for="p in recentProducts" :key="p.id" :product="p" />
+
+            <div v-if="offers.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                <ProductCard v-for="p in offers" :key="p.id" :product="p" badges="minimal" />
+            </div>
+
+            <div v-else class="rounded-2xl border border-dashed border-stone-300 bg-bone/60 px-6 py-12 text-center">
+                <p class="text-2xl font-black tracking-tight text-stone-600">No hay ofertas activas</p>
+                <p class="mx-auto mt-1 max-w-md text-sm text-stone-500">Por ahora no tenemos descuentos. Mirá el catálogo completo.</p>
+                <Link :href="route('products.index')" class="mt-5 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-verde-dark">Ver catálogo</Link>
             </div>
         </section>
     </StoreLayout>

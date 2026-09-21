@@ -97,7 +97,7 @@ class StorefrontController extends Controller
 
     public function home(): Response
     {
-        ['featured' => $featured, 'latest' => $latest, 'soldOut' => $soldOut, 'stats' => $stats] = Cache::remember(
+        ['featured' => $featured, 'latest' => $latest, 'soldOut' => $soldOut, 'offers' => $offers, 'stats' => $stats] = Cache::remember(
             self::HOME_CACHE_KEY,
             $this->homeCacheTtl(),
             function (): array {
@@ -116,12 +116,25 @@ class StorefrontController extends Controller
 
                 ImageOptimizer::primeVariantsBatch($soldOut->pluck('image'), [self::IMG_WEBP]);
 
+                $offers = Product::onSale()->with(self::WITH_BRAND_CATEGORY)
+                    ->latest()
+                    ->take($this->homeCount('home.latest_count'))
+                    ->get();
+
+                ImageOptimizer::primeVariantsBatch($offers->pluck('image'), [self::IMG_WEBP]);
+
                 return [
                     'featured' => $featured->toArray(),
                     'latest' => $latest->toArray(),
                     'soldOut' => $soldOut->map(function (Product $product): array {
                         $data = $product->toArray();
                         $data['state'] = 'soldout';
+
+                        return $data;
+                    })->all(),
+                    'offers' => $offers->map(function (Product $product): array {
+                        $data = $product->toArray();
+                        $data['state'] = 'available';
 
                         return $data;
                     })->all(),
@@ -137,6 +150,7 @@ class StorefrontController extends Controller
             'featured' => $featured,
             'latest' => $latest,
             'soldOut' => $soldOut,
+            'offers' => $offers,
             'stats' => $stats,
         ]);
     }
@@ -233,6 +247,27 @@ class StorefrontController extends Controller
         });
 
         return Inertia::render('Catalog/SoldOut', [
+            'products' => $products,
+        ]);
+    }
+
+    public function offers(): Response
+    {
+        $products = Product::onSale()
+            ->with(self::WITH_BRAND_CATEGORY)
+            ->latest()
+            ->paginate($this->pageSize())
+            ->withQueryString();
+
+        ImageOptimizer::primeVariantsBatch($products->pluck('image'), [self::IMG_WEBP]);
+
+        $products->getCollection()->transform(function (Product $product): Product {
+            $product->state = 'available';
+
+            return $product;
+        });
+
+        return Inertia::render('Catalog/Offers', [
             'products' => $products,
         ]);
     }

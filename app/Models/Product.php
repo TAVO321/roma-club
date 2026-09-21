@@ -185,6 +185,13 @@ class Product extends Model
         return $query->active()->where('stock_total', '<=', 0);
     }
 
+    public function scopeOnSale($query)
+    {
+        return $query->active()
+            ->whereNotNull('compare_at_price')
+            ->whereColumn('compare_at_price', '>', 'price');
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Product $product) {
