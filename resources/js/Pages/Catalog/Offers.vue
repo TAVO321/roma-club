@@ -4,7 +4,7 @@ import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ProductCard from '../../Components/ProductCard.vue';
 import Pagination from '../../Components/Pagination.vue';
 
-const props = defineProps({
+defineProps({
     products: Object,
 });
 </script>

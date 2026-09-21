@@ -17,6 +17,8 @@ class SitemapController extends Controller
             ['loc' => $base.route('talles', [], false), 'priority' => '0.6', 'changefreq' => 'monthly'],
             ['loc' => $base.route('ayuda', [], false), 'priority' => '0.6', 'changefreq' => 'monthly'],
             ['loc' => $base.route('sold-out', [], false), 'priority' => '0.5', 'changefreq' => 'daily'],
+            ['loc' => $base.route('offers', [], false), 'priority' => '0.7', 'changefreq' => 'daily'],
+            ['loc' => $base.route('favorites', [], false), 'priority' => '0.4', 'changefreq' => 'monthly'],
         ];
 
         Product::active()->select(['slug', 'updated_at'])->chunk(100, function ($products) use (&$urls, $base) {

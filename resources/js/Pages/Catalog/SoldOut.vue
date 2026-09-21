@@ -2,8 +2,9 @@
 import { Head, Link } from '@inertiajs/vue3';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ProductCard from '../../Components/ProductCard.vue';
+import Pagination from '../../Components/Pagination.vue';
 
-const props = defineProps({
+defineProps({
     products: Object,
 });
 </script>
@@ -39,7 +40,14 @@ const props = defineProps({
                 </Link>
             </div>
 
-            <!-- Pagination if needed -->
+            <Pagination
+                v-if="products.last_page > 1"
+                :last-page="products.last_page"
+                :current-page="products.current_page"
+                :links="products.links"
+                active-class="border-ink bg-ink text-ivory"
+                inactive-class="border-stone-300 hover:border-ink"
+            />
         </section>
     </StoreLayout>
 </template>

@@ -8,7 +8,7 @@ const { money, moneyK } = useMoney();
 
 const { statusEs, statusClass } = useOrderStatuses();
 
-const props = defineProps({
+defineProps({
     stats: Object,
     recentOrders: Array,
     outOfStock: Array,

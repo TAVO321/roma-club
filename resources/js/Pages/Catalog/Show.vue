@@ -511,7 +511,7 @@ function submitReview() {
                             </button>
                         </div>
                         <p class="mt-2 text-xs text-stone-500">
-                            <template v-if="selectedSize">Stock de la medida {{ selectedSize }}: <b :class="inStock > 0 ? 'text-green-600' : 'text-verde'">{{ inStock }}</b></template>
+                                    <template v-if="selectedSize">Stock de la medida {{ selectedSize }}: <b :class="inStock > 0 ? 'text-green-600' : 'text-red-600'">{{ inStock }}</b></template>
                             <template v-else>Seleccioná una medida para ver stock.</template>
                         </p>
                     </div>

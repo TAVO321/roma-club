@@ -4,7 +4,7 @@ import { Head } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
 
-const props = defineProps({
+defineProps({
     featured: Array,
     latest: Array,
     soldOut: Array,

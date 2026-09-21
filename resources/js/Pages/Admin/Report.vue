@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import { useOrderStatuses } from '../../composables/useOrderStatuses.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
