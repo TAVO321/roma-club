@@ -32,11 +32,27 @@ class CatalogAdminController extends Controller
         ];
     }
 
+    private function brandMessages(bool $creating = true): array
+    {
+        return [
+            'name.required' => 'El nombre de la marca es obligatorio.',
+            'name.max' => 'El nombre no puede tener más de :max caracteres.',
+        ];
+    }
+
     private function categoryRules(bool $creating = true): array
     {
         return [
             'name' => [$creating ? 'required' : 'sometimes', 'string', 'max:60'],
             'icon' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    private function categoryMessages(bool $creating = true): array
+    {
+        return [
+            'name.required' => 'El nombre de la categoría es obligatorio.',
+            'name.max' => 'El nombre no puede tener más de :max caracteres.',
         ];
     }
 
@@ -48,9 +64,18 @@ class CatalogAdminController extends Controller
         ];
     }
 
+    private function colorMessages(): array
+    {
+        return [
+            'name.required' => 'El nombre del color es obligatorio.',
+            'name.max' => 'El nombre no puede tener más de :max caracteres.',
+            'hex.regex' => 'El código de color debe tener el formato #RRGGBB.',
+        ];
+    }
+
     public function storeBrand(Request $request): RedirectResponse
     {
-        $data = $request->validate($this->brandRules());
+        $data = $request->validate($this->brandRules(), $this->brandMessages());
 
         if (Brand::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa marca ya existe.']);
@@ -66,6 +91,11 @@ class CatalogAdminController extends Controller
     {
         $request->validate([
             'logo' => ['required', 'image', 'mimes:jpeg,png,webp,svg', 'max:2048'],
+        ], [
+            'logo.required' => 'El logo es obligatorio.',
+            'logo.image' => 'El archivo debe ser una imagen.',
+            'logo.mimes' => 'El logo debe ser JPG, PNG, WebP o SVG.',
+            'logo.max' => 'El logo no debe pesar más de 2 MB.',
         ]);
 
         $file = $request->file('logo');
@@ -92,7 +122,7 @@ class CatalogAdminController extends Controller
 
     public function updateBrand(Request $request, Brand $brand): RedirectResponse
     {
-        $data = $request->validate($this->brandRules(false));
+        $data = $request->validate($this->brandRules(false), $this->brandMessages(false));
 
         if (isset($data['name']) && $data['name'] !== $brand->name && Brand::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa marca ya existe.']);
@@ -106,7 +136,7 @@ class CatalogAdminController extends Controller
 
     public function storeColor(Request $request): RedirectResponse
     {
-        $validated = $request->validate($this->colorRules());
+        $validated = $request->validate($this->colorRules(), $this->colorMessages());
 
         if (Color::where('name', $validated['name'])->exists()) {
             return back()->withErrors(['name' => 'Ese color ya existe.']);
@@ -121,7 +151,7 @@ class CatalogAdminController extends Controller
 
     public function updateColor(Request $request, Color $color): RedirectResponse
     {
-        $validated = $request->validate($this->colorRules());
+        $validated = $request->validate($this->colorRules(), $this->colorMessages());
 
         if ($validated['name'] !== $color->name && Color::where('name', $validated['name'])->exists()) {
             return back()->withErrors(['name' => 'Ese color ya existe.']);
@@ -147,7 +177,7 @@ class CatalogAdminController extends Controller
 
     public function storeCategory(Request $request): RedirectResponse
     {
-        $data = $request->validate($this->categoryRules());
+        $data = $request->validate($this->categoryRules(), $this->categoryMessages());
 
         if (Category::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa categoría ya existe.']);
@@ -163,6 +193,11 @@ class CatalogAdminController extends Controller
     {
         $request->validate([
             'icon' => ['required', 'image', 'mimes:jpeg,png,webp,svg', 'max:2048'],
+        ], [
+            'icon.required' => 'El icono es obligatorio.',
+            'icon.image' => 'El archivo debe ser una imagen.',
+            'icon.mimes' => 'El icono debe ser JPG, PNG, WebP o SVG.',
+            'icon.max' => 'El icono no debe pesar más de 2 MB.',
         ]);
 
         $file = $request->file('icon');
@@ -177,7 +212,7 @@ class CatalogAdminController extends Controller
 
     public function updateCategory(Request $request, Category $category): RedirectResponse
     {
-        $data = $request->validate($this->categoryRules(false));
+        $data = $request->validate($this->categoryRules(false), $this->categoryMessages(false));
 
         if (isset($data['name']) && $data['name'] !== $category->name && Category::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa categoría ya existe.']);

@@ -39,6 +39,13 @@ class UserAdminController extends Controller
             'role' => ['required', 'in:cliente,admin'],
             'is_approved' => ['boolean'],
             'password' => ['nullable', 'string', 'min:6'],
+        ], [
+            'name.required' => 'El nombre es obligatorio.',
+            'email.email' => 'El correo electrónico no es válido.',
+            'email.unique' => 'Ese correo electrónico ya está registrado.',
+            'role.required' => 'El rol es obligatorio.',
+            'role.in' => 'El rol seleccionado no es válido.',
+            'password.min' => 'La contraseña debe tener al menos :min caracteres.',
         ]);
 
         if (! empty($data['password'])) {

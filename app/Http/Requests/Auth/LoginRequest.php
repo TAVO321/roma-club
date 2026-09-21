@@ -36,6 +36,21 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return [
+            'mode.required' => 'El modo de inicio de sesión es obligatorio.',
+            'mode.in' => 'El modo seleccionado no es válido.',
+            'email.required_if' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'El correo electrónico no es válido.',
+            'country_code.required_if' => 'El código de país es obligatorio.',
+            'country_code.regex' => 'El código de país no es válido.',
+            'phone_number.required_if' => 'El número de teléfono es obligatorio.',
+            'phone_number.regex' => 'El número de teléfono debe contener entre 6 y 14 dígitos.',
+            'password.required' => 'La contraseña es obligatoria.',
+        ];
+    }
+
     /**
      * Attempt to authenticate the request's credentials.
      *

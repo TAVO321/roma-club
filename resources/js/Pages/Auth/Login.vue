@@ -123,7 +123,6 @@ const submit = () => {
                     type="email"
                     class="mt-1 block w-full"
                     v-model="form.email"
-                    required
                     autofocus
                     autocomplete="username"
                     placeholder="admin@roma.club"
@@ -139,7 +138,6 @@ const submit = () => {
                     v-model:phone-number="form.phone_number"
                     :country-code-error="form.errors.country_code"
                     :phone-number-error="form.errors.phone_number"
-                    required
                     autofocus
                 />
             </div>
@@ -152,7 +150,6 @@ const submit = () => {
                     type="password"
                     class="mt-1 block w-full"
                     v-model="form.password"
-                    required
                     autocomplete="current-password"
                 />
 

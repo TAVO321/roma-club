@@ -19,6 +19,10 @@ class ReviewController extends Controller
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'rating.required' => 'La calificación es obligatoria.',
+            'rating.between' => 'La calificación debe estar entre 1 y 5.',
+            'comment.max' => 'El comentario no puede tener más de :max caracteres.',
         ]);
 
         $existing = Review::where('product_id', $product->id)

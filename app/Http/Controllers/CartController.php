@@ -48,7 +48,11 @@ class CartController extends Controller
 
     public function applyCoupon(Request $request): RedirectResponse
     {
-        $code = $request->validate(['code' => ['required', 'string', 'max:40']])['code'];
+        $code = $request->validate([
+            'code' => ['required', 'string', 'max:40'],
+        ], [
+            'code.required' => 'El código del cupón es obligatorio.',
+        ])['code'];
         [$ok, $message] = $this->cart->applyCoupon($code);
 
         return back()->with($ok ? 'success' : 'error', $message);
@@ -67,6 +71,11 @@ class CartController extends Controller
             'product_id' => ['required', 'exists:products,id'],
             'size' => ['nullable', 'string', 'max:60'],
             'qty' => ['required', 'integer', 'min:1', 'max:99'],
+        ], [
+            'product_id.required' => 'El producto es obligatorio.',
+            'qty.required' => 'La cantidad es obligatoria.',
+            'qty.min' => 'La cantidad debe ser al menos 1.',
+            'qty.max' => 'La cantidad no puede ser mayor a 99.',
         ]);
 
         $product = Product::available()->findOrFail($data['product_id']);
@@ -88,7 +97,13 @@ class CartController extends Controller
 
     public function update(CartItem $cartItem, Request $request): RedirectResponse
     {
-        $qty = (int) $request->validate(['qty' => ['required', 'integer', 'min:1', 'max:99']])['qty'];
+        $qty = (int) $request->validate([
+            'qty' => ['required', 'integer', 'min:1', 'max:99'],
+        ], [
+            'qty.required' => 'La cantidad es obligatoria.',
+            'qty.min' => 'La cantidad debe ser al menos 1.',
+            'qty.max' => 'La cantidad no puede ser mayor a 99.',
+        ])['qty'];
 
         abort_unless($this->cart->owns($cartItem), 403);
 

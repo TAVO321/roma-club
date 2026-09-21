@@ -55,7 +55,6 @@ const submit = () => {
                     type="text"
                     class="mt-1 block w-full"
                     v-model="form.name"
-                    required
                     autofocus
                     autocomplete="name"
                 />
@@ -70,7 +69,6 @@ const submit = () => {
                     v-model:phone-number="form.phone_number"
                     :country-code-error="form.errors.country_code"
                     :phone-number-error="form.errors.phone_number"
-                    required
                 />
             </div>
 
@@ -96,7 +94,6 @@ const submit = () => {
                     type="password"
                     class="mt-1 block w-full"
                     v-model="form.password"
-                    required
                     autocomplete="new-password"
                 />
 
@@ -114,7 +111,6 @@ const submit = () => {
                     type="password"
                     class="mt-1 block w-full"
                     v-model="form.password_confirmation"
-                    required
                     autocomplete="new-password"
                 />
 

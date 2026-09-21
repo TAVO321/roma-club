@@ -122,6 +122,11 @@ class ProductController extends Controller
             'stocks' => ['required', 'array'],
             'stocks.*.size' => ['nullable', 'string', 'max:60'],
             'stocks.*.qty' => ['required', 'integer', 'min:1', 'max:9999'],
+        ], [
+            'stocks.required' => 'Debes indicar al menos una medida.',
+            'stocks.*.qty.required' => 'La cantidad es obligatoria.',
+            'stocks.*.qty.min' => 'La cantidad debe ser al menos 1.',
+            'stocks.*.qty.max' => 'La cantidad no puede ser mayor a 9999.',
         ]);
 
         $sizes = $product->sizes ?? [];
@@ -141,6 +146,11 @@ class ProductController extends Controller
     {
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpeg,png,webp,heic,heif', 'max:15360'],
+        ], [
+            'image.required' => 'La imagen es obligatoria.',
+            'image.image' => 'El archivo debe ser una imagen.',
+            'image.mimes' => 'La imagen debe ser JPG, PNG, WebP, HEIC o HEIF.',
+            'image.max' => 'La imagen no debe pesar más de 15 MB.',
         ]);
 
         $file = $request->file('image');
@@ -175,6 +185,13 @@ class ProductController extends Controller
             'sizes' => ['nullable', 'array'],
             'active' => ['nullable', 'boolean'],
             'featured' => ['nullable', 'boolean'],
+        ], [
+            'name.required' => 'El nombre es obligatorio.',
+            'price.required' => 'El precio es obligatorio.',
+            'price.numeric' => 'El precio debe ser un número.',
+            'price.min' => 'El precio no puede ser negativo.',
+            'compare_at_price.numeric' => 'El precio anterior debe ser un número.',
+            'compare_at_price.min' => 'El precio anterior no puede ser negativo.',
         ]);
     }
 

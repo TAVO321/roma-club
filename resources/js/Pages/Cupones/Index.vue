@@ -55,7 +55,7 @@ function goCart(c) {
                             <div :class="usedByMe(c) ? 'opacity-50' : ''">
                                 <p class="text-2xl font-black tracking-widest" :class="usedByMe(c) ? 'line-through decoration-2' : ''">{{ c.code }}</p>
                                 <p class="mt-1 text-lg font-bold" :class="[c.type === 'percent' ? 'text-emerald-600' : 'text-sky-600', usedByMe(c) ? 'line-through' : '']">
-                                    {{ c.type === 'percent' ? `${c.value}% OFF` : `${money(c.value)} OFF` }}
+                                    {{ c.type === 'percent' ? `${c.value}% DTO` : `${money(c.value)} DTO` }}
                                 </p>
                             </div>
                             <span class="shrink-0 rounded-full px-3 py-1 text-xs font-bold" :class="status(c).cls">

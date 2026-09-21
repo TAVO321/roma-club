@@ -88,7 +88,13 @@ class CouponController extends Controller
             'user_ids' => ['nullable', 'array'],
             'user_ids.*' => ['integer', 'exists:users,id'],
         ], [
+            'code.required' => 'El código es obligatorio.',
             'code.regex' => 'El código solo admite letras, números, espacios, guiones y guiones bajos.',
+            'type.required' => 'El tipo de cupón es obligatorio.',
+            'type.in' => 'El tipo seleccionado no es válido.',
+            'value.required' => 'El valor es obligatorio.',
+            'value.min' => 'El valor debe ser mayor a 0.',
+            'expires_at.date' => 'La fecha de vencimiento no es válida.',
         ]);
     }
 

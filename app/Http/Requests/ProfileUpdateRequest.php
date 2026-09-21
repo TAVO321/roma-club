@@ -31,4 +31,15 @@ class ProfileUpdateRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:20'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'El nombre es obligatorio.',
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'El correo electrónico no es válido.',
+            'email.unique' => 'Ese correo electrónico ya está registrado.',
+            'phone.max' => 'El teléfono no puede tener más de :max caracteres.',
+        ];
+    }
 }

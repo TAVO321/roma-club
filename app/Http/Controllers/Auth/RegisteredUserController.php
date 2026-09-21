@@ -44,8 +44,16 @@ class RegisteredUserController extends Controller
             'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class, new PermittedEmailDomain],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], [
+            'name.required' => 'El nombre es obligatorio.',
+            'country_code.required' => 'El código de país es obligatorio.',
+            'country_code.regex' => 'El código de país no es válido.',
             'phone_number.required' => 'El número de teléfono es obligatorio.',
             'phone_number.regex' => 'El número de teléfono debe contener entre 6 y 14 dígitos.',
+            'email.email' => 'El correo electrónico no es válido.',
+            'email.unique' => 'Ese correo electrónico ya está registrado.',
+            'password.required' => 'La contraseña es obligatoria.',
+            'password.confirmed' => 'La confirmación de contraseña no coincide.',
+            'password.min' => 'La contraseña debe tener al menos :min caracteres.',
         ]);
 
         $phone = $request->country_code.$request->phone_number;

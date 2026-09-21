@@ -42,6 +42,9 @@ class ApprovalVerificationController extends Controller
 
         $request->validate([
             'code' => ['required', 'string', 'size:6'],
+        ], [
+            'code.required' => 'El código es obligatorio.',
+            'code.size' => 'El código debe tener 6 caracteres.',
         ]);
 
         if ($request->input('code') !== $user->approval_code) {

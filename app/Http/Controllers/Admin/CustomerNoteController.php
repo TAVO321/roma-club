@@ -66,6 +66,10 @@ class CustomerNoteController extends Controller
                 CustomerNote::STATUS_COMPRADO,
                 CustomerNote::STATUS_DESCARTADO,
             ])],
+        ], [
+            'item.required' => 'El artículo es obligatorio.',
+            'item.max' => 'El artículo no puede tener más de :max caracteres.',
+            'status.in' => 'El estado seleccionado no es válido.',
         ]);
     }
 }

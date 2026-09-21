@@ -42,7 +42,6 @@ const submit = () => {
                     maxlength="6"
                     class="mt-1 block w-full text-center text-2xl tracking-[0.5em]"
                     v-model="form.code"
-                    required
                     autofocus
                     autocomplete="one-time-code"
                     placeholder="000000"

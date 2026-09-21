@@ -94,7 +94,12 @@ class AdminController extends Controller
 
     public function updateOrderStatus(Request $request, Order $order): RedirectResponse
     {
-        $status = $request->validate(['status' => ['required', 'in:'.implode(',', Order::STATUSES)]])['status'];
+        $status = $request->validate([
+            'status' => ['required', 'in:'.implode(',', Order::STATUSES)],
+        ], [
+            'status.required' => 'El estado es obligatorio.',
+            'status.in' => 'El estado seleccionado no es válido.',
+        ])['status'];
 
         DB::transaction(function () use ($order, $status): void {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();
