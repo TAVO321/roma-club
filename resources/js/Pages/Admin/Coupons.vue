@@ -45,6 +45,7 @@ const editForm = ref({});
 const editAudience = ref('all');
 const editUserIds = ref([]);
 const usersOpen = ref(false);
+const searchTerm = ref(props.filters?.search ?? '');
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -103,7 +104,7 @@ function remove(c) {
 }
 
 function search() {
-    router.get(route('admin.coupons'), { search: filters.search }, { preserveState: true });
+    router.get(route('admin.coupons'), { search: searchTerm.value }, { preserveState: true });
 }
 
 function formatExpiry(c) {
@@ -121,7 +122,7 @@ function formatExpiry(c) {
                     <Link :href="route('admin.dashboard')" class="text-sm text-stone-500 hover:text-ink">← Panel</Link>
                     <h1 class="mt-1 text-2xl font-bold">Cupones de descuento</h1>
                 </div>
-                <input v-model="filters.search" @keyup.enter="search" placeholder="Buscar código…"
+                <input v-model="searchTerm" @keyup.enter="search" placeholder="Buscar código…"
                        class="w-full rounded-xl border-stone-300 bg-ivory px-4 py-2 text-base text-stone-900 sm:w-auto md:text-sm" />
             </div>
 

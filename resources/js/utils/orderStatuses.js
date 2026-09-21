@@ -15,11 +15,3 @@ export const STATUS_CLASS = {
     cancelado: 'bg-verde/10 text-verde-dark',
     expirado: 'bg-stone-100 text-stone-500',
 };
-
-export function statusEs(s) {
-    return STATUS_ES[s] ?? s;
-}
-
-export function statusClass(s) {
-    return STATUS_CLASS[s] ?? 'bg-stone-100 text-stone-600';
-}

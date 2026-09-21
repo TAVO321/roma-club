@@ -24,12 +24,33 @@ class CatalogAdminController extends Controller
         Cache::forget(CatalogCache::HOME_CACHE_KEY);
     }
 
+    private function brandRules(bool $creating = true): array
+    {
+        return [
+            'name' => [$creating ? 'required' : 'sometimes', 'string', 'max:60'],
+            'logo' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    private function categoryRules(bool $creating = true): array
+    {
+        return [
+            'name' => [$creating ? 'required' : 'sometimes', 'string', 'max:60'],
+            'icon' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    private function colorRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:60'],
+            'hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ];
+    }
+
     public function storeBrand(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:60'],
-            'logo' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validate($this->brandRules());
 
         if (Brand::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa marca ya existe.']);
@@ -71,12 +92,9 @@ class CatalogAdminController extends Controller
 
     public function updateBrand(Request $request, Brand $brand): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:60'],
-            'logo' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validate($this->brandRules(false));
 
-        if ($data['name'] !== $brand->name && Brand::where('name', $data['name'])->exists()) {
+        if (isset($data['name']) && $data['name'] !== $brand->name && Brand::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa marca ya existe.']);
         }
 
@@ -88,10 +106,7 @@ class CatalogAdminController extends Controller
 
     public function storeColor(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:60'],
-            'hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
-        ]);
+        $validated = $request->validate($this->colorRules());
 
         if (Color::where('name', $validated['name'])->exists()) {
             return back()->withErrors(['name' => 'Ese color ya existe.']);
@@ -106,10 +121,7 @@ class CatalogAdminController extends Controller
 
     public function updateColor(Request $request, Color $color): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:60'],
-            'hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
-        ]);
+        $validated = $request->validate($this->colorRules());
 
         if ($validated['name'] !== $color->name && Color::where('name', $validated['name'])->exists()) {
             return back()->withErrors(['name' => 'Ese color ya existe.']);
@@ -135,10 +147,7 @@ class CatalogAdminController extends Controller
 
     public function storeCategory(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:60'],
-            'icon' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validate($this->categoryRules());
 
         if (Category::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa categoría ya existe.']);
@@ -168,10 +177,7 @@ class CatalogAdminController extends Controller
 
     public function updateCategory(Request $request, Category $category): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['nullable', 'string', 'max:60'],
-            'icon' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validate($this->categoryRules(false));
 
         if (isset($data['name']) && $data['name'] !== $category->name && Category::where('name', $data['name'])->exists()) {
             return back()->withErrors(['name' => 'Esa categoría ya existe.']);

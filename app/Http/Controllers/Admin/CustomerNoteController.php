@@ -11,12 +11,6 @@ use Inertia\Response;
 
 class CustomerNoteController extends Controller
 {
-    private const STATUSES = [
-        CustomerNote::STATUS_PENDIENTE,
-        CustomerNote::STATUS_COMPRADO,
-        CustomerNote::STATUS_DESCARTADO,
-    ];
-
     public function index(Request $request): Response
     {
         $query = CustomerNote::query();
@@ -67,7 +61,11 @@ class CustomerNoteController extends Controller
             'quantity' => ['nullable', 'string', 'max:40'],
             'contact' => ['nullable', 'string', 'max:80'],
             'note' => ['nullable', 'string', 'max:1000'],
-            'status' => ['nullable', 'string', 'in:'.implode(',', self::STATUSES)],
+            'status' => ['nullable', 'string', 'in:'.implode(',', [
+                CustomerNote::STATUS_PENDIENTE,
+                CustomerNote::STATUS_COMPRADO,
+                CustomerNote::STATUS_DESCARTADO,
+            ])],
         ]);
     }
 }
