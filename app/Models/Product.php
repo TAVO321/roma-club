@@ -117,15 +117,21 @@ class Product extends Model
     }
 
     /**
+     * Colores ordenados con el principal primero.
+     */
+    private function sortedColors()
+    {
+        return $this->colorsRel
+            ->sortByDesc(fn (Color $color) => $color->id === $this->color_id)
+            ->values();
+    }
+
+    /**
      * Todos los colores asignados (nombres), con el principal primero.
      */
     protected function getColorsAttribute(): array
     {
-        return $this->colorsRel
-            ->sortByDesc(fn (Color $color) => $color->id === $this->color_id)
-            ->pluck('name')
-            ->values()
-            ->all();
+        return $this->sortedColors()->pluck('name')->all();
     }
 
     /**
@@ -134,10 +140,8 @@ class Product extends Model
      */
     protected function getColorSwatchesAttribute(): array
     {
-        return $this->colorsRel
-            ->sortByDesc(fn (Color $color) => $color->id === $this->color_id)
+        return $this->sortedColors()
             ->map(fn (Color $color) => ['name' => $color->name, 'hex' => $color->hex])
-            ->values()
             ->all();
     }
 

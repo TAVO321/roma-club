@@ -9,6 +9,7 @@ use App\Models\Color;
 use App\Models\Coupon;
 use App\Models\CustomerNote;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
@@ -16,6 +17,7 @@ use App\Services\ApartadoService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Inertia\Inertia;
@@ -255,6 +257,24 @@ class AdminController extends Controller
     }
 
     /**
+     * @param  Collection<int, OrderItem>  $items
+     * @param  callable(OrderItem): string  $keyResolver
+     * @param  callable(OrderItem): array  $labelResolver
+     * @return Collection<int, array>
+     */
+    private function groupSalesBy($items, callable $keyResolver, callable $labelResolver): Collection
+    {
+        return $items->groupBy($keyResolver)
+            ->map(fn ($group) => [
+                ...$labelResolver($group->first()),
+                'qty' => $group->sum('qty'),
+                'total' => round($group->sum(fn ($i) => $i->qty * (float) $i->price), 2),
+            ])
+            ->sortByDesc('total')
+            ->values();
+    }
+
+    /**
      * @return array{summary: array, daily: array, topSold: array, productSales: array, brandSales: array, categorySales: array, pedidos: array, coupons: array, ofertas: array}
      */
     private function reportData(Carbon $start, Carbon $end): array
@@ -274,25 +294,20 @@ class AdminController extends Controller
         $offerSales = $soldItems->whereIn('product_id', $offeredIds);
         $offerSaved = round($offerSales->sum(fn ($i) => max(0, (float) ($i->product?->compare_at_price ?? 0) - (float) $i->price) * $i->qty), 2);
 
-        $grouped = $soldItems->groupBy(fn ($i) => $i->product_name)
-            ->map(fn ($group) => [
-                'name' => $group->first()->product_name,
-                'qty' => $group->sum('qty'),
-                'total' => round($group->sum(fn ($i) => $i->qty * (float) $i->price), 2),
-            ])
-            ->sortByDesc('total');
+        $grouped = $this->groupSalesBy(
+            $soldItems,
+            fn ($i) => $i->product_name,
+            fn ($i) => ['name' => $i->product_name]
+        );
 
-        $topSold = $grouped->take(10)->values();
-        $productSales = $grouped->values();
+        $topSold = $grouped->take(10);
+        $productSales = $grouped;
 
-        $brandSales = $soldItems->groupBy(fn ($i) => $i->brand ?: 'Sin marca')
-            ->map(fn ($group) => [
-                'brand' => $group->first()->brand ?: 'Sin marca',
-                'qty' => $group->sum('qty'),
-                'total' => round($group->sum(fn ($i) => $i->qty * (float) $i->price), 2),
-            ])
-            ->sortByDesc('total')
-            ->values();
+        $brandSales = $this->groupSalesBy(
+            $soldItems,
+            fn ($i) => $i->brand ?: 'Sin marca',
+            fn ($i) => ['brand' => $i->brand ?: 'Sin marca']
+        );
 
         $productIds = $soldItems->pluck('product_id')->filter()->unique();
         $catNames = Product::with('categoryRel')->whereIn('id', $productIds)->get()->pluck('category', 'id');
