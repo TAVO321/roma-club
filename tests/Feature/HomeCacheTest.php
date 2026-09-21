@@ -35,7 +35,7 @@ class HomeCacheTest extends TestCase
                 ->component('Home')
                 ->where('stats.products', 1));
 
-        $this->assertTrue(Cache::has('catalog.home.v7'));
+        $this->assertTrue(Cache::has('catalog.home.v8'));
 
         $this->makeProduct(['41' => 1]);
 

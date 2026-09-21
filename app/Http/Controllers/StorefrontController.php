@@ -22,7 +22,7 @@ class StorefrontController extends Controller
 
     public const FILTERS_CACHE_KEY = 'catalog.filters.v6';
 
-    public const HOME_CACHE_KEY = 'catalog.home.v7';
+    public const HOME_CACHE_KEY = 'catalog.home.v8';
 
     private const HOME_CACHE_TTL = 600;
 
