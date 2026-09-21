@@ -43,6 +43,9 @@ class RegisteredUserController extends Controller
             'phone_number' => ['required', 'string', 'regex:/^\d{6,14}$/'],
             'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class, new PermittedEmailDomain],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'phone_number.required' => 'El número de teléfono es obligatorio.',
+            'phone_number.regex' => 'El número de teléfono debe contener entre 6 y 14 dígitos.',
         ]);
 
         $phone = $request->country_code.$request->phone_number;

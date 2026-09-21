@@ -62,7 +62,6 @@ const COUNTRIES = Array.isArray(props.countries) ? props.countries : [];
                 type="tel"
                 inputmode="tel"
                 :value="phoneNumber"
-                :required="required"
                 :autofocus="autofocus"
                 autocomplete="tel"
                 placeholder="Sin código de país"
