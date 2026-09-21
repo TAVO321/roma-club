@@ -189,7 +189,7 @@ class ProductController extends Controller
             ? Brand::firstOrCreate(['name' => trim($data['brand'])])->id
             : null;
 
-        $data['category_id'] = $data['category_ids'][0] ?? null;
+        $data['category_id'] = ($data['category_ids'] ?? [])[0] ?? null;
 
         unset($data['brand']);
 

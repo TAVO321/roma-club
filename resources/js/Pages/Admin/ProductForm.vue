@@ -340,7 +340,7 @@ function submit() {
                                 :class="hasSizes ? 'bg-ink text-ivory' : 'border border-stone-300 hover:border-ink'">
                             Tiene medidas / variantes
                         </button>
-                        <button type="button" @click="directStock = sizeRows.reduce((a, r) => a + Number(r.stock || 0), 0); hasSizes = false; sizeRows = []"
+                        <button type="button" @click="directStock = sizeRows.reduce((a, r) => a + Number(r.stock || 0), 0); hasSizes = false; sizeRows.value = []"
                                 class="rounded-full px-4 py-1.5 text-xs font-bold transition"
                                 :class="!hasSizes ? 'bg-ink text-ivory' : 'border border-stone-300 hover:border-ink'">
                             Stock directo (sin variantes)

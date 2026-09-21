@@ -4,7 +4,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const form = useForm({
     code: '',
@@ -64,13 +64,16 @@ const submit = () => {
 
         <div class="mt-6 text-center text-sm text-stone-600">
             ¿No recibiste el código?
-            <a
+            <Link
                 :href="route('verification.code.resend')"
+                method="post"
+                as="button"
+                type="button"
                 class="font-semibold text-verde underline hover:text-verde-dark"
                 :class="{ 'pointer-events-none opacity-50': form.processing }"
             >
                 Solicitar uno nuevo
-            </a>
+            </Link>
         </div>
     </GuestLayout>
 </template>
