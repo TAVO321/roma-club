@@ -1,2 +1,14 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /carrito
+Disallow: /mis-apartados
+Disallow: /mis-cupones
+Disallow: /favoritos
+
+Sitemap: /sitemap.xml

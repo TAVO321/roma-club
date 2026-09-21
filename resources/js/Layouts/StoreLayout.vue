@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { waLink } from '../composables/useWhatsApp';
 import AppIcon from '../Components/AppIcon.vue';
 
@@ -40,6 +40,17 @@ function logout() {
 </script>
 
 <template>
+    <Head>
+        <title>ROM'A CLUB · Zapatillas y botines para outdoor</title>
+        <meta name="description" content="ROM'A CLUB: zapatillas, botines y calzado outdoor para hombre, mujer y niños. Apartá el que te guste y retiralo en 48 h sin pago online.">
+        <meta name="keywords" content="ROM'A CLUB, zapatillas, botines, calzado outdoor, zapatillas outdoor, botines outdoor, calzados, apartados sin pago online">
+        <meta name="robots" content="index, follow">
+        <meta property="og:title" content="ROM'A CLUB · Zapatillas y botines para outdoor">
+        <meta property="og:description" content="Zapatillas, botines y calzado outdoor. Apartá el que te guste y retiralo en 48 h sin pago online.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="ROM'A CLUB">
+    </Head>
+
     <div class="min-h-screen bg-bone text-ink">
         <nav class="sticky top-0 z-40 border-b border-ink-soft bg-ink text-ivory md:bg-ink/95 md:backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">

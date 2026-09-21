@@ -21,6 +21,24 @@ const isReserved = computed(() => props.state === 'reserved');
 const isSoldOut = computed(() => props.state === 'soldout');
 const stateLabel = computed(() => (isReserved.value ? 'Apartado' : 'Agotado'));
 
+const hasDiscount = computed(() => {
+    const price = Number(props.product?.price ?? 0);
+    const compare = Number(props.product?.compare_at_price ?? 0);
+
+    return compare > price && compare > 0;
+});
+
+const discountPercent = computed(() => {
+    if (!hasDiscount.value) {
+        return 0;
+    }
+
+    const price = Number(props.product.price);
+    const compare = Number(props.product.compare_at_price);
+
+    return Math.round((1 - price / compare) * 100);
+});
+
 const primaryCategory = computed(() => props.product?.categories?.[0] ?? null);
 
 const MAX_COLORS = 3;
@@ -44,6 +62,16 @@ const emit = defineEmits(['toggleFav']);
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
             <img v-else-if="isReserved" src="/stamps/apartado.webp" alt="Apartado"
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
+            <template v-if="hasDiscount">
+                <svg class="pointer-events-none absolute bottom-0 right-0 z-10 h-[32%] w-[32%]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="100,100 0,100 100,0" fill="#dc1414" />
+                </svg>
+                <span class="pointer-events-none absolute bottom-[10%] right-[10%] z-30 flex translate-x-1/2 translate-y-1/2 rotate-[-45deg] flex-col items-center text-sm font-black leading-none tracking-wide text-white"
+                      style="text-shadow: 0 1px 3px rgba(0,0,0,0.35);">
+                    <span>OFERTA</span>
+                    <span>-{{ discountPercent }}%</span>
+                </span>
+            </template>
             <span v-if="product.gender" class="absolute left-3 top-3 rounded-full border border-white/60 bg-ink/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-ivory capitalize backdrop-blur-sm">{{ product.gender }}</span>
         </div>
         <div class="p-4">
@@ -61,10 +89,9 @@ const emit = defineEmits(['toggleFav']);
                 <p class="text-lg font-black leading-tight tracking-tight text-ink md:text-xl" :class="unavailable ? 'line-through opacity-70' : ''">{{ moneyTrim(product.price) }}</p>
                 <p v-if="product.compare_at_price" class="text-sm text-stone-400 line-through">{{ moneyTrim(product.compare_at_price) }}</p>
             </div>
-            <div v-if="unavailable || (badges !== 'none' && product.compare_at_price)" class="mt-1 flex flex-wrap items-center gap-1">
+            <div v-if="unavailable" class="mt-1 flex flex-wrap items-center gap-1">
                 <span v-if="isReserved" class="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-ivory">{{ stateLabel }}</span>
                 <span v-else-if="isSoldOut" class="rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-ivory">{{ stateLabel }}</span>
-                <span v-if="product.compare_at_price" class="rounded-full bg-verde px-2 py-0.5 text-[10px] font-bold text-ivory">Oferta</span>
             </div>
             <div v-if="swatches.length" class="mt-1 flex flex-wrap items-center gap-1.5">
                 <span v-for="c in shownDots" :key="c.name" class="h-4 w-4 rounded-full border border-stone-300/60"
@@ -77,11 +104,11 @@ const emit = defineEmits(['toggleFav']);
                 <span v-for="c in textSwatches" :key="c.name" class="rounded-full bg-stone-500 px-2.5 py-1 text-[10px] font-bold leading-none text-ivory capitalize" :title="c.name">{{ c.name }}</span>
             </div>
 
-            <span v-if="primaryCategory?.icon" class="absolute bottom-3 right-3 z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full text-ink sm:h-14 sm:w-14"
+            <span v-if="primaryCategory?.icon" class="absolute bottom-3 right-3 z-20 grid h-12 w-12 shrink-0 place-items-center rounded-full text-ink sm:h-14 sm:w-14"
                   :title="primaryCategory.name" :aria-label="primaryCategory.name">
                 <CategoryIcon :icon="primaryCategory.icon" size="h-10 w-10 sm:h-12 sm:w-12" icon-size="h-10 w-10 sm:h-12 sm:w-12" />
             </span>
-            <span v-else-if="primaryCategory" class="absolute bottom-3 right-3 z-10 rounded-full px-3.5 py-2 text-xs font-bold leading-none text-stone-600 capitalize sm:px-4 sm:py-2.5 sm:text-sm"
+            <span v-else-if="primaryCategory" class="absolute bottom-3 right-3 z-20 rounded-full px-3.5 py-2 text-xs font-bold leading-none text-stone-600 capitalize sm:px-4 sm:py-2.5 sm:text-sm"
                   :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'"
                   :title="primaryCategory.name">{{ primaryCategory.name }}</span>
         </div>

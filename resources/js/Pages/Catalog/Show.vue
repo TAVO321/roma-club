@@ -27,6 +27,24 @@ const { money } = useMoney();
 const unavailable = computed(() => props.state !== 'available');
 const stateLabel = computed(() => (props.state === 'reserved' ? 'Apartado' : 'Agotado'));
 
+const hasDiscount = computed(() => {
+    const price = Number(props.product?.price ?? 0);
+    const compare = Number(props.product?.compare_at_price ?? 0);
+
+    return compare > price && compare > 0;
+});
+
+const discountPercent = computed(() => {
+    if (!hasDiscount.value) {
+        return 0;
+    }
+
+    const price = Number(props.product.price);
+    const compare = Number(props.product.compare_at_price);
+
+    return Math.round((1 - price / compare) * 100);
+});
+
 const galleryItems = computed(() => (props.product?.images ?? []).filter((i) => i.url));
 
 const categoryChips = computed(() => {
@@ -390,6 +408,16 @@ function submitReview() {
                                       class="h-1.5 rounded-full transition-all"
                                       :class="i === currentImageIndex ? 'w-4 bg-ivory' : 'w-1.5 bg-ivory/50'"></span>
                             </div>
+                            <template v-if="hasDiscount">
+                                <svg class="pointer-events-none absolute bottom-0 right-0 z-10 h-[32%] w-[32%]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                    <polygon points="100,100 0,100 100,0" fill="#dc1414" />
+                                </svg>
+                                <span class="pointer-events-none absolute bottom-[10%] right-[10%] z-30 flex translate-x-1/2 translate-y-1/2 rotate-[-45deg] flex-col items-center text-2xl font-black leading-none tracking-wide text-white"
+                                      style="text-shadow: 0 2px 4px rgba(0,0,0,0.35);">
+                                    <span>OFERTA</span>
+                                    <span>-{{ discountPercent }}%</span>
+                                </span>
+                            </template>
                         </div>
                         <button @click="toggleFav(product.id)"
                                 :class="isFav(product.id) ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"

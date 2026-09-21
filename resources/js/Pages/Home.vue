@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
 
@@ -52,18 +53,45 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+    <Head>
+        <title>ROM'A CLUB Calzados · Zapatillas y botines para outdoor</title>
+        <meta name="description" content="ROM'A CLUB calzados: zapatillas, botines y calzado outdoor en un solo lugar. Apartá el que te guste y retiralo en 48 h sin pago online.">
+        <meta property="og:title" content="ROM'A CLUB Calzados · Zapatillas y botines para outdoor">
+        <meta property="og:description" content="ROM'A CLUB calzados: zapatillas, botines y calzado outdoor. Apartá el que te guste y retiralo en 48 h sin pago online.">
+        <meta property="og:url" content="https://romaclub.com.bo">
+        <meta property="og:type" content="website">
+        <link rel="canonical" href="https://romaclub.com.bo">
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Store",
+            "name": "ROM'A CLUB",
+            "description": "Zapatillas, botines y calzado outdoor. Apartados sin pago online.",
+            "url": "https://romaclub.com.bo",
+            "logo": "https://romaclub.com.bo/logo/roma-club.jpg",
+            "image": "https://romaclub.com.bo/logo/roma-club.jpg",
+            "telephone": "+591",
+            "address": {
+                "@type": "PostalAddress",
+                "addressCountry": "BO"
+            },
+            "sameAs": []
+        }
+        </script>
+    </Head>
+
     <StoreLayout>
         <section class="relative overflow-hidden bg-ink text-ivory">
             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_45%_at_80%_5%,rgba(8,122,70,0.35),transparent_70%)]"></div>
             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_8%_110%,rgba(16,201,112,0.22),transparent_70%)]"></div>
             <div class="mx-auto max-w-7xl px-4 py-20 md:py-28">
-                <p class="text-sm font-bold uppercase tracking-[0.3em] text-verde-light">Zapatillas y calzados</p>
+                <p class="text-sm font-bold uppercase tracking-[0.3em] text-verde-light">Botines · Zapatillas · Calzado</p>
                 <h1 class="mt-4 max-w-3xl text-5xl font-black leading-[1.05] tracking-tight md:text-7xl">
-                    Tu estilo, tu talla,
-                    <span class="block text-verde">en un solo lugar.</span>
+                    En un solo lugar:
+                    <span class="block text-verde">zapatillas y botines para outdoor.</span>
                 </h1>
                 <p class="mt-6 max-w-xl text-lg text-stone-300">
-                    Zapatillas, botas y sandalias para hombre, mujer y niños. Apartá lo que te guste y retiralo en 48 h sin pago online.
+                    Encontrá el calzado que necesitás. Apartá el que te guste y retiralo en 48 h sin pago online.
                 </p>
                 <div class="mt-10 flex flex-wrap gap-3">
                     <Link :href="route('products.index')" class="rounded-full bg-verde px-7 py-3 font-bold text-ivory transition hover:bg-verde-dark">
