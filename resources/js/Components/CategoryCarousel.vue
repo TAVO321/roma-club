@@ -14,6 +14,7 @@ const activeCat = ref(0);
 const activeBanner = ref(0);
 const paused = ref(false);
 const reduceMotion = ref(false);
+const progressKey = ref(0);
 let timer = null;
 let touchX = 0;
 
@@ -38,6 +39,7 @@ const schedule = () => {
         return;
     }
 
+    progressKey.value += 1;
     timer = window.setTimeout(advance, props.interval);
 };
 
@@ -117,28 +119,39 @@ onBeforeUnmount(clearTimer);
 </script>
 
 <template>
-    <section v-if="hasTabs" class="bg-ink" role="region" aria-label="Categorías destacadas">
-        <div class="mx-auto max-w-7xl px-4 pb-16 pt-14">
-            <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5">
+    <section v-if="hasTabs" class="bg-ink" :style="{ '--cc-interval': `${interval}ms` }" role="region" aria-label="Categorías destacadas">
+        <div class="mx-auto max-w-7xl px-4 pb-10 pt-6 md:pb-14 md:pt-8">
+            <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5" role="tablist" aria-label="Categorías">
                 <button
                     v-for="(category, index) in tabs"
                     :key="category.id ?? index"
                     type="button"
-                    class="group relative pb-2 text-sm font-bold uppercase tracking-[0.18em] transition-colors duration-300 md:text-[15px]"
+                    role="tab"
+                    class="text-base font-black uppercase tracking-[0.16em] transition-colors duration-300 md:text-lg"
                     :class="index === activeCat ? 'text-ivory' : 'text-stone-500 hover:text-stone-300'"
-                    :aria-pressed="index === activeCat"
+                    :aria-selected="index === activeCat"
                     @click="selectCategory(index)"
                 >
                     {{ category.name }}
-                    <span
-                        class="absolute bottom-0 left-1/2 h-0.5 -translate-x-1/2 rounded-full bg-verde transition-all duration-300"
-                        :class="index === activeCat ? 'w-7 opacity-100' : 'w-0 opacity-0'"
-                    ></span>
                 </button>
             </div>
 
+            <div class="mt-5 min-h-[3.5rem]" aria-live="polite">
+                <div :key="`cc-text-${activeCat}`" class="animate-cc-fade">
+                    <p v-if="currentCategory.eyebrow" class="text-[11px] font-bold uppercase tracking-[0.28em] text-verde-light md:text-xs">
+                        {{ currentCategory.eyebrow }}
+                    </p>
+                    <h2 v-if="currentCategory.title" class="mt-2 text-2xl font-black leading-[1.15] tracking-tight text-ivory sm:text-3xl md:text-4xl">
+                        {{ currentCategory.title }}
+                    </h2>
+                    <p v-if="currentCategory.description" class="mt-2.5 max-w-xl text-sm text-stone-300 md:text-base">
+                        {{ currentCategory.description }}
+                    </p>
+                </div>
+            </div>
+
             <div
-                class="group relative mt-5 overflow-hidden rounded-[1.5rem] bg-ink-soft shadow-[0_24px_50px_-25px_rgba(0,0,0,0.75)] ring-1 ring-white/10 aspect-[4/5] sm:aspect-[2/1] lg:aspect-[3/1]"
+                class="group relative mt-2 overflow-hidden rounded-[1.5rem] bg-ink-soft shadow-[0_24px_50px_-25px_rgba(0,0,0,0.75)] ring-1 ring-white/10 aspect-[4/5] sm:aspect-[2/1] lg:aspect-[3/1]"
                 tabindex="0"
                 @mouseenter="pause"
                 @mouseleave="resume"
@@ -194,7 +207,52 @@ onBeforeUnmount(clearTimer);
                     Ver categoría
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                 </span>
+
+                <div
+                    v-if="canRotate && !reduceMotion"
+                    :key="`cc-prog-${progressKey}`"
+                    class="cc-progress pointer-events-none absolute bottom-0 left-0 z-30 h-0.5 bg-verde"
+                    :style="{ animationPlayState: paused ? 'paused' : 'running' }"
+                ></div>
             </div>
         </div>
     </section>
 </template>
+
+<style scoped>
+@keyframes ccProgress {
+    from {
+        width: 0%;
+    }
+    to {
+        width: 100%;
+    }
+}
+
+.cc-progress {
+    width: 0;
+    animation: ccProgress linear forwards;
+    animation-duration: var(--cc-interval, 5000ms);
+}
+
+@keyframes ccFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-cc-fade {
+    animation: ccFadeUp 0.5s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-cc-fade {
+        animation: none;
+    }
+}
+</style>

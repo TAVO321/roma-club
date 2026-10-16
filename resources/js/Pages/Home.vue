@@ -3,7 +3,6 @@ import { Link } from '@inertiajs/vue3';
 import { Head } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
-import HeroCarousel from '../Components/HeroCarousel.vue';
 import CategoryCarousel from '../Components/CategoryCarousel.vue';
 
 defineProps({
@@ -14,43 +13,6 @@ defineProps({
     stats: Object,
 });
 
-const previewBanners = [
-    {
-        id: 'preview-1',
-        image: '/banners/trekking-pc.jpg',
-        image_mobile: '/banners/trekking-mobile.jpg',
-        eyebrow: 'Colección outdoor',
-        title: 'Zapatillas y botines para toda aventura.',
-        subtitle: 'Explorá la categoría Trekking y encontrá tu próximo par. Apartá sin pago online.',
-        badge: 'Trekking',
-        cta_text: 'Ver categoría',
-        link: route('products.index', { category: 'Trekking' }),
-    },
-    {
-        id: 'preview-2',
-        image: '/banners/ofertas-pc.jpg',
-        image_mobile: '/banners/ofertas-mobile.jpg',
-        eyebrow: 'Precios especiales',
-        title: 'Ofertas que no vas a querer dejar pasar.',
-        subtitle: 'Descuentos por tiempo limitado en calzado seleccionado.',
-        badge: 'Ofertas',
-        cta_text: 'Ver ofertas',
-        link: route('offers'),
-        countdown_to: '2026-10-31T23:59:00-04:00',
-    },
-    {
-        id: 'preview-3',
-        image: '/banners/guia-pc.jpg',
-        image_mobile: '/banners/guia-mobile.jpg',
-        eyebrow: '¿No sabés tu talle?',
-        title: 'Guía de tallas para comprar sin miedo.',
-        subtitle: 'Comparamos las medidas de cada marca para que pidas el talle correcto.',
-        badge: 'Guía de tallas',
-        cta_text: 'Ver guía',
-        link: route('talles'),
-    },
-];
-
 const categoryBanners = [
     { id: 'b1', image: '/banners/trekking-pc.jpg', image_mobile: '/banners/trekking-mobile.jpg', alt: 'Trekking' },
     { id: 'b2', image: '/banners/ofertas-pc.jpg', image_mobile: '/banners/ofertas-mobile.jpg', alt: 'Trail running' },
@@ -60,9 +22,33 @@ const categoryBanners = [
 const [banner1, banner2, banner3] = categoryBanners;
 
 const previewCategories = [
-    { id: 'trekking', name: 'Trekking', link: route('products.index', { category: 'Trekking' }), banners: [banner1, banner2, banner3] },
-    { id: 'trail', name: 'Trail running', link: route('products.index', { category: 'Trail running' }), banners: [banner2, banner3, banner1] },
-    { id: 'running', name: 'Running', link: route('products.index', { category: 'Running' }), banners: [banner3, banner1, banner2] },
+    {
+        id: 'trekking',
+        name: 'Trekking',
+        eyebrow: 'Colección outdoor',
+        title: 'Botines y zapatillas para terreno exigente.',
+        description: 'Agarre, soporte y comodidad para tus rutas de montaña.',
+        link: route('products.index', { category: 'Trekking' }),
+        banners: [banner1, banner2, banner3],
+    },
+    {
+        id: 'trail',
+        name: 'Trail running',
+        eyebrow: 'Rendimiento',
+        title: 'Ligereza y tracción para correr en la montaña.',
+        description: 'Calzado técnico con máxima amortiguación para el trail.',
+        link: route('products.index', { category: 'Trail running' }),
+        banners: [banner2, banner3, banner1],
+    },
+    {
+        id: 'running',
+        name: 'Running',
+        eyebrow: 'Para cada día',
+        title: 'Comodidad para tus kilómetros diarios.',
+        description: 'Zapatillas livianas y duraderas para entrenar.',
+        link: route('products.index', { category: 'Running' }),
+        banners: [banner3, banner1, banner2],
+    },
 ];
 
 const categories = [
@@ -108,7 +94,7 @@ const categories = [
     </Head>
 
     <StoreLayout>
-        <HeroCarousel :banners="previewBanners" />
+        <CategoryCarousel :categories="previewCategories" />
 
         <section class="mx-auto max-w-7xl px-4 pb-10 pt-4 md:pt-5">
             <div class="mb-4 flex items-end justify-between">
@@ -179,8 +165,6 @@ const categories = [
                 </div>
             </div>
         </section>
-
-        <CategoryCarousel :categories="previewCategories" />
 
         <section class="mx-auto max-w-7xl px-4 pb-16 pt-14">
             <div class="mb-6 flex items-end justify-between">
