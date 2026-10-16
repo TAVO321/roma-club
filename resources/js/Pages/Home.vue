@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { Head } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
+import HeroCarousel from '../Components/HeroCarousel.vue';
 
 defineProps({
     featured: Array,
@@ -11,6 +12,56 @@ defineProps({
     offers: Array,
     stats: Object,
 });
+
+const previewBanners = [
+    {
+        id: 'preview-1',
+        image: '/banners/trekking-pc.jpg',
+        image_mobile: '/banners/trekking-mobile.jpg',
+        eyebrow: 'Colección outdoor',
+        title: 'Zapatillas y botines para toda aventura.',
+        subtitle: 'Explorá la categoría Trekking y encontrá tu próximo par. Apartá sin pago online.',
+        badge: 'Trekking',
+        cta_text: 'Ver categoría',
+        link: route('products.index', { category: 'Trekking' }),
+    },
+    {
+        id: 'preview-2',
+        image: '/banners/ofertas-pc.jpg',
+        image_mobile: '/banners/ofertas-mobile.jpg',
+        eyebrow: 'Precios especiales',
+        title: 'Ofertas que no vas a querer dejar pasar.',
+        subtitle: 'Descuentos por tiempo limitado en calzado seleccionado.',
+        badge: 'Ofertas',
+        cta_text: 'Ver ofertas',
+        link: route('offers'),
+        countdown_to: '2026-10-31T23:59:00-04:00',
+    },
+    {
+        id: 'preview-3',
+        image: '/banners/guia-pc.jpg',
+        image_mobile: '/banners/guia-mobile.jpg',
+        eyebrow: '¿No sabés tu talle?',
+        title: 'Guía de tallas para comprar sin miedo.',
+        subtitle: 'Comparamos las medidas de cada marca para que pidas el talle correcto.',
+        badge: 'Guía de tallas',
+        cta_text: 'Ver guía',
+        link: route('talles'),
+    },
+];
+
+const categories = [
+    'Trekking',
+    'Trail running',
+    'Running',
+    'Botin',
+    'Casual',
+    'Urbano',
+    'Cuero',
+    'Waterproof',
+    'Sandalias',
+    'Caza',
+];
 </script>
 
 <template>
@@ -42,31 +93,36 @@ defineProps({
     </Head>
 
     <StoreLayout>
-        <section class="relative overflow-hidden bg-ink text-ivory">
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_45%_at_80%_5%,rgba(8,122,70,0.35),transparent_70%)]"></div>
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_8%_110%,rgba(16,201,112,0.22),transparent_70%)]"></div>
-            <div class="mx-auto max-w-7xl px-4 py-20 md:py-28">
-                <p class="text-sm font-bold uppercase tracking-[0.3em] text-verde-light">Botines · Zapatillas · Calzado</p>
-                <h1 class="mt-4 max-w-3xl text-5xl font-black leading-[1.05] tracking-tight md:text-7xl">
-                    En un solo lugar:
-                    <span class="block text-verde">zapatillas y botines para outdoor.</span>
-                </h1>
-                <p class="mt-6 max-w-xl text-lg text-stone-300">
-                    Encontrá el calzado que necesitás. Apartá el que te guste y retiralo en 48 h sin pago online.
-                </p>
-                <div class="mt-10 flex flex-wrap gap-3">
-                    <Link :href="route('products.index')" class="rounded-full bg-verde px-7 py-3 font-bold text-ivory transition hover:bg-verde-dark">
-                        Ver catálogo
-                    </Link>
-                    <Link :href="route('cart.index')" class="rounded-full border border-ivory/25 px-7 py-3 font-bold transition hover:border-ivory hover:bg-ivory/10">
-                        Mi carrito
-                    </Link>
+        <HeroCarousel :banners="previewBanners" />
+
+        <section class="mx-auto max-w-7xl px-4 pb-10 pt-4 md:pt-5">
+            <div class="mb-4 flex items-end justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Explorá por</p>
+                    <h2 class="text-2xl font-black tracking-tight">Categorías</h2>
                 </div>
-                <div class="mt-14 flex flex-wrap gap-10 text-sm text-stone-400">
-                    <span><b class="text-xl text-ivory">{{ stats.products }}</b> productos</span>
-                    <span><b class="text-xl text-ivory">{{ stats.brands }}</b> marcas</span>
-                    <span><b class="text-xl text-ivory">Apartados</b> sin pago online</span>
-                </div>
+                <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todas →</Link>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+                <Link
+                    v-for="(category, index) in categories"
+                    :key="category"
+                    :href="route('products.index', { category })"
+                    class="reveal group items-center gap-2 rounded-full border border-ink/10 bg-ivory px-4 py-2 text-sm font-semibold text-ink shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-verde hover:bg-verde"
+                    :class="index >= 5 ? 'hidden sm:inline-flex' : 'inline-flex'"
+                    :style="{ animationDelay: `${index * 45}ms` }"
+                >
+                    {{ category }}
+                    <svg class="h-3.5 w-3.5 opacity-40 transition duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                </Link>
+            </div>
+        </section>
+
+        <section class="bg-ink text-ivory">
+            <div class="mx-auto flex max-w-7xl flex-wrap gap-8 px-4 py-6 text-sm text-stone-400">
+                <span><b class="text-xl text-ivory">{{ stats.products }}</b> productos</span>
+                <span><b class="text-xl text-ivory">{{ stats.brands }}</b> marcas</span>
+                <span><b class="text-xl text-ivory">Apartados</b> sin pago online</span>
             </div>
         </section>
 
@@ -147,3 +203,27 @@ defineProps({
         </section>
     </StoreLayout>
 </template>
+
+<style scoped>
+@keyframes revealUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.reveal {
+    animation: revealUp 0.5s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        animation: none;
+    }
+}
+</style>
+
