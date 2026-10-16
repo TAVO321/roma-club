@@ -13,13 +13,12 @@ defineProps({
     stats: Object,
 });
 
-const categoryBanners = [
-    { id: 'b1', image: '/banners/trekking-pc.jpg', image_mobile: '/banners/trekking-mobile.jpg', alt: 'Trekking' },
-    { id: 'b2', image: '/banners/ofertas-pc.jpg', image_mobile: '/banners/ofertas-mobile.jpg', alt: 'Trail running' },
-    { id: 'b3', image: '/banners/guia-pc.jpg', image_mobile: '/banners/guia-mobile.jpg', alt: 'Running' },
-];
-
-const [banner1, banner2, banner3] = categoryBanners;
+const categoryBannerSet = (slug, alt) => [1, 2, 3].map((n) => ({
+    id: `${slug}-${n}`,
+    image: `/banners/${slug}-${n}-pc.jpg`,
+    image_mobile: `/banners/${slug}-${n}-mobile.jpg`,
+    alt,
+}));
 
 const previewCategories = [
     {
@@ -29,7 +28,7 @@ const previewCategories = [
         title: 'Botines y zapatillas para terreno exigente.',
         description: 'Agarre, soporte y cómodo para rutas de montaña.',
         link: route('products.index', { category: 'Trekking' }),
-        banners: [banner1, banner2, banner3],
+        banners: categoryBannerSet('trekking', 'Trekking'),
     },
     {
         id: 'trail',
@@ -38,7 +37,7 @@ const previewCategories = [
         title: 'Ligereza y tracción para correr en la montaña.',
         description: 'Calzado con máxima amortiguación para el trail.',
         link: route('products.index', { category: 'Trail running' }),
-        banners: [banner2, banner3, banner1],
+        banners: categoryBannerSet('trail', 'Trail running'),
     },
     {
         id: 'running',
@@ -47,7 +46,7 @@ const previewCategories = [
         title: 'Comodidad para tus kilómetros diarios.',
         description: 'Zapatillas livianas y duraderas para entrenar.',
         link: route('products.index', { category: 'Running' }),
-        banners: [banner3, banner1, banner2],
+        banners: categoryBannerSet('running', 'Running'),
     },
 ];
 
