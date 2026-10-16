@@ -4,6 +4,7 @@ import { Head } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
 import HeroCarousel from '../Components/HeroCarousel.vue';
+import CategoryCarousel from '../Components/CategoryCarousel.vue';
 
 defineProps({
     featured: Array,
@@ -48,6 +49,20 @@ const previewBanners = [
         cta_text: 'Ver guía',
         link: route('talles'),
     },
+];
+
+const categoryBanners = [
+    { id: 'b1', image: '/banners/trekking-pc.jpg', image_mobile: '/banners/trekking-mobile.jpg', alt: 'Trekking' },
+    { id: 'b2', image: '/banners/ofertas-pc.jpg', image_mobile: '/banners/ofertas-mobile.jpg', alt: 'Trail running' },
+    { id: 'b3', image: '/banners/guia-pc.jpg', image_mobile: '/banners/guia-mobile.jpg', alt: 'Running' },
+];
+
+const [banner1, banner2, banner3] = categoryBanners;
+
+const previewCategories = [
+    { id: 'trekking', name: 'Trekking', link: route('products.index', { category: 'Trekking' }), banners: [banner1, banner2, banner3] },
+    { id: 'trail', name: 'Trail running', link: route('products.index', { category: 'Trail running' }), banners: [banner2, banner3, banner1] },
+    { id: 'running', name: 'Running', link: route('products.index', { category: 'Running' }), banners: [banner3, banner1, banner2] },
 ];
 
 const categories = [
@@ -164,6 +179,8 @@ const categories = [
                 </div>
             </div>
         </section>
+
+        <CategoryCarousel :categories="previewCategories" />
 
         <section class="mx-auto max-w-7xl px-4 pb-16 pt-14">
             <div class="mb-6 flex items-end justify-between">

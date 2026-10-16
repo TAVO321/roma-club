@@ -1,0 +1,200 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
+
+const props = defineProps({
+    categories: { type: Array, default: () => [] },
+    interval: { type: Number, default: 5000 },
+});
+
+const tabs = computed(() => props.categories.filter((c) => c?.banners?.some((b) => b?.image)));
+const hasTabs = computed(() => tabs.value.length > 0);
+
+const activeCat = ref(0);
+const activeBanner = ref(0);
+const paused = ref(false);
+const reduceMotion = ref(false);
+let timer = null;
+let touchX = 0;
+
+const currentCategory = computed(() => tabs.value[activeCat.value] ?? null);
+const banners = computed(() => (currentCategory.value?.banners ?? []).filter((b) => b?.image));
+const totalBanners = computed(() => banners.value.length);
+const currentBanner = computed(() => banners.value[activeBanner.value] ?? null);
+
+const canRotate = computed(() => tabs.value.length > 1 || totalBanners.value > 1);
+
+const clearTimer = () => {
+    if (timer) {
+        window.clearTimeout(timer);
+        timer = null;
+    }
+};
+
+const schedule = () => {
+    clearTimer();
+
+    if (!canRotate.value || reduceMotion.value || paused.value) {
+        return;
+    }
+
+    timer = window.setTimeout(advance, props.interval);
+};
+
+const advance = () => {
+    if (!totalBanners.value) {
+        return;
+    }
+
+    if (activeBanner.value + 1 < totalBanners.value) {
+        activeBanner.value += 1;
+    } else {
+        activeCat.value = (activeCat.value + 1) % tabs.value.length;
+        activeBanner.value = 0;
+    }
+
+    schedule();
+};
+
+const goBanner = (index) => {
+    if (!totalBanners.value) {
+        return;
+    }
+
+    activeBanner.value = (index + totalBanners.value) % totalBanners.value;
+    schedule();
+};
+
+const selectCategory = (index) => {
+    if (index === activeCat.value) {
+        return;
+    }
+
+    activeCat.value = index;
+    activeBanner.value = 0;
+    schedule();
+};
+
+const selectBanner = (index) => {
+    activeBanner.value = index;
+    schedule();
+};
+
+const pause = () => {
+    paused.value = true;
+    clearTimer();
+};
+
+const resume = () => {
+    paused.value = false;
+    schedule();
+};
+
+const onTouchStart = (event) => {
+    touchX = event.changedTouches[0].clientX;
+};
+
+const onTouchEnd = (event) => {
+    if (totalBanners.value < 2) {
+        return;
+    }
+
+    const delta = event.changedTouches[0].clientX - touchX;
+
+    if (Math.abs(delta) < 50) {
+        return;
+    }
+
+    goBanner(activeBanner.value + (delta < 0 ? 1 : -1));
+};
+
+onMounted(() => {
+    reduceMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    schedule();
+});
+
+onBeforeUnmount(clearTimer);
+</script>
+
+<template>
+    <section v-if="hasTabs" class="bg-ink" role="region" aria-label="Categorías destacadas">
+        <div class="mx-auto max-w-7xl px-4 pb-16 pt-14">
+            <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5">
+                <button
+                    v-for="(category, index) in tabs"
+                    :key="category.id ?? index"
+                    type="button"
+                    class="group relative pb-2 text-sm font-bold uppercase tracking-[0.18em] transition-colors duration-300 md:text-[15px]"
+                    :class="index === activeCat ? 'text-ivory' : 'text-stone-500 hover:text-stone-300'"
+                    :aria-pressed="index === activeCat"
+                    @click="selectCategory(index)"
+                >
+                    {{ category.name }}
+                    <span
+                        class="absolute bottom-0 left-1/2 h-0.5 -translate-x-1/2 rounded-full bg-verde transition-all duration-300"
+                        :class="index === activeCat ? 'w-7 opacity-100' : 'w-0 opacity-0'"
+                    ></span>
+                </button>
+            </div>
+
+            <div
+                class="group relative mt-5 overflow-hidden rounded-[1.5rem] bg-ink-soft shadow-[0_24px_50px_-25px_rgba(0,0,0,0.75)] ring-1 ring-white/10 aspect-[4/5] sm:aspect-[2/1] lg:aspect-[3/1]"
+                tabindex="0"
+                @mouseenter="pause"
+                @mouseleave="resume"
+                @focusin="pause"
+                @focusout="resume"
+                @keydown.left.prevent="goBanner(activeBanner - 1)"
+                @keydown.right.prevent="goBanner(activeBanner + 1)"
+                @touchstart.passive="onTouchStart"
+                @touchend.passive="onTouchEnd"
+            >
+                <div
+                    v-for="(banner, index) in banners"
+                    :key="`${currentCategory.id ?? activeCat}-${banner.id ?? index}`"
+                    class="absolute inset-0 transition-opacity duration-700 ease-out"
+                    :class="index === activeBanner ? 'z-10 opacity-100' : 'z-0 opacity-0'"
+                    :aria-hidden="index !== activeBanner"
+                >
+                    <picture>
+                        <source v-if="banner.image_mobile" media="(max-width: 639px)" :srcset="banner.image_mobile">
+                        <img
+                            :src="banner.image"
+                            :alt="banner.alt || currentCategory.name"
+                            class="h-full w-full object-cover"
+                            :loading="index === 0 ? 'eager' : 'lazy'"
+                            :fetchpriority="index === 0 ? 'high' : 'auto'"
+                            decoding="async"
+                        >
+                    </picture>
+                </div>
+
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-28 bg-gradient-to-t from-ink/70 to-transparent"></div>
+
+                <Link
+                    :href="currentCategory.link || route('products.index')"
+                    class="absolute inset-0 z-20"
+                    :aria-label="`Ver ${currentCategory.name}`"
+                ></Link>
+
+                <div class="absolute bottom-4 left-4 z-30 flex items-center gap-1.5 md:bottom-6 md:left-6">
+                    <button
+                        v-for="(banner, index) in banners"
+                        :key="`dot-${index}`"
+                        type="button"
+                        class="h-1 rounded-full transition-all duration-300"
+                        :class="index === activeBanner ? 'w-6 bg-ivory' : 'w-2.5 bg-ivory/40 hover:bg-ivory/70'"
+                        :aria-label="`Ir al banner ${index + 1}`"
+                        :aria-current="index === activeBanner"
+                        @click.stop="selectBanner(index)"
+                    ></button>
+                </div>
+
+                <span class="pointer-events-none absolute bottom-4 right-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-ink/40 px-3.5 py-1.5 text-sm font-bold text-ivory backdrop-blur transition-transform duration-300 group-hover:translate-x-0.5 md:bottom-6 md:right-6">
+                    Ver categoría
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                </span>
+            </div>
+        </div>
+    </section>
+</template>
