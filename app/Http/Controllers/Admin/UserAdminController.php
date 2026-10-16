@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\PermittedEmailDomain;
 use App\Services\ApartadoService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -80,25 +79,5 @@ class UserAdminController extends Controller
         $user->delete();
 
         return back()->with('success', "Usuario «{$user->name}» eliminado.");
-    }
-
-    public function sendApprovalCode(Request $request, User $user): JsonResponse
-    {
-        if ($user->isAdmin()) {
-            return response()->json(['message' => 'Los administradores no requieren aprobación.'], 422);
-        }
-
-        if (empty($user->phone)) {
-            return response()->json(['message' => 'El usuario no tiene teléfono registrado.'], 422);
-        }
-
-        $code = $user->generateApprovalCode();
-
-        $message = "¡Hola {$user->name}! Tu código de aprobación para ROM'A CLUB es: {$code}. Ingresalo en la página para activar tu cuenta.";
-
-        return response()->json([
-            'code' => $code,
-            'whatsapp_url' => "https://wa.me/{$user->phone}?text=".urlencode($message),
-        ]);
     }
 }

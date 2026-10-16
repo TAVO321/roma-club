@@ -54,7 +54,7 @@ function consultar() {
             </ol>
 
             <h2 class="mt-8 text-xl font-black">Calzados — equivalencias</h2>
-            <div class="mt-3 overflow-hidden rounded-2xl border border-stone-200 bg-ivory shadow-sm">
+            <div class="mt-3 overflow-x-auto rounded-2xl border border-stone-200 bg-ivory shadow-sm">
                 <table class="w-full text-sm">
                     <thead class="bg-bone text-left text-xs uppercase tracking-wide text-stone-400">
                         <tr>

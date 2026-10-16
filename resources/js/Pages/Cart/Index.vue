@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import { formatCartLines, waLink } from '../../composables/useWhatsApp';
+import { usePendingApproval } from '../../composables/useApproval';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import AppIcon from '../../Components/AppIcon.vue';
 
@@ -16,6 +17,7 @@ const props = defineProps({
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user ?? null);
+const pendingApproval = usePendingApproval();
 const code = ref('');
 const notes = ref('');
 
@@ -30,7 +32,7 @@ function remove(item) {
 }
 
 function applyCoupon() {
-    if (!code.value.trim()) return;
+    if (pendingApproval.value || !code.value.trim()) return;
     router.post(route('cart.coupon'), { code: code.value }, { preserveScroll: true });
 }
 
@@ -39,6 +41,7 @@ function removeCoupon() {
 }
 
 function apartar() {
+    if (pendingApproval.value) return;
     router.post(route('orders.create'), { notes: notes.value });
 }
 
@@ -103,7 +106,7 @@ function pedirWhatsapp() {
                         </div>
                     </div>
 
-                    <template v-if="user">
+                    <template v-if="user && !pendingApproval">
                         <div class="mt-5 border-t border-stone-200 pt-4">
                             <p class="mb-2 text-sm font-bold">Cupón de descuento</p>
                             <div v-if="coupon" class="flex items-center justify-between gap-2 rounded-xl border border-green-300 bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700">
@@ -128,6 +131,17 @@ function pedirWhatsapp() {
                             Apartar artículos (sin pagar)
                         </button>
                         <p class="mt-2 text-center text-xs text-stone-500">Tu apartado dura 48 h. Podés tener hasta 3 activos.</p>
+                    </template>
+                    <template v-else-if="pendingApproval">
+                        <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+                            <p class="font-bold text-amber-800">Tu cuenta está pendiente de aprobación</p>
+                            <p class="mt-1 text-stone-600">Por ahora no podés hacer apartados ni usar cupones. Apenas un admin active tu cuenta, se habilitan solos.</p>
+                        </div>
+                        <a :href="pedirWhatsapp()" target="_blank" rel="noopener"
+                           class="mt-3 flex items-center justify-center gap-2 rounded-full bg-green-600 py-3 font-bold text-ivory transition hover:bg-green-700">
+                            <AppIcon name="whatsapp" filled />
+                            Pedir por WhatsApp mientras tanto
+                        </a>
                     </template>
                     <template v-else>
                         <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">

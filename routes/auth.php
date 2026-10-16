@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Auth\ApprovalVerificationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -45,15 +44,4 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
-
-    Route::get('verificar-codigo', [ApprovalVerificationController::class, 'create'])
-        ->name('verification.code');
-
-    Route::post('verificar-codigo', [ApprovalVerificationController::class, 'store'])
-        ->middleware('throttle:auth')
-        ->name('verification.code.store');
-
-    Route::post('reenviar-codigo', [ApprovalVerificationController::class, 'resend'])
-        ->middleware('throttle:auth')
-        ->name('verification.code.resend');
 });

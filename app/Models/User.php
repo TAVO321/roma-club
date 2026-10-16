@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'role', 'approval_code', 'is_approved'])]
-#[Hidden(['password', 'remember_token', 'approval_code'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'role', 'is_approved'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -35,14 +35,6 @@ class User extends Authenticatable
     public function isApproved(): bool
     {
         return $this->is_approved || $this->isAdmin();
-    }
-
-    public function generateApprovalCode(): string
-    {
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        $this->update(['approval_code' => $code, 'is_approved' => false]);
-
-        return $code;
     }
 
     public function orders(): HasMany

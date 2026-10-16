@@ -49,12 +49,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if ($user && ! $user->isApproved()) {
-            return redirect()
-                ->route('verification.code')
-                ->withCookie($this->rememberLoginCookie($request));
-        }
-
         return redirect()
             ->intended(route('home', absolute: false))
             ->withCookie($this->rememberLoginCookie($request));

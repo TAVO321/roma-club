@@ -36,7 +36,7 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/api/favoritos', [SiteController::class, 'favoritesData']);
     Route::get('/api/recientes', [SiteController::class, 'recentData']);
     Route::post('/api/favoritos/{product}', [SiteController::class, 'toggleFavorite'])
-        ->name('favorites.toggle')->middleware(['auth', 'approved']);
+        ->name('favorites.toggle')->middleware(['auth']);
 });
 
 Route::post('/catalogo/{product}/resenas', [ReviewController::class, 'store'])
@@ -107,7 +107,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/usuarios', [UserAdminController::class, 'index'])->name('users');
     Route::patch('/usuarios/{user}', [UserAdminController::class, 'update'])->name('users.update');
     Route::delete('/usuarios/{user}', [UserAdminController::class, 'destroy'])->name('users.destroy');
-    Route::post('/usuarios/{user}/enviar-codigo', [UserAdminController::class, 'sendApprovalCode'])->name('users.send-code');
 
     Route::get('/configuracion', [SettingController::class, 'index'])->name('settings');
     Route::patch('/configuracion', [SettingController::class, 'update'])->name('settings.update');

@@ -9,6 +9,7 @@ import ProductCard from '../../Components/ProductCard.vue';
 import AppIcon from '../../Components/AppIcon.vue';
 import CategoryIcon from '../../Components/CategoryIcon.vue';
 import { useFavorites, addRecentlyViewed } from '../../composables/useLocal';
+import { usePendingApproval } from '../../composables/useApproval';
 
 const props = defineProps({
     product: Object,
@@ -21,6 +22,7 @@ const props = defineProps({
 
 const page = usePage();
 const user = () => page.props.auth?.user ?? null;
+const pendingApproval = usePendingApproval();
 
 const { isFav, toggleFav } = useFavorites();
 const { money } = useMoney();
@@ -344,7 +346,7 @@ function addToCart() {
 
 const rating = ref(0);
 const comment = ref('');
-const canReview = computed(() => !!user() && !props.myReview);
+const canReview = computed(() => !!user() && !pendingApproval.value && !props.myReview);
 
 function submitReview() {
     router.post(route('reviews.store', props.product.id), {
@@ -581,7 +583,8 @@ function submitReview() {
                         <p class="text-xs text-stone-500">Tu reseña se publicará cuando la revisemos.</p>
                     </form>
                     <div v-else class="mt-4 rounded-2xl border border-stone-200 bg-ivory p-6 text-center text-sm shadow-sm">
-                        <p v-if="user()" class="text-stone-500">Ya dejaste tu reseña para este artículo.</p>
+                        <p v-if="pendingApproval" class="text-amber-700">Tu cuenta está pendiente de aprobación: vas a poder dejar tu reseña cuando un admin la active.</p>
+                        <p v-else-if="user()" class="text-stone-500">Ya dejaste tu reseña para este artículo.</p>
                         <template v-else>
                             <p class="text-stone-600">¿Lo probaste? Dejá tu opinión para ayudar a otros.</p>
                             <Link :href="route('login')" class="mt-3 inline-block rounded-full bg-ink px-6 py-2.5 font-bold text-ivory transition hover:bg-verde-dark">Ingresar para reseñar</Link>

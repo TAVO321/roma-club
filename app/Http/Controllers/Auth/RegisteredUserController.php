@@ -70,15 +70,13 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => 'cliente',
-            'is_approved' => false,
+            'is_approved' => true,
         ]);
-
-        $user->generateApprovalCode();
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        return redirect(route('verification.code', absolute: false));
+        return redirect(route('home', absolute: false));
     }
 }

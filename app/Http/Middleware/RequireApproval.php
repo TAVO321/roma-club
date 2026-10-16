@@ -18,7 +18,7 @@ class RequireApproval
         $user = $request->user();
 
         if ($user && ! $user->isApproved()) {
-            return redirect()->route('verification.code');
+            return redirect()->route('home')->with('error', 'Tu cuenta está pendiente de aprobación.');
         }
 
         return $next($request);

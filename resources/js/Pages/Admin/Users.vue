@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import { useDebouncedSearch } from '../../composables/useDebouncedSearch';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
 import ConfirmDialog from '../../Components/ConfirmDialog.vue';
@@ -75,40 +75,6 @@ function approvalBadge(u) {
     return u.is_approved
         ? 'bg-green-50 text-green-700'
         : 'bg-amber-50 text-amber-700';
-}
-
-const sendingCode = ref(null);
-const generatedCode = ref(null);
-const whatsappUrl = ref(null);
-
-async function sendCode(u) {
-    sendingCode.value = u.id;
-    generatedCode.value = null;
-    whatsappUrl.value = null;
-
-    try {
-        const res = await fetch(route('admin.users.send-code', u.id), {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': usePage().props.csrf_token ?? '',
-            },
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-            alert(data.message || 'No se pudo generar el código.');
-            return;
-        }
-
-        generatedCode.value = data.code;
-        whatsappUrl.value = data.whatsapp_url;
-    } catch (e) {
-        alert('Error al generar el código.');
-    } finally {
-        sendingCode.value = null;
-    }
 }
 </script>
 
@@ -195,9 +161,6 @@ async function sendCode(u) {
                                 <td class="p-3">
                                     <div class="flex flex-wrap gap-2">
                                         <button @click="startEdit(u)" class="rounded-lg border border-stone-300 px-3 py-1 text-xs font-bold hover:border-stone-400">Editar</button>
-                                        <button v-if="u.role !== 'admin' && !u.is_approved" @click="sendCode(u)" :disabled="sendingCode === u.id" class="rounded-lg bg-verde px-3 py-1 text-xs font-bold text-ivory hover:bg-verde-dark disabled:opacity-50">
-                                            {{ sendingCode === u.id ? 'Generando…' : 'Enviar código' }}
-                                        </button>
                                         <button v-if="u.role !== 'admin'" @click="destroyUser(u)" class="rounded-lg border border-red-300 bg-red-50 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-100">Eliminar</button>
                                     </div>
                                 </td>
@@ -214,24 +177,6 @@ async function sendCode(u) {
                 :current-page="users.current_page"
                 :links="users.links"
             />
-        </div>
-
-        <div v-if="generatedCode" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div class="w-full max-w-sm rounded-2xl bg-ivory p-6 shadow-xl">
-                <h3 class="text-lg font-bold text-ink">Código generado</h3>
-                <p class="mt-2 text-3xl font-black tracking-widest text-verde-dark">{{ generatedCode }}</p>
-                <p class="mt-2 text-sm text-stone-600">Copialo y envialo por WhatsApp al usuario.</p>
-                <div class="mt-4 flex flex-col gap-2">
-                    <a v-if="whatsappUrl" :href="whatsappUrl" target="_blank" rel="noopener"
-                       class="rounded-lg bg-verde px-4 py-2 text-center font-bold text-ivory hover:bg-verde-dark">
-                        Abrir WhatsApp
-                    </a>
-                    <button @click="generatedCode = null; whatsappUrl = null;"
-                            class="rounded-lg border border-stone-300 px-4 py-2 font-semibold text-stone-700 hover:border-stone-400">
-                        Cerrar
-                    </button>
-                </div>
-            </div>
         </div>
 
         <ConfirmDialog :open="!!deletingUser"

@@ -2,10 +2,12 @@
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { waLink } from '../composables/useWhatsApp';
+import { usePendingApproval } from '../composables/useApproval';
 import AppIcon from '../Components/AppIcon.vue';
 
 const page = usePage();
 const user = () => page.props.auth?.user ?? null;
+const pendingApproval = usePendingApproval();
 const cartCount = computed(() => page.props.cart?.count ?? 0);
 const flash = computed(() => page.props.flash ?? {});
 const visibleFlash = ref(null);
@@ -55,9 +57,9 @@ function logout() {
         <nav class="sticky top-0 z-40 border-b border-ink-soft bg-ink text-ivory md:bg-ink/95 md:backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
                 <div class="flex items-center gap-6">
-                    <Link :href="route('home')" class="flex items-center gap-3">
-                        <img src="/logo/roma-club.jpg" alt="ROM'A CLUB" class="h-11 w-11 shrink-0 rounded-xl object-cover" />
-                        <span class="whitespace-nowrap font-display text-xl font-black tracking-tight text-ivory sm:text-2xl">
+                    <Link :href="route('home')" class="flex items-center gap-2 sm:gap-3">
+                        <img src="/logo/roma-club.jpg" alt="ROM'A CLUB" class="h-9 w-9 shrink-0 rounded-xl object-cover sm:h-11 sm:w-11" />
+                        <span class="whitespace-nowrap font-display text-lg font-black tracking-tight text-ivory sm:text-2xl">
                             ROM'A <span class="text-verde">CLUB</span>
                         </span>
                     </Link>
@@ -71,7 +73,7 @@ function logout() {
                                 {{ page.props.pending_users_count > 9 ? '9+' : page.props.pending_users_count }}
                             </span>
                         </Link>
-                        <template v-else-if="user()">
+                        <template v-else-if="user() && !pendingApproval">
                             <Link :href="route('orders.mine')" class="text-ivory/70 transition hover:text-ivory">Mis apartados</Link>
                             <Link :href="route('my-coupons.index')" class="text-ivory/70 transition hover:text-ivory">Mis cupones</Link>
                         </template>
@@ -121,8 +123,8 @@ function logout() {
                             {{ page.props.pending_users_count > 9 ? '9+' : page.props.pending_users_count }}
                         </span>
                     </Link>
-                    <Link v-else :href="route('orders.mine')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis apartados</Link>
-                    <Link v-if="user().role !== 'admin'" :href="route('my-coupons.index')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis cupones</Link>
+                    <Link v-else-if="!pendingApproval" :href="route('orders.mine')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis apartados</Link>
+                    <Link v-if="user().role !== 'admin' && !pendingApproval" :href="route('my-coupons.index')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis cupones</Link>
                     <Link :href="route('favorites')" prefetch @click="menuOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Mis favoritos</Link>
                     <button @click="logout" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ivory/70 hover:bg-ivory/10 hover:text-verde">Salir</button>
                 </div>
@@ -136,7 +138,7 @@ function logout() {
 
         <main>
             <div v-if="visibleFlash" role="status"
-                 class="fixed right-4 top-20 z-[70] max-w-xs rounded-xl border-2 border-white/20 px-4 py-3 text-sm font-semibold text-ivory shadow-2xl"
+                 class="fixed right-4 top-20 z-[70] max-w-[calc(100vw-2rem)] rounded-xl border-2 border-white/20 px-4 py-3 text-sm font-semibold text-ivory shadow-2xl sm:max-w-xs"
                  :class="visibleFlash.type === 'success' ? 'bg-verde' : 'bg-verde-dark'">
                 <span class="line-clamp-2">{{ visibleFlash.message }}</span>
             </div>

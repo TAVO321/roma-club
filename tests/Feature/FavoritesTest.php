@@ -53,6 +53,23 @@ class FavoritesTest extends TestCase
     }
 
     #[Test]
+    public function el_usuario_no_aprobado_puede_guardar_favoritos(): void
+    {
+        $product = $this->makeProduct('f');
+        $user = User::factory()->create(['is_approved' => false]);
+        $this->actingAs($user);
+
+        $this->post(route('favorites.toggle', $product))
+            ->assertOk()
+            ->assertJson(['favorited' => true]);
+
+        $this->assertDatabaseHas('favorites', [
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+        ]);
+    }
+
+    #[Test]
     public function el_usuario_no_logueado_recibe_401_para_guardar_favoritos(): void
     {
         $product = $this->makeProduct('b');

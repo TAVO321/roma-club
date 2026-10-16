@@ -176,7 +176,7 @@ class ProductImagesTest extends TestCase
             'email' => 'nuevo@roma.club',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertRedirect(route('verification.code'));
+        ])->assertRedirect(route('home'));
 
         $this->assertDatabaseHas('users', [
             'email' => 'nuevo@roma.club',

@@ -34,12 +34,27 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('verification.code', absolute: false));
+        $response->assertRedirect(route('home', absolute: false));
         $this->assertDatabaseHas('users', [
             'phone' => '+59170000001',
             'role' => 'cliente',
-            'is_approved' => false,
+            'is_approved' => true,
         ]);
+    }
+
+    public function test_registered_user_is_auto_approved_and_can_access_protected_routes(): void
+    {
+        $this->post('/register', [
+            'name' => 'Auto Aprobado',
+            'country_code' => '+591',
+            'phone_number' => '70000009',
+            'email' => 'auto@gmail.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $this->get('/apartados')->assertOk();
     }
 
     public function test_registration_rejects_non_permitted_email_domains(): void
