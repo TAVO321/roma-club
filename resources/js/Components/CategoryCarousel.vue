@@ -120,15 +120,17 @@ onBeforeUnmount(clearTimer);
 
 <template>
     <section v-if="hasTabs" class="bg-ink" :style="{ '--cc-interval': `${interval}ms` }" role="region" aria-label="Categorías destacadas">
-        <div class="mx-auto max-w-7xl px-4 pb-10 pt-6 md:pb-14 md:pt-8">
-            <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5" role="tablist" aria-label="Categorías">
+        <div class="mx-auto max-w-7xl px-4 pb-10 pt-2.5 md:pb-14 md:pt-3">
+            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" role="tablist" aria-label="Categorías">
                 <button
                     v-for="(category, index) in tabs"
                     :key="category.id ?? index"
                     type="button"
                     role="tab"
-                    class="text-base font-black uppercase tracking-[0.16em] transition-colors duration-300 md:text-lg"
-                    :class="index === activeCat ? 'text-ivory' : 'text-stone-500 hover:text-stone-300'"
+                    class="rounded-full px-4 py-2 text-sm font-black uppercase tracking-[0.14em] transition duration-300 md:px-5 md:text-base"
+                    :class="index === activeCat
+                        ? 'bg-ivory text-ink shadow-lg shadow-black/30'
+                        : 'bg-white/5 text-stone-300 ring-1 ring-inset ring-white/10 hover:bg-white/10 hover:text-ivory'"
                     :aria-selected="index === activeCat"
                     @click="selectCategory(index)"
                 >
@@ -136,7 +138,7 @@ onBeforeUnmount(clearTimer);
                 </button>
             </div>
 
-            <div class="mt-5 min-h-[3.5rem]" aria-live="polite">
+            <div class="mt-2 min-h-[3.5rem]" aria-live="polite">
                 <div :key="`cc-text-${activeCat}`" class="animate-cc-fade">
                     <p v-if="currentCategory.eyebrow" class="text-[11px] font-bold uppercase tracking-[0.28em] text-verde-light md:text-xs">
                         {{ currentCategory.eyebrow }}
