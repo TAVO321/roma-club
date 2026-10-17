@@ -106,7 +106,7 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                 <div :aria-busy="isFiltering" class="transition-opacity duration-200"
                      :class="isFiltering ? 'pointer-events-none opacity-40' : 'opacity-100'">
                     <div v-if="products.data.length" class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                        <ProductCard v-for="p in products.data" :key="p.id" :product="p" :state="p.state" :show-fav="true" :is-fav="isFav(p.id)" badges="detailed" @toggle-fav="toggleFav" />
+                        <ProductCard v-for="p in products.data" :key="p.id" :product="p" :state="p.state" :show-fav="true" :is-fav="isFav(p.id)" @toggle-fav="toggleFav" />
                     </div>
 
                     <div v-else class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center">

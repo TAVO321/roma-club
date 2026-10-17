@@ -110,7 +110,7 @@ watch(favorites, scheduleLoad, { deep: true });
             </div>
 
             <div v-else class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
-                <ProductCard v-for="p in products" :key="p.id" :product="p" :show-fav="true" :is-fav="true" badges="detailed" @toggle-fav="toggleFav" />
+                <ProductCard v-for="p in products" :key="p.id" :product="p" :show-fav="true" :is-fav="true" @toggle-fav="toggleFav" />
             </div>
         </div>
     </StoreLayout>

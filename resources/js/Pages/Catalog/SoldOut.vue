@@ -29,7 +29,7 @@ defineProps({
 
         <section class="mx-auto max-w-7xl px-4 py-14">
             <div v-if="products.data.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <ProductCard v-for="p in products.data" :key="p.id" :product="p" :state="p.state" badges="detailed" />
+                <ProductCard v-for="p in products.data" :key="p.id" :product="p" :state="p.state" />
             </div>
 
             <div v-else class="rounded-2xl border border-dashed border-stone-300 bg-ivory px-6 py-16 text-center">

@@ -135,7 +135,7 @@ const categories = [
                 <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todos →</Link>
             </div>
             <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <ProductCard v-for="p in featured" :key="p.id" :product="p" badges="minimal" />
+                <ProductCard v-for="p in featured" :key="p.id" :product="p" />
             </div>
         </section>
 
@@ -154,7 +154,7 @@ const categories = [
                 </div>
 
                 <div v-if="soldOut.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                    <ProductCard v-for="p in soldOut" :key="p.id" :product="p" :state="p.state" badges="minimal" />
+                    <ProductCard v-for="p in soldOut" :key="p.id" :product="p" :state="p.state" />
                 </div>
 
                 <div v-else class="rounded-2xl border border-dashed border-stone-300 bg-bone/60 px-6 py-12 text-center">
@@ -174,7 +174,7 @@ const categories = [
                 <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todos →</Link>
             </div>
             <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <ProductCard v-for="p in latest" :key="p.id" :product="p" tone="bone" badges="minimal" />
+                <ProductCard v-for="p in latest" :key="p.id" :product="p" tone="bone" />
             </div>
         </section>
 
@@ -192,7 +192,7 @@ const categories = [
             </div>
 
             <div v-if="offers.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <ProductCard v-for="p in offers" :key="p.id" :product="p" badges="minimal" />
+                <ProductCard v-for="p in offers" :key="p.id" :product="p" />
             </div>
 
             <div v-else class="rounded-2xl border border-dashed border-stone-300 bg-bone/60 px-6 py-12 text-center">

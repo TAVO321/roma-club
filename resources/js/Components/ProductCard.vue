@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useMoney } from '../composables/useMoney.js';
 import { useProductState } from '../composables/useProductState.js';
@@ -10,12 +10,11 @@ const props = defineProps({
     product: { type: Object, required: true },
     showFav: { type: Boolean, default: false },
     isFav: { type: Boolean, default: false },
-    badges: { type: String, default: 'none' },
     tone: { type: String, default: 'ivory' },
     state: { type: String, default: 'available' },
 });
 
-const { money, moneyTrim } = useMoney();
+const { moneyTrim } = useMoney();
 
 const {
     unavailable,
@@ -37,74 +36,192 @@ const shownDots = computed(() => dotSwatches.value.slice(0, MAX_COLORS));
 const hiddenDotCount = computed(() => dotSwatches.value.length - shownDots.value.length);
 
 const emit = defineEmits(['toggleFav']);
+
+const cardEl = ref(null);
+let revealObserver = null;
+
+onMounted(() => {
+    const el = cardEl.value?.$el ?? cardEl.value;
+    if (!(el instanceof Element)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.classList.add('is-visible');
+        return;
+    }
+    revealObserver = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                const target = entry.target;
+                const rect = target.getBoundingClientRect();
+                const column = Math.max(0, Math.round(rect.left / Math.max(rect.width, 1)));
+                target.style.setProperty('--reveal-delay', `${Math.min(column * 70, 280)}ms`);
+                target.classList.add('is-visible');
+                revealObserver.unobserve(target);
+            }
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -24px 0px' },
+    );
+    revealObserver.observe(el);
+});
+
+onBeforeUnmount(() => revealObserver?.disconnect());
 </script>
 
 <template>
-    <Link :href="route('products.show', product.slug)" prefetch
-          class="content-visibility-auto group relative overflow-hidden rounded-xl border border-stone-200 transition hover:-translate-y-1 hover:shadow-xl"
+    <Link ref="cardEl" :href="route('products.show', product.slug)" prefetch
+          class="content-visibility-auto reveal-card group relative overflow-hidden rounded-2xl border border-black/[0.04] outline-none hover:border-black/[0.07] hover:shadow-[0_12px_40px_-12px_rgba(8,11,9,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'">
-        <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory' : 'bg-bone'">
-            <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-70' : ''" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105" />
+        <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory/60' : 'bg-bone/60'">
+            <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-60 saturate-[0.85]' : ''" class="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+            <span class="card-glare pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/[0.06] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/[0.06] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <img v-if="isSoldOut" src="/stamps/agotado.webp" alt="Agotado"
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
             <img v-else-if="isReserved" src="/stamps/apartado.webp" alt="Apartado"
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
-            <template v-if="hasDiscount">
-                <svg class="pointer-events-none absolute bottom-0 right-0 z-10 h-[32%] w-[32%]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                    <polygon points="100,100 0,100 100,0" fill="#dc1414" />
-                </svg>
-                <span class="pointer-events-none absolute bottom-[10%] right-[10%] z-30 flex translate-x-1/2 translate-y-1/2 rotate-[-45deg] flex-col items-center text-[9px] font-black leading-none tracking-wide text-white sm:text-sm"
-                      style="text-shadow: 0 1px 3px rgba(0,0,0,0.35);">
-                    <span>OFERTA</span>
-                    <span>-{{ discountPercent }}%</span>
+            <div class="absolute left-3 top-3 z-10 flex flex-col items-start gap-1.5">
+                <span v-if="hasDiscount" class="rounded-full bg-[#b42318] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-white shadow-sm sm:text-[11px]">
+                    −{{ discountPercent }}%
                 </span>
-            </template>
-            <span v-if="product.gender" class="absolute left-3 top-3 rounded-full border border-white/60 bg-ink/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-ivory capitalize backdrop-blur-sm">{{ product.gender }}</span>
+                <span v-if="product.gender" class="rounded-full border border-white/50 bg-ink/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ivory capitalize backdrop-blur-md sm:text-[11px]">{{ product.gender }}</span>
+            </div>
         </div>
-        <div class="p-4">
-            <p class="flex min-w-0 items-center gap-1.5">
-<img v-if="product.brand_logo" :src="product.brand_logo" :alt="product.brand"
-                 loading="lazy" decoding="async" width="160" height="64"
-                 class="h-5 w-auto shrink-0 object-contain md:h-6" />
-                <span v-if="product.brand" class="text-sm font-black tracking-tight text-ink md:text-lg">{{ product.brand }}</span>
+        <div class="space-y-2 p-4 sm:p-5">
+            <p class="flex min-w-0 items-center gap-2">
+                <img v-if="product.brand_logo" :src="product.brand_logo" :alt="product.brand"
+                     loading="lazy" decoding="async" width="160" height="64"
+                     class="h-4 w-auto shrink-0 object-contain opacity-80 transition-opacity group-hover:opacity-100 md:h-5" />
+                <span v-if="product.brand" class="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400">{{ product.brand }}</span>
             </p>
-            <div class="mt-0">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Modelo</p>
-                <p class="mt-0 truncate text-base font-black leading-tight tracking-tight text-ink md:text-lg" :title="product.name" :class="unavailable ? 'line-through decoration-2' : ''">{{ product.name }}</p>
+            <p class="truncate font-display text-[17px] font-semibold leading-snug tracking-tight text-ink md:text-lg"
+               :title="product.name"
+               :class="unavailable ? 'text-stone-400 line-through decoration-stone-300 decoration-1' : ''">{{ product.name }}</p>
+            <div class="flex items-baseline gap-2 pt-0.5">
+                <p class="text-[17px] font-semibold tabular-nums leading-none tracking-tight text-ink md:text-lg"
+                   :class="unavailable ? 'text-stone-400 line-through decoration-stone-300 decoration-1' : ''">{{ moneyTrim(product.price) }}</p>
+                <p v-if="product.compare_at_price" class="text-xs tabular-nums text-stone-400 line-through">{{ moneyTrim(product.compare_at_price) }}</p>
             </div>
-            <div class="mt-0 flex items-center gap-2">
-                <p class="text-lg font-black leading-tight tracking-tight text-ink md:text-xl" :class="unavailable ? 'line-through opacity-70' : ''">{{ moneyTrim(product.price) }}</p>
-                <p v-if="product.compare_at_price" class="text-[10px] text-stone-400 line-through sm:text-sm">{{ moneyTrim(product.compare_at_price) }}</p>
+            <div v-if="unavailable" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span v-if="isReserved" class="rounded-full bg-amber-700/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-ivory">{{ stateLabel }}</span>
+                <span v-else-if="isSoldOut" class="rounded-full bg-ink/75 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-ivory backdrop-blur-sm">{{ stateLabel }}</span>
             </div>
-            <div v-if="unavailable" class="mt-1 flex flex-wrap items-center gap-1">
-                <span v-if="isReserved" class="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-ivory">{{ stateLabel }}</span>
-                <span v-else-if="isSoldOut" class="rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-ivory">{{ stateLabel }}</span>
-            </div>
-            <div v-if="swatches.length" class="mt-1 flex flex-wrap items-center gap-1.5">
-                <span v-for="c in shownDots" :key="c.name" class="h-4 w-4 rounded-full border border-stone-300/60"
+            <div v-if="swatches.length" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span v-for="c in shownDots" :key="c.name" class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10 transition-transform duration-200"
                       :style="{ backgroundColor: c.hex }" :title="c.name" :aria-label="c.name"></span>
-                <span v-if="hiddenDotCount" class="grid h-4 w-4 place-items-center rounded-full bg-ink text-[9px] font-bold leading-none text-ivory"
+                <span v-if="hiddenDotCount" class="grid h-3.5 min-w-3.5 place-items-center rounded-full bg-ink px-1 text-[8px] font-semibold leading-none text-ivory"
                       :title="dotSwatches.slice(MAX_COLORS).map((c) => c.name).join(', ')"
                       :aria-label="`+${hiddenDotCount} más`">
                     +{{ hiddenDotCount }}
                 </span>
-                <span v-for="c in textSwatches" :key="c.name" class="rounded-full bg-stone-500 px-2.5 py-1 text-[10px] font-bold leading-none text-ivory capitalize" :title="c.name">{{ c.name }}</span>
+                <span v-for="c in textSwatches" :key="c.name" class="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium leading-none text-stone-500 capitalize" :title="c.name">{{ c.name }}</span>
             </div>
 
-            <span v-if="primaryCategory?.icon" class="absolute bottom-3 right-3 z-20 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink sm:h-14 sm:w-14"
+            <span v-if="primaryCategory?.icon" class="absolute bottom-4 right-4 z-20 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-black/[0.05] bg-ivory/85 text-ink shadow-[0_2px_12px_rgba(8,11,9,0.08)] backdrop-blur-md transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12"
                   :title="primaryCategory.name" :aria-label="primaryCategory.name">
-                <CategoryIcon :icon="primaryCategory.icon" size="h-8 w-8 sm:h-12 sm:w-12" icon-size="h-8 w-8 sm:h-12 sm:w-12" />
+                <CategoryIcon :icon="primaryCategory.icon" size="h-7 w-7 sm:h-9 sm:w-9" icon-size="h-7 w-7 sm:h-9 sm:w-9" />
             </span>
-            <span v-else-if="primaryCategory" class="absolute bottom-3 right-3 z-20 rounded-full px-2.5 py-1 text-[10px] font-bold leading-none text-stone-600 capitalize sm:px-4 sm:py-2.5 sm:text-sm"
-                  :class="tone === 'bone' ? 'bg-bone' : 'bg-ivory'"
+            <span v-else-if="primaryCategory" class="absolute bottom-4 right-4 z-20 rounded-full border border-black/[0.05] bg-ivory/85 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] leading-none text-stone-500 capitalize shadow-sm backdrop-blur-md sm:px-4 sm:py-2 sm:text-[11px]"
                   :title="primaryCategory.name">{{ primaryCategory.name }}</span>
         </div>
         <button v-if="showFav" @click.prevent="emit('toggleFav', product.id)"
-                :class="isFav ? 'bg-ink text-ivory' : 'bg-ivory/90 text-stone-500 hover:text-ink'"
-                class="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full shadow"
+                :class="[isFav ? 'bg-ink text-ivory ring-ink/20 fav-pop' : 'bg-ivory/85 text-stone-400 hover:text-ink ring-black/[0.06]']"
+                class="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full ring-1 shadow-sm backdrop-blur-md transition-colors duration-200 sm:h-10 sm:w-10"
                 :title="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'"
                 :aria-label="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'">
             <AppIcon name="heart" :filled="isFav" />
         </button>
     </Link>
 </template>
+
+<style scoped>
+.reveal-card {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+        opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.reveal-card.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-card.is-visible:hover {
+    transform: translateY(-2px);
+}
+
+.card-glare {
+    overflow: hidden;
+}
+
+.card-glare::after {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    background: linear-gradient(
+        105deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.14) 46%,
+        rgba(255, 255, 255, 0.38) 50%,
+        rgba(255, 255, 255, 0.14) 54%,
+        transparent 62%
+    );
+    transform: translateX(-130%) rotate(0.001deg);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.group:hover .card-glare::after {
+    animation: card-sweep 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes card-sweep {
+    0% {
+        opacity: 0;
+        transform: translateX(-130%) rotate(0.001deg);
+    }
+    12% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(130%) rotate(0.001deg);
+    }
+}
+
+.fav-pop {
+    animation: fav-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes fav-pop {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(1.22);
+    }
+    60% {
+        transform: scale(0.92);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-card {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .group:hover .card-glare::after,
+    .fav-pop {
+        animation: none;
+    }
+}
+</style>
