@@ -40,10 +40,11 @@ function consultar() {
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-4xl px-4 py-10">
+        <div class="relative hween-difuso">
+            <div class="relative mx-auto max-w-4xl px-4 py-10">
             <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Antes de comprar</p>
-            <h1 class="text-4xl font-black tracking-tight">Guía de tallas</h1>
-            <p class="mt-2 text-stone-500">Así elegís bien tu talla antes de apartar o encargar.</p>
+            <h1 class="text-4xl font-black tracking-tight text-ivory">Guía de tallas 🎃</h1>
+            <p class="mt-2 text-stone-300">Así elegís bien tu talla antes de apartar o encargar.</p>
 
             <ol class="mt-6 space-y-2 rounded-2xl border border-stone-200 bg-ivory p-6 text-sm font-medium text-stone-600 shadow-sm">
                 <li><b class="text-ink">1.</b> Apoyá tu pie descalzo contra una pared.</li>
@@ -79,6 +80,7 @@ function consultar() {
                     Consultar por WhatsApp
                 </a>
             </div>
+        </div>
         </div>
     </StoreLayout>
 </template>

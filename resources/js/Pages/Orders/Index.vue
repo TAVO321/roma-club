@@ -37,9 +37,10 @@ function contactar(o) {
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-4xl px-4 py-10">
+        <div class="relative hween-difuso">
+            <div class="relative mx-auto max-w-4xl px-4 py-10">
             <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Reservas en 48 h</p>
-            <h1 class="mb-8 text-4xl font-black tracking-tight">Mis apartados</h1>
+            <h1 class="mb-8 text-4xl font-black tracking-tight text-ivory">Mis apartados 🎃</h1>
 
             <div v-if="orders.length === 0" class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center shadow-sm">
                 <p class="text-lg font-bold">Todavía no apartaste artículos</p>
@@ -97,5 +98,6 @@ function contactar(o) {
             confirm-text="Sí, cancelar"
             @confirm="doCancel"
             @cancel="cancelTarget = null" />
+        </div>
     </StoreLayout>
 </template>

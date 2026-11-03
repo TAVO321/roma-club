@@ -4,6 +4,7 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { waLink } from '../composables/useWhatsApp';
 import { usePendingApproval } from '../composables/useApproval';
 import AppIcon from '../Components/AppIcon.vue';
+import NavbarHalloween from '../Components/NavbarHalloween.vue';
 
 const page = usePage();
 const user = () => page.props.auth?.user ?? null;
@@ -54,8 +55,9 @@ function logout() {
     </Head>
 
     <div class="min-h-screen bg-bone text-ink">
-        <nav class="sticky top-0 z-40 border-b border-ink-soft bg-ink text-ivory md:bg-ink/95 md:backdrop-blur">
-            <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        <nav class="relative sticky top-0 z-40 border-b border-ink-soft bg-ink text-ivory md:bg-ink/95 md:backdrop-blur">
+            <NavbarHalloween />
+            <div class="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
                 <div class="flex items-center gap-6">
                     <Link :href="route('home')" class="flex items-center gap-2 sm:gap-3">
                         <img src="/logo/roma-club.jpg" alt="ROM'A CLUB" class="h-9 w-9 shrink-0 rounded-xl object-cover sm:h-11 sm:w-11" />
@@ -108,7 +110,7 @@ function logout() {
                 </div>
             </div>
 
-            <div v-if="menuOpen" class="border-t border-ink-soft bg-ink px-4 pb-5 pt-2 md:hidden">
+            <div v-if="menuOpen" class="relative z-10 border-t border-ink-soft bg-ink px-4 pb-5 pt-2 md:hidden">
                 <div class="flex flex-col gap-1">
                     <Link :href="route('products.index')" prefetch @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Catálogo</Link>
                     <Link :href="route('talles')" prefetch @click="menuOpen = false" class="rounded-lg px-3 py-2 text-sm font-medium uppercase tracking-wide text-ivory/80 hover:bg-ivory/10 hover:text-ivory">Guía de tallas</Link>

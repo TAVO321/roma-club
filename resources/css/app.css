@@ -52,3 +52,98 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* --- Halloween en el navbar (NavbarHalloween.vue) --- */
+
+/* Telarañas tejidas del navbar: fijas, con resplandor violeta sutil
+   (no neón); la opacidad final la dan los stroke-opacity por grupo. */
+.nh-web {
+    filter: drop-shadow(0 0 2px rgb(168 139 200 / 0.4));
+}
+
+/* Hilo que se extiende con el scroll (scaleY original top). */
+.nh-thread {
+    height: var(--nh-len, 30vh);
+    transform: scaleY(var(--sp, 0));
+    transform-origin: top center;
+}
+
+.nh-root {
+    --nh-len: 30vh;
+}
+
+@media (min-width: 640px) {
+    .nh-root {
+        --nh-len: 42vh;
+    }
+}
+
+/* Araña: desciende con el scroll y aparece con desvanecido. */
+.nh-riser {
+    transform: translate(-50%, calc(var(--sp, 0) * var(--nh-len, 30vh)));
+    opacity: min(calc(var(--sp, 0) * 3), 1);
+    transform-origin: top center;
+}
+
+/* Fondo temático difuso (hween-difuso): degradado diagonal violeta→
+   morado profundo con halos suaves (violeta y una brasa naranja sutil
+   arriba, eco de las calabazas). Sin foto, sin bordes duros. */
+.hween-difuso {
+    background:
+        radial-gradient(75rem 34rem at 88% -8%, rgb(249 122 20 / 0.16), transparent 60%),
+        radial-gradient(90rem 45rem at 85% -12%, rgb(126 89 174 / 0.45), transparent 62%),
+        radial-gradient(70rem 40rem at 8% 112%, rgb(120 60 160 / 0.35), transparent 62%),
+        linear-gradient(168deg, #452961 0%, #38234F 42%, #251634 100%);
+}
+
+/* Versión discreta para la página principal (hween-discreto): base hueso
+   de la tienda con un lavado lavender arriba y halos tenues violeta y
+   naranja; no toca las secciones que tienen fondo propio. */.hween-discreto {
+    background:
+        radial-gradient(70rem 28rem at 92% -8%, rgb(249 122 20 / 0.1), transparent 55%),
+        radial-gradient(60rem 30rem at 8% -10%, rgb(126 89 174 / 0.12), transparent 55%),
+        radial-gradient(55rem 26rem at 50% 104%, rgb(120 60 160 / 0.07), transparent 60%),
+        linear-gradient(180deg, #F1EAF8 0%, #F4EBDD 26%, #F4EBDD 100%);
+}
+
+/* Superficie de tarjeta/pill temática (hween-card): color de tarjeta
+   con temática clara y visible — violeta claro arriba, durazno y
+   crema de calabaza abajo, con halos naranja y violeta marcados. */
+.hween-card {
+    background:
+        radial-gradient(16rem 12rem at 88% -18%, rgb(249 122 20 / 0.25), transparent 60%),
+        radial-gradient(14rem 10rem at 6% 112%, rgb(120 60 160 / 0.16), transparent 60%),
+        linear-gradient(165deg, #E7D6F6 0%, #F6E4D2 58%, #F5D5A8 100%);
+}
+
+/* Oscilación sutil de araña suspendida. */
+.nh-sway {
+    transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .nh-sway {
+        animation-name: nh-sway;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+        animation-direction: alternate;
+        animation-duration: 6s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nh-sway {
+        animation: none;
+    }
+}
+
+@keyframes nh-sway {
+    from {
+        transform: rotate(-2deg);
+    }
+
+    to {
+        transform: rotate(2deg);
+    }
+}
+

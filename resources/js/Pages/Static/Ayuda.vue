@@ -44,10 +44,11 @@ function contact() {
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-3xl px-4 py-10">
+        <div class="relative hween-difuso">
+            <div class="relative mx-auto max-w-3xl px-4 py-10">
             <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Soporte</p>
-            <h1 class="text-4xl font-black tracking-tight">Ayuda y preguntas frecuentes</h1>
-            <p class="mt-2 text-stone-500">Resolvemos las dudas más comunes. Si no encontrás la tuya, escribinos.</p>
+            <h1 class="text-4xl font-black tracking-tight text-ivory">Ayuda y preguntas frecuentes 🎃</h1>
+            <p class="mt-2 text-stone-300">Resolvemos las dudas más comunes. Si no encontrás la tuya, escribinos.</p>
 
             <div class="mt-8 divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-ivory shadow-sm">
                 <details v-for="(f, i) in faq" :key="i" class="group p-5">
@@ -65,6 +66,7 @@ function contact() {
                     Escribinos por WhatsApp
                 </a>
             </div>
+        </div>
         </div>
     </StoreLayout>
 </template>

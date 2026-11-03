@@ -59,16 +59,17 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-7xl px-4 py-8">
+        <div class="relative hween-difuso">
+            <div class="relative mx-auto max-w-7xl px-4 py-8">
             <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Todos los modelos</p>
-                    <h1 class="text-4xl font-black tracking-tight">Catálogo</h1>
+                    <h1 class="text-4xl font-black tracking-tight text-ivory">Catálogo 🎃</h1>
                 </div>
-                <span class="text-sm text-stone-500">{{ products.total }} artículos</span>
+                <span class="text-sm text-stone-300">{{ products.total }} artículos</span>
             </div>
 
-            <div class="mb-8 flex flex-col gap-3 border-b border-stone-200 pb-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 lg:flex-nowrap">
+            <div class="mb-8 flex flex-col gap-3 rounded-2xl border border-stone-200 bg-ivory p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 lg:flex-nowrap">
                 <input v-model="search" type="text" placeholder="Buscar por nombre, marca..."
                        class="w-full border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 sm:w-52 md:text-sm" />
                 <select v-model="brand" @change="apply" class="cursor-pointer border-0 border-b-2 border-stone-200 bg-transparent pb-1 text-base focus:border-ink focus:outline-none focus:ring-0 md:text-sm">
@@ -126,8 +127,9 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                 :current-page="products.current_page"
                 :links="products.links"
                 active-class="border-ink bg-ink text-ivory"
-                inactive-class="border-stone-300 hover:border-ink"
+                inactive-class="border-stone-500 text-stone-300 hover:border-ivory"
             />
+        </div>
         </div>
     </StoreLayout>
 </template>
