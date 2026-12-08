@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\Festivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -55,5 +56,28 @@ class AdminFestivityTest extends TestCase
             File::deleteDirectory($dir);
             Setting::set(Festivity::SETTING_DISABLED, json_encode([]));
         }
+    }
+
+    public function test_admin_can_update_new_year_year_and_invalid_values_are_rejected(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin',
+            'email' => 'admin-year@roma.club',
+            'password' => bcrypt('password'),
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.festivity.year'), ['year' => 2032])
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Año de Año Nuevo actualizado.');
+
+        $this->assertSame(2032, Festivity::newYearYear(Carbon::create(2026, 12, 1)));
+
+        $this->actingAs($admin)
+            ->patch(route('admin.festivity.year'), ['year' => 1999])
+            ->assertSessionHasErrors('year');
+
+        $this->assertSame(2032, Festivity::newYearYear(Carbon::create(2026, 12, 1)));
     }
 }

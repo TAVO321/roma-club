@@ -43,7 +43,8 @@ function consultar() {
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-4xl px-4 py-10" :class="{ 'hween-difuso': active }">
+        <div class="min-h-screen" :class="{ 'hween-difuso': active }">
+        <div class="mx-auto max-w-4xl px-4 py-10">
             <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Antes de comprar</p>
             <h1 class="text-4xl font-black tracking-tight" :class="{ 'text-ivory': active }">
                 Guía de tallas
@@ -84,6 +85,7 @@ function consultar() {
                     Consultar por WhatsApp
                 </a>
             </div>
+        </div>
         </div>
     </StoreLayout>
 </template>

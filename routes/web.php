@@ -113,6 +113,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('/festividad', [FestivityController::class, 'index'])->name('festivity');
     Route::patch('/festividad', [FestivityController::class, 'update'])->name('festivity.update');
+    Route::patch('/festividad/anio', [FestivityController::class, 'updateYear'])->name('festivity.year');
     Route::patch('/festividad/fechas', [FestivityController::class, 'updateSchedule'])->name('festivity.schedule');
     Route::delete('/festividad/{theme}', [FestivityController::class, 'destroy'])->name('festivity.destroy');
     Route::post('/festividad/{theme}/imagenes/{slot}', [FestivityController::class, 'uploadImage'])->name('festivity.images.store');

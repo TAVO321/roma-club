@@ -38,7 +38,8 @@ function goCart(c) {
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-5xl px-4 py-10" :class="{ 'hween-difuso': active }">
+        <div class="min-h-screen" :class="{ 'hween-difuso': active }">
+        <div class="mx-auto max-w-5xl px-4 py-10">
             <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Tus descuentos</p>
             <h1 class="mb-8 text-4xl font-black tracking-tight" :class="{ 'text-ivory': active }">
                 Mis cupones
@@ -99,6 +100,7 @@ function goCart(c) {
                     </p>
                 </div>
             </div>
+        </div>
         </div>
     </StoreLayout>
 </template>

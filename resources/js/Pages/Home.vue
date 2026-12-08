@@ -135,18 +135,20 @@ const categories = [
             </div>
         </section>
 
-        <section class="mx-auto max-w-7xl px-4 pb-16 pt-14">
-            <div class="mb-6 flex items-end justify-between">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Lo más pedido</p>
-                    <h2 class="text-3xl font-black tracking-tight">
-                        Destacados
-                    </h2>
+        <section class="border-y border-ink/5 bg-ivory py-14">
+            <div class="mx-auto max-w-7xl px-4">
+                <div class="mb-6 flex items-end justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Lo más pedido</p>
+                        <h2 class="text-3xl font-black tracking-tight">
+                            Destacados
+                        </h2>
+                    </div>
+                    <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todos →</Link>
                 </div>
-                <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todos →</Link>
-            </div>
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <ProductCard v-for="p in featured" :key="p.id" :product="p" />
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                    <ProductCard v-for="p in featured" :key="p.id" :product="p" />
+                </div>
             </div>
         </section>
 
@@ -193,29 +195,31 @@ const categories = [
             </div>
         </section>
 
-        <section class="mx-auto max-w-7xl px-4 pb-16 pt-14">
-            <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-verde">
-                        <span class="inline-block h-2 w-2 rounded-full bg-verde"></span>
-                        <span class="rounded-md bg-verde px-2 py-0.5 text-[10px] font-black tracking-widest text-ivory">Descuentos</span>
-                    </p>
-                    <h2 class="mt-2 text-3xl font-black tracking-tight">
-                        Ofertas
-                    </h2>
-                    <p class="mt-1 text-sm text-stone-500">Aprovechá estos precios especiales por tiempo limitado.</p>
+        <section class="border-y border-verde/15 bg-[#EDF7F4] py-14">
+            <div class="mx-auto max-w-7xl px-4">
+                <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-verde">
+                            <span class="inline-block h-2 w-2 rounded-full bg-verde"></span>
+                            <span class="rounded-md bg-verde px-2 py-0.5 text-[10px] font-black tracking-widest text-ivory">Descuentos</span>
+                        </p>
+                        <h2 class="mt-2 text-3xl font-black tracking-tight">
+                            Ofertas
+                        </h2>
+                        <p class="mt-1 text-sm text-stone-500">Aprovechá estos precios especiales por tiempo limitado.</p>
+                    </div>
+                    <Link :href="route('offers')" class="text-sm font-semibold text-verde underline-offset-4 hover:underline">Ver ofertas →</Link>
                 </div>
-                <Link :href="route('offers')" class="text-sm font-semibold text-verde underline-offset-4 hover:underline">Ver ofertas →</Link>
-            </div>
 
-            <div v-if="offers.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <ProductCard v-for="p in offers" :key="p.id" :product="p" />
-            </div>
+                <div v-if="offers.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                    <ProductCard v-for="p in offers" :key="p.id" :product="p" />
+                </div>
 
-            <div v-else class="rounded-2xl border border-dashed border-stone-300 bg-bone/60 px-6 py-12 text-center">
-                <p class="text-2xl font-black tracking-tight text-stone-600">No hay ofertas activas</p>
-                <p class="mx-auto mt-1 max-w-md text-sm text-stone-500">Por ahora no tenemos descuentos. Mirá el catálogo completo.</p>
-                <Link :href="route('products.index')" class="mt-5 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-verde-dark">Ver catálogo</Link>
+                <div v-else class="rounded-2xl border border-dashed border-stone-300 bg-bone/60 px-6 py-12 text-center">
+                    <p class="text-2xl font-black tracking-tight text-stone-600">No hay ofertas activas</p>
+                    <p class="mx-auto mt-1 max-w-md text-sm text-stone-500">Por ahora no tenemos descuentos. Mirá el catálogo completo.</p>
+                    <Link :href="route('products.index')" class="mt-5 inline-block rounded-full bg-ink px-6 py-3 font-bold text-ivory transition hover:bg-verde-dark">Ver catálogo</Link>
+                </div>
             </div>
         </section>
         </div>

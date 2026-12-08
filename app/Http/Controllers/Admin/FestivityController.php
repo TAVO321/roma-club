@@ -36,6 +36,7 @@ class FestivityController extends Controller
             'active_theme' => Festivity::theme(),
             'themes' => Festivity::themes(),
             'schedule' => $schedulePayload,
+            'year' => Festivity::newYearYear(),
             'image_slots' => Festivity::IMAGE_SLOTS,
             'images' => $this->imagesPayload(),
         ]);
@@ -50,6 +51,17 @@ class FestivityController extends Controller
         Setting::set(Festivity::SETTING_THEME, $data['mode']);
 
         return back()->with('success', 'Festividad actualizada.');
+    }
+
+    public function updateYear(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'year' => ['required', 'integer', 'between:2000,2100'],
+        ]);
+
+        Setting::set(Festivity::SETTING_YEAR, (string) $data['year']);
+
+        return back()->with('success', 'Año de Año Nuevo actualizado.');
     }
 
     public function updateSchedule(Request $request): RedirectResponse

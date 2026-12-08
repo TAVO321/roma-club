@@ -8,6 +8,7 @@ const props = defineProps({
     active_theme: { type: String, default: 'none' },
     themes: { type: Object, default: () => ({}) },
     schedule: { type: Object, default: () => ({}) },
+    year: { type: Number, default: null },
     image_slots: { type: Object, default: () => ({}) },
     images: { type: Object, default: () => ({}) },
 });
@@ -75,6 +76,12 @@ const modeForm = useForm({ mode: props.mode || 'auto' });
 
 function saveMode() {
     modeForm.patch(route('admin.festivity.update'), { preserveScroll: true });
+}
+
+const yearForm = useForm({ year: props.year ?? new Date().getFullYear() });
+
+function saveYear() {
+    yearForm.patch(route('admin.festivity.year'), { preserveScroll: true });
 }
 
 const scheduleForm = useForm({
@@ -290,6 +297,35 @@ const checkerStyle = {
                         <span v-if="imageTheme === active_theme" class="text-xs font-semibold text-emerald-700">· activa ahora</span>
                     </div>
                     <p v-if="selectedTheme.message" class="mt-1 text-sm text-stone-500">{{ selectedTheme.message }}</p>
+
+                    <form
+                        v-if="imageTheme === 'anio-nuevo'"
+                        class="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4"
+                        @submit.prevent="saveYear"
+                    >
+                        <label class="min-w-40 flex-1 sm:max-w-56">
+                            <span class="mb-1 block text-sm font-bold text-stone-700">Año que se muestra</span>
+                            <input
+                                v-model.number="yearForm.year"
+                                type="number"
+                                min="2000"
+                                max="2100"
+                                inputmode="numeric"
+                                class="w-full rounded-xl border-stone-300 bg-ivory"
+                            />
+                            <p class="mt-1 text-xs text-stone-500">
+                                Aparece en el badge “Año Nuevo” del carrusel. Si no lo cambiás, en octubre–diciembre se usa el año siguiente.
+                            </p>
+                            <p v-if="yearForm.errors.year" class="mt-1 text-sm text-red-600">{{ yearForm.errors.year }}</p>
+                        </label>
+                        <button
+                            type="submit"
+                            :disabled="yearForm.processing"
+                            class="rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-stone-900 hover:bg-amber-400 disabled:opacity-50"
+                        >
+                            Guardar año
+                        </button>
+                    </form>
 
                     <div class="mt-4 grid items-start gap-4 md:grid-cols-2">
                         <article v-for="slot in Object.keys(image_slots)" :key="slot" class="flex flex-col rounded-xl border border-stone-200 bg-ivory p-3">

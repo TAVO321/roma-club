@@ -14,6 +14,7 @@ export function useFestivity() {
     const icons = computed(() => festivity.value.icons ?? []);
     const icon = computed(() => icons.value[0] ?? '');
     const images = computed(() => festivity.value.images ?? {});
+    const year = computed(() => festivity.value.year ?? null);
 
     function imageUrl(slot) {
         const image = images.value?.[slot] ?? festivity.value.images?.[slot];
@@ -35,5 +36,5 @@ export function useFestivity() {
         return null;
     }
 
-    return { festivity, theme, active, icons, icon, images, imageUrl };
+    return { festivity, theme, active, icons, icon, images, year, imageUrl };
 }

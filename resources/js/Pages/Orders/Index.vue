@@ -39,7 +39,8 @@ function contactar(o) {
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-4xl px-4 py-10" :class="{ 'hween-difuso': active }">
+        <div class="min-h-screen" :class="{ 'hween-difuso': active }">
+        <div class="mx-auto max-w-4xl px-4 py-10">
             <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Reservas en 48 h</p>
             <h1 class="mb-8 text-4xl font-black tracking-tight" :class="{ 'text-ivory': active }">
                 Mis apartados
@@ -92,6 +93,7 @@ function contactar(o) {
                     <Link v-else :href="route('orders.show', o.id)" class="mt-4 inline-block text-sm font-medium text-stone-500 hover:text-ink">Ver detalle →</Link>
                 </div>
             </div>
+        </div>
         </div>
 
         <ConfirmDialog

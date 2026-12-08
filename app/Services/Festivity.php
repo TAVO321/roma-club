@@ -23,6 +23,8 @@ class Festivity
 
     public const SETTING_DISABLED = 'festivity_disabled_themes';
 
+    public const SETTING_YEAR = 'festivity_year';
+
     /** Slots de imágenes por festividad que el admin puede subir/reemplazar. */
     public const IMAGE_SLOTS = [
         'carrusel-bg' => 'Banner de fondo del carrusel · panorámico 21:9, centro despejado',
@@ -62,7 +64,7 @@ class Festivity
     /**
      * Datos del tema activo para el frontend (forma neutra cuando es 'none').
      *
-     * @return array{theme: string, name: string, message: string, icons: array<int, string>, images: array<string, string|null>, decor: array<string, mixed>}
+     * @return array{theme: string, name: string, message: string, year: int, icons: array<int, string>, images: array<string, string|null>, decor: array<string, mixed>}
      */
     public static function meta(): array
     {
@@ -73,10 +75,32 @@ class Festivity
             'theme' => $active,
             'name' => (string) ($theme['name'] ?? ''),
             'message' => (string) ($theme['message'] ?? ''),
+            'year' => self::newYearYear(),
             'icons' => array_values(array_map('strval', (array) ($theme['icons'] ?? []))),
             'images' => self::images($active),
             'decor' => (array) ($theme['decor'] ?? []),
         ];
+    }
+
+    /**
+     * Año que se muestra en la decoración de Año Nuevo. Se puede fijar
+     * desde el admin; si no, en octubre–diciembre apunta al año siguiente.
+     */
+    public static function newYearYear(?CarbonInterface $now = null): int
+    {
+        $stored = Setting::get(self::SETTING_YEAR, null);
+
+        if (is_numeric($stored)) {
+            $year = (int) $stored;
+
+            if ($year >= 2000 && $year <= 2100) {
+                return $year;
+            }
+        }
+
+        $now ??= Carbon::now();
+
+        return $now->month >= 10 ? $now->year + 1 : $now->year;
     }
 
     /**

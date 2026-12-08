@@ -92,6 +92,20 @@ class FestivityTest extends TestCase
         $this->assertSame(Festivity::NONE, Festivity::theme(Carbon::create(2026, 6, 1)));
     }
 
+    public function test_new_year_year_defaults_to_upcoming_year_and_can_be_overridden(): void
+    {
+        Setting::set(Festivity::SETTING_YEAR, '');
+
+        $this->assertSame(2027, Festivity::newYearYear(Carbon::create(2026, 10, 1)));
+        $this->assertSame(2027, Festivity::newYearYear(Carbon::create(2027, 1, 1)));
+        $this->assertSame(2026, Festivity::newYearYear(Carbon::create(2026, 2, 1)));
+
+        Setting::set(Festivity::SETTING_YEAR, '2031');
+
+        $this->assertSame(2031, Festivity::newYearYear(Carbon::create(2026, 10, 1)));
+        $this->assertSame(2031, Festivity::meta()['year']);
+    }
+
     public function test_only_carousel_background_and_card_overlay_slots_are_available(): void
     {
         $this->assertSame(['carrusel-bg', 'card-overlay'], array_keys(Festivity::IMAGE_SLOTS));

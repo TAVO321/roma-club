@@ -47,7 +47,8 @@ function contact() {
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-3xl px-4 py-10" :class="{ 'hween-difuso': active }">
+        <div class="min-h-screen" :class="{ 'hween-difuso': active }">
+        <div class="mx-auto max-w-3xl px-4 py-10">
             <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Soporte</p>
             <h1 class="text-4xl font-black tracking-tight" :class="{ 'text-ivory': active }">
                 Ayuda y preguntas frecuentes
@@ -70,6 +71,7 @@ function contact() {
                     Escribinos por WhatsApp
                 </a>
             </div>
+        </div>
         </div>
     </StoreLayout>
 </template>

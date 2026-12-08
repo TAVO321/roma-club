@@ -233,7 +233,9 @@ onBeforeUnmount(() => {
             <div v-if="themeEmblem" class="absolute right-6 top-0 hidden h-full sm:flex sm:flex-col sm:items-center">
                 <span class="festivity-thread relative w-px bg-ivory/45"
                       :style="{ height: 'calc(6vh + var(--scroll, 0) * 48vh)' }">
-                    <span class="absolute left-1/2 top-full -translate-x-1/2 -rotate-6 text-[2rem] leading-none opacity-80 drop-shadow">
+                    <span
+                        class="absolute left-1/2 top-full -translate-x-1/2 -rotate-6 text-[2rem] leading-none opacity-80 drop-shadow"
+                    >
                         {{ themeEmblem }}
                     </span>
                 </span>

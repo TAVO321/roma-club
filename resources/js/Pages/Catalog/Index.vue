@@ -62,7 +62,8 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
 
 <template>
     <StoreLayout>
-        <div class="mx-auto max-w-7xl px-4 py-8" :class="{ 'hween-difuso': active }">
+        <div class="min-h-screen" :class="{ 'hween-difuso': active }">
+        <div class="mx-auto max-w-7xl px-4 py-8">
             <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Todos los modelos</p>
@@ -134,6 +135,7 @@ function dirLabel() { return dir.value === 'asc' ? '↑' : '↓'; }
                 active-class="border-ink bg-ink text-ivory"
                 inactive-class="border-stone-300 hover:border-ink"
             />
+        </div>
         </div>
     </StoreLayout>
 </template>

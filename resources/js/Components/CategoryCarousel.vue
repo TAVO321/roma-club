@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useFestivity } from '../composables/useFestivity.js';
 
-const { active, imageUrl } = useFestivity();
+const { active, imageUrl, theme, year } = useFestivity();
 
 const props = defineProps({
     categories: { type: Array, default: () => [] },
@@ -198,6 +198,18 @@ onBeforeUnmount(clearTimer);
                 </div>
 
                 <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-28 bg-gradient-to-t from-ink/70 to-transparent"></div>
+
+                <div
+                    v-if="theme === 'anio-nuevo' && year"
+                    class="pointer-events-none absolute left-3 top-3 z-30 rounded-2xl border border-[#f4c95d]/30 bg-ink/50 px-3 py-2 text-left shadow-[0_12px_35px_-12px_rgba(0,0,0,0.7)] backdrop-blur-md sm:left-6 sm:top-6 sm:px-5 sm:py-3"
+                >
+                    <p class="text-[8px] font-bold uppercase tracking-[0.28em] text-[#f4c95d]/80 sm:text-[10px]">
+                        Año Nuevo
+                    </p>
+                    <p class="font-display text-3xl font-black leading-none tracking-tighter text-[#f4c95d] drop-shadow-[0_2px_16px_rgba(244,201,93,0.35)] sm:text-5xl">
+                        {{ year }}
+                    </p>
+                </div>
 
                 <Link
                     :href="currentCategory.link || route('products.index')"
