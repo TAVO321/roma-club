@@ -61,6 +61,18 @@
     filter: drop-shadow(0 0 2px rgb(168 139 200 / 0.4));
 }
 
+/* Adornos de esquina del navbar para el resto de festividades. */
+.nh-deco {
+    opacity: 0.55;
+    filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.18));
+}
+
+@media (min-width: 640px) {
+    .nh-deco {
+        opacity: 0.68;
+    }
+}
+
 /* Hilo que se extiende con el scroll (scaleY original top). */
 .nh-thread {
     height: var(--nh-len, 30vh);
@@ -114,6 +126,7 @@
         radial-gradient(16rem 12rem at 88% -18%, rgb(249 122 20 / 0.25), transparent 60%),
         radial-gradient(14rem 10rem at 6% 112%, rgb(120 60 160 / 0.16), transparent 60%),
         linear-gradient(165deg, #E7D6F6 0%, #F6E4D2 58%, #F5D5A8 100%);
+    box-shadow: inset 0 0 0 1px var(--fest-ring, transparent);
 }
 
 /* Oscilación sutil de araña suspendida. */
@@ -147,3 +160,505 @@
     }
 }
 
+
+/* --- Decoración festiva (FestivityDecor.vue) --- */
+
+/*
+ * Decoración estática de alto detalle. No hay animaciones en bucle: la
+ * única "vida" es el propio scroll, que alimenta la variable --scroll
+ * (0 → 1) escrita por FestivityDecor.vue y usada por: la barra de
+ * progreso, el parallax por capas y la araña que desciende por su hilo.
+ * Cualquier transform derivado del scroll solo toca el compositor GPU.
+ */
+
+.webs {
+    opacity: 0.3;
+}
+
+/* Parallax festivo: cada capa se desplaza distinto al hacer scroll. */
+.festivity-parallax {
+    transform: translateY(calc(var(--scroll, 0) * var(--depth, 0px)));
+    will-change: transform;
+}
+
+/* Acentos de cada festividad: línea fina del navbar, borde de tarjetas
+   y guiños de borde. No añaden altura ni bloques de texto. */
+[data-festivity='halloween'] {
+    --fest-accent: #f97a14;
+    --fest-accent-2: #a855f7;
+    --fest-ring: rgb(249 122 20 / 0.42);
+}
+
+[data-festivity='navidad'] {
+    --fest-accent: #e02c2c;
+    --fest-accent-2: #10c970;
+    --fest-ring: rgb(16 201 112 / 0.38);
+}
+
+[data-festivity='blackfriday'] {
+    --fest-accent: #ffd23f;
+    --fest-accent-2: #ffffff;
+    --fest-ring: rgb(255 210 63 / 0.48);
+}
+
+[data-festivity='anio-nuevo'] {
+    --fest-accent: #f4c95d;
+    --fest-accent-2: #5b6f91;
+    --fest-ring: rgb(244 201 93 / 0.42);
+}
+
+[data-festivity='san-valentin'] {
+    --fest-accent: #f2a7b8;
+    --fest-accent-2: #b64a6b;
+    --fest-ring: rgb(242 167 184 / 0.45);
+}
+
+[data-festivity='dia-madre'] {
+    --fest-accent: #e9c7a6;
+    --fest-accent-2: #ad7184;
+    --fest-ring: rgb(233 199 166 / 0.45);
+}
+
+[data-festivity='dia-padre'] {
+    --fest-accent: #d3ad68;
+    --fest-accent-2: #527b83;
+    --fest-ring: rgb(211 173 104 / 0.42);
+}
+
+[data-festivity='dia-nino'] {
+    --fest-accent: #f0b45c;
+    --fest-accent-2: #79a9c5;
+    --fest-ring: rgb(240 180 92 / 0.42);
+}
+
+[data-festivity='vuelta-colegio'] {
+    --fest-accent: #e4bd62;
+    --fest-accent-2: #6a8790;
+    --fest-ring: rgb(228 189 98 / 0.42);
+}
+
+/* Línea de acento bajo el navbar: identifica la festividad sin ocupar
+   ni un píxel de alto. */
+.festivity-nav-accent {
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    z-index: 20;
+    height: 3px;
+    background: linear-gradient(90deg, var(--fest-accent, transparent), var(--fest-accent-2, transparent));
+    opacity: 0.92;
+    pointer-events: none;
+}
+
+/* Acentos de borde en las festividades sin escena propia. */
+.festivity-accent-icon {
+    opacity: 0.72;
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.2));
+}
+
+/* Brillo ambiental por festividad ([data-festivity] vive en <html>). */
+.festivity-vignette {
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+[data-festivity='halloween'] .festivity-vignette {
+    background:
+        radial-gradient(60vw 40vh at 85% -10%, rgb(249 122 20 / 0.22), transparent 70%),
+        radial-gradient(55vw 45vh at 10% 110%, rgb(88 28 135 / 0.2), transparent 70%);
+}
+
+[data-festivity='navidad'] .festivity-vignette {
+    background:
+        radial-gradient(60vw 45vh at 80% -10%, rgb(255 255 255 / 0.22), transparent 70%),
+        radial-gradient(55vw 45vh at 10% 110%, rgb(224 44 44 / 0.1), transparent 70%);
+}
+
+[data-festivity='blackfriday'] .festivity-vignette {
+    background:
+        radial-gradient(60vw 45vh at 80% -10%, rgb(255 196 77 / 0.2), transparent 70%),
+        radial-gradient(55vw 45vh at 15% 110%, rgb(120 60 160 / 0.14), transparent 70%);
+}
+
+/* Partículas estáticas repartidas por la pantalla (nieve / orbes).
+   La forma visible vive en el span interno; la caja externa es el
+   ancla de posición y el parallax. */
+.festivity-particle {
+    isolation: isolate;
+}
+
+.festivity-blur {
+    filter: blur(1px);
+}
+
+/* Nieve: punto blanco blando con halo frío para verse sobre fondo claro. */
+.festivity-nieve > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 35%, #fff, rgb(255 255 255 / 0.35));
+    box-shadow: 0 0 6px 1px rgb(148 163 184 / 0.55);
+}
+
+/* Orbes fantasmales: halos de color (currentColor) fijos y suaves. */
+.festivity-orbes > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: currentColor;
+    box-shadow: 0 0 16px 7px currentColor;
+    opacity: 0.5;
+    filter: blur(2px);
+}
+
+/* En pantalla chica menos partículas: rendimiento primero. */
+@media (max-width: 639px) {
+    .festivity-particles > .festivity-particle:nth-child(n + 13) {
+        display: none;
+    }
+}
+
+/* Gran telaraña con rocío: más presente que las de las esquinas. */
+.festivity-web {
+    opacity: 0.85;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.15));
+}
+
+.festivity-web-soft {
+    opacity: 0.45;
+}
+
+.festivity-web-spider {
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
+}
+
+/* Barra de progreso del scroll: gradiente por festividad. */
+.festivity-progress {
+    background: var(--rc-verde-dark);
+}
+
+[data-festivity='halloween'] .festivity-progress {
+    background: linear-gradient(90deg, rgb(88 28 135), rgb(249 122 20));
+}
+
+[data-festivity='navidad'] .festivity-progress {
+    background: linear-gradient(90deg, rgb(224 44 44), rgb(16 201 112));
+}
+
+[data-festivity='blackfriday'] .festivity-progress {
+    background: linear-gradient(90deg, rgb(120 60 160), rgb(255 196 77));
+}
+
+/* Marcador (emoji de la festividad) que recorre la barra. */
+.festivity-marker {
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+}
+
+/* Hilo vivo de la araña del scroll: su alto se extiende con --scroll. */
+.festivity-thread {
+    transition: none;
+}
+
+
+/* --- Conditional festivity palettes --- */
+
+[data-festivity='navidad'] .hween-difuso {
+    background:
+        radial-gradient(70rem 34rem at 88% -8%, rgb(255 255 255 / 0.12), transparent 60%),
+        radial-gradient(80rem 45rem at 85% -12%, rgb(16 201 112 / 0.14), transparent 62%),
+        radial-gradient(70rem 40rem at 8% 112%, rgb(224 44 44 / 0.22), transparent 62%),
+        linear-gradient(168deg, #075f3b 0%, #0a4f3c 45%, #6e1820 100%);
+}
+
+[data-festivity='blackfriday'] .hween-difuso {
+    background:
+        repeating-linear-gradient(125deg, rgb(255 255 255 / 0.025) 0 14px, transparent 14px 28px),
+        radial-gradient(80rem 35rem at 50% -15%, rgb(255 210 63 / 0.12), transparent 65%),
+        #0a0a0a;
+}
+
+[data-festivity='navidad'] .hween-discreto {
+    background:
+        radial-gradient(70rem 28rem at 92% -8%, rgb(255 255 255 / 0.22), transparent 55%),
+        radial-gradient(60rem 30rem at 8% -10%, rgb(16 201 112 / 0.1), transparent 55%),
+        radial-gradient(55rem 26rem at 50% 104%, rgb(224 44 44 / 0.08), transparent 60%),
+        linear-gradient(180deg, #f4f5ef 0%, #f1f1e9 55%, #f4f1e8 100%);
+}
+
+[data-festivity='blackfriday'] .hween-discreto {
+    background:
+        repeating-linear-gradient(120deg, rgb(0 0 0 / 0.025) 0 12px, transparent 12px 24px),
+        radial-gradient(60rem 28rem at 50% -10%, rgb(255 210 63 / 0.12), transparent 60%),
+        #f7f7f3;
+}
+
+[data-festivity='navidad'] .hween-card {
+    background:
+        radial-gradient(16rem 12rem at 88% -18%, rgb(255 255 255 / 0.45), transparent 60%),
+        radial-gradient(14rem 10rem at 6% 112%, rgb(16 201 112 / 0.15), transparent 60%),
+        linear-gradient(165deg, #f5ebe4 0%, #eef5eb 58%, #f5f0d8 100%);
+}
+
+[data-festivity='blackfriday'] .hween-card {
+    background: #fbfbf8;
+    border-color: rgb(0 0 0 / 0.14);
+}
+
+/* Categorías: fondo temático opcional + velo oscuro legible. */
+.festivity-carousel {
+    position: relative;
+}
+
+[data-festivity='halloween'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(9 5 15 / 0.8), rgb(9 5 15 / 0.88)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+[data-festivity='navidad'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(7 35 24 / 0.84), rgb(10 55 38 / 0.68)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+[data-festivity='blackfriday'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.66)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+
+/* --- Fechas adicionales: acentos breves, sin capas que bloqueen la tienda. --- */
+
+[data-festivity='anio-nuevo'] .hween-difuso {
+    background:
+        linear-gradient(180deg, #f4c95d0d, transparent 38%),
+        #0d1b2a;
+}
+
+[data-festivity='anio-nuevo'] .hween-discreto {
+    background:
+        linear-gradient(180deg, #f4c95d12, transparent 45%),
+        #f5f6f8;
+}
+
+[data-festivity='anio-nuevo'] .hween-card {
+    background: #ffffff;
+    border-color: #e0b75a;
+}
+
+[data-festivity='anio-nuevo'] .festivity-progress {
+    background: linear-gradient(90deg, #5b6f91, #f4c95d);
+}
+
+[data-festivity='anio-nuevo'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(5 12 24 / 0.72), rgb(5 12 24 / 0.45)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+[data-festivity='anio-nuevo'] .festivity-vignette {
+    background:
+        radial-gradient(55vw 35vh at 92% -8%, #f4c95d14, transparent 68%);
+    opacity: 0.35;
+}
+
+
+[data-festivity='san-valentin'] .hween-difuso {
+    background:
+        linear-gradient(180deg, #ffd4df0d, transparent 38%),
+        #3b152b;
+}
+
+[data-festivity='san-valentin'] .hween-discreto {
+    background:
+        linear-gradient(180deg, #ffd4df12, transparent 45%),
+        #fff4f6;
+}
+
+[data-festivity='san-valentin'] .hween-card {
+    background: #ffffff;
+    border-color: #e9a5b5;
+}
+
+[data-festivity='san-valentin'] .festivity-progress {
+    background: linear-gradient(90deg, #b64a6b, #f2a7b8);
+}
+
+[data-festivity='san-valentin'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(42 12 30 / 0.68), rgb(42 12 30 / 0.42)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+[data-festivity='san-valentin'] .festivity-vignette {
+    background:
+        radial-gradient(55vw 35vh at 92% -8%, #ffd4df14, transparent 68%);
+    opacity: 0.35;
+}
+
+
+[data-festivity='dia-madre'] .hween-difuso {
+    background:
+        linear-gradient(180deg, #f4d9c40d, transparent 38%),
+        #3a2432;
+}
+
+[data-festivity='dia-madre'] .hween-discreto {
+    background:
+        linear-gradient(180deg, #f4d9c412, transparent 45%),
+        #fbf5f3;
+}
+
+[data-festivity='dia-madre'] .hween-card {
+    background: #fffdfc;
+    border-color: #dfb9aa;
+}
+
+[data-festivity='dia-madre'] .festivity-progress {
+    background: linear-gradient(90deg, #ad7184, #e9c7a6);
+}
+
+[data-festivity='dia-madre'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(38 22 32 / 0.62), rgb(38 22 32 / 0.38)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+[data-festivity='dia-madre'] .festivity-vignette {
+    background:
+        radial-gradient(55vw 35vh at 92% -8%, #f4d9c414, transparent 68%);
+    opacity: 0.35;
+}
+
+
+[data-festivity='dia-padre'] .hween-difuso {
+    background:
+        linear-gradient(180deg, #e8c98a0d, transparent 38%),
+        #142f40;
+}
+
+[data-festivity='dia-padre'] .hween-discreto {
+    background:
+        linear-gradient(180deg, #e8c98a12, transparent 45%),
+        #f4f6f5;
+}
+
+[data-festivity='dia-padre'] .hween-card {
+    background: #ffffff;
+    border-color: #b8c9c4;
+}
+
+[data-festivity='dia-padre'] .festivity-progress {
+    background: linear-gradient(90deg, #527b83, #d3ad68);
+}
+
+[data-festivity='dia-padre'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(10 30 42 / 0.66), rgb(10 30 42 / 0.4)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+[data-festivity='dia-padre'] .festivity-vignette {
+    background:
+        radial-gradient(55vw 35vh at 92% -8%, #e8c98a14, transparent 68%);
+    opacity: 0.35;
+}
+
+
+[data-festivity='dia-nino'] .hween-difuso {
+    background:
+        linear-gradient(180deg, #ffe08a0d, transparent 38%),
+        #293d66;
+}
+
+[data-festivity='dia-nino'] .hween-discreto {
+    background:
+        linear-gradient(180deg, #ffe08a12, transparent 45%),
+        #f4f7fb;
+}
+
+[data-festivity='dia-nino'] .hween-card {
+    background: #ffffff;
+    border-color: #c8d3e8;
+}
+
+[data-festivity='dia-nino'] .festivity-progress {
+    background: linear-gradient(90deg, #79a9c5, #f0b45c);
+}
+
+[data-festivity='dia-nino'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(29 41 72 / 0.56), rgb(29 41 72 / 0.34)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+[data-festivity='dia-nino'] .festivity-vignette {
+    background:
+        radial-gradient(55vw 35vh at 92% -8%, #ffe08a14, transparent 68%);
+    opacity: 0.35;
+}
+
+
+[data-festivity='vuelta-colegio'] .hween-difuso {
+    background:
+        linear-gradient(180deg, #f0cf720d, transparent 38%),
+        #263b50;
+}
+
+[data-festivity='vuelta-colegio'] .hween-discreto {
+    background:
+        linear-gradient(180deg, #f0cf7212, transparent 45%),
+        #f7f5ed;
+}
+
+[data-festivity='vuelta-colegio'] .hween-card {
+    background: #ffffff;
+    border-color: #ccd3c5;
+}
+
+[data-festivity='vuelta-colegio'] .festivity-progress {
+    background: linear-gradient(90deg, #6a8790, #e4bd62);
+}
+
+[data-festivity='vuelta-colegio'] .festivity-carousel {
+    background-image:
+        linear-gradient(to top, rgb(25 38 52 / 0.62), rgb(25 38 52 / 0.38)),
+        var(--festivity-carousel-image, none);
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+}
+
+[data-festivity='vuelta-colegio'] .festivity-vignette {
+    background:
+        radial-gradient(55vw 35vh at 92% -8%, #f0cf7214, transparent 68%);
+    opacity: 0.35;
+}

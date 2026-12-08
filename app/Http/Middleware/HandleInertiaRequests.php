@@ -6,6 +6,7 @@ use App\Models\Favorite;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\CartService;
+use App\Services\Festivity;
 use App\Services\StoreConfig;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -25,6 +26,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            'festivity' => fn () => Festivity::meta(),
             'auth' => [
                 'user' => $request->user(),
             ],

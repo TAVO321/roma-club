@@ -1,6 +1,9 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { useFestivity } from '../composables/useFestivity.js';
+
+const { active, imageUrl } = useFestivity();
 
 const props = defineProps({
     categories: { type: Array, default: () => [] },
@@ -119,10 +122,18 @@ onBeforeUnmount(clearTimer);
 </script>
 
 <template>
-    <section v-if="hasTabs" class="relative bg-[#1F1033] bg-[url('/images/halloween-carrusel-bg.webp')] bg-cover bg-center" :style="{ '--cc-interval': `${interval}ms` }" role="region" aria-label="Categorías destacadas">
-        <!-- Velado suave: la imagen ya es oscura y de bajo contraste. -->
-        <div class="pointer-events-none absolute inset-0 bg-ink/30" aria-hidden="true"></div>
-        <div class="relative mx-auto max-w-7xl px-4 pb-10 pt-2.5 md:pb-14 md:pt-3">
+    <section
+        v-if="hasTabs"
+        class="bg-ink"
+        :class="{ 'festivity-carousel': active }"
+        :style="{
+            '--cc-interval': `${interval}ms`,
+            '--festivity-carousel-image': imageUrl('carrusel-bg') ? `url(${imageUrl('carrusel-bg')})` : undefined,
+        }"
+        role="region"
+        aria-label="Categorías destacadas"
+    >
+        <div class="mx-auto max-w-7xl px-4 pb-10 pt-2.5 md:pb-14 md:pt-3">
             <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" role="tablist" aria-label="Categorías">
                 <button
                     v-for="(category, index) in tabs"

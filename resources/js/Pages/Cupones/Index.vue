@@ -2,10 +2,12 @@
 import { Link, router } from '@inertiajs/vue3';
 import { useMoney } from '../../composables/useMoney.js';
 import StoreLayout from '../../Layouts/StoreLayout.vue';
+import { useFestivity } from '../../composables/useFestivity.js';
 
 defineProps({ coupons: Array });
 
 const { money } = useMoney();
+const { active } = useFestivity();
 
 function expired(c) {
     return c.expires_at && new Date(c.expires_at) < new Date();
@@ -36,10 +38,11 @@ function goCart(c) {
 
 <template>
     <StoreLayout>
-        <div class="relative hween-difuso">
-            <div class="relative mx-auto max-w-5xl px-4 py-10">
+        <div class="mx-auto max-w-5xl px-4 py-10" :class="{ 'hween-difuso': active }">
             <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Tus descuentos</p>
-            <h1 class="mb-8 text-4xl font-black tracking-tight text-ivory">Mis cupones 🎃</h1>
+            <h1 class="mb-8 text-4xl font-black tracking-tight" :class="{ 'text-ivory': active }">
+                Mis cupones
+            </h1>
 
             <div v-if="coupons.length === 0" class="rounded-2xl border border-stone-200 bg-ivory py-20 text-center shadow-sm">
                 <p class="text-lg font-bold">No tenés cupones disponibles</p>
@@ -96,7 +99,6 @@ function goCart(c) {
                     </p>
                 </div>
             </div>
-        </div>
         </div>
     </StoreLayout>
 </template>

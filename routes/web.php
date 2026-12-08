@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\CatalogAdminController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerNoteController;
+use App\Http\Controllers\Admin\FestivityController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReviewAdminController;
 use App\Http\Controllers\Admin\SettingController;
@@ -109,6 +110,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('/configuracion', [SettingController::class, 'index'])->name('settings');
     Route::patch('/configuracion', [SettingController::class, 'update'])->name('settings.update');
+
+    Route::get('/festividad', [FestivityController::class, 'index'])->name('festivity');
+    Route::patch('/festividad', [FestivityController::class, 'update'])->name('festivity.update');
+    Route::patch('/festividad/fechas', [FestivityController::class, 'updateSchedule'])->name('festivity.schedule');
+    Route::delete('/festividad/{theme}', [FestivityController::class, 'destroy'])->name('festivity.destroy');
+    Route::post('/festividad/{theme}/imagenes/{slot}', [FestivityController::class, 'uploadImage'])->name('festivity.images.store');
+    Route::get('/festividad/{theme}/imagenes/{slot}/descargar', [FestivityController::class, 'downloadImage'])->name('festivity.images.download');
+    Route::delete('/festividad/{theme}/imagenes/{slot}', [FestivityController::class, 'deleteImage'])->name('festivity.images.destroy');
 
     Route::get('/resenas', [ReviewAdminController::class, 'index'])->name('reviews');
     Route::patch('/resenas/{review}', [ReviewAdminController::class, 'toggle'])->name('reviews.toggle');

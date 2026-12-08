@@ -5,6 +5,7 @@ import { useMoney } from '../composables/useMoney.js';
 import { useProductState } from '../composables/useProductState.js';
 import AppIcon from './AppIcon.vue';
 import CategoryIcon from './CategoryIcon.vue';
+import { useFestivity } from '../composables/useFestivity.js';
 
 const props = defineProps({
     product: { type: Object, required: true },
@@ -15,6 +16,12 @@ const props = defineProps({
 });
 
 const { moneyTrim } = useMoney();
+const { active: festivityActive, imageUrl } = useFestivity();
+
+const cardOverlay = computed(() => {
+    if (!festivityActive.value) return null;
+    return imageUrl('card-overlay');
+});
 
 const {
     unavailable,
@@ -70,16 +77,22 @@ onBeforeUnmount(() => revealObserver?.disconnect());
 <template>
     <Link ref="cardEl" :href="route('products.show', product.slug)" prefetch
           class="content-visibility-auto reveal-card group relative overflow-hidden rounded-2xl border border-black/[0.04] outline-none hover:border-black/[0.07] hover:shadow-[0_12px_40px_-12px_rgba(8,11,9,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          :class="'hween-card'">
+          :class="[
+              tone === 'bone' ? 'bg-bone' : 'bg-ivory',
+              { 'hween-card': festivityActive },
+          ]">
         <div class="relative overflow-hidden" :class="tone === 'bone' ? 'bg-ivory/60' : 'bg-bone/60'">
             <img :src="product.image_webp || product.image" :alt="product.name" loading="lazy" decoding="async" width="480" height="480" :class="unavailable ? 'opacity-60 saturate-[0.85]' : ''" class="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+            <img
+                v-if="cardOverlay"
+                :src="cardOverlay"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 z-[5] h-full w-full object-contain opacity-100"
+            />
             <span class="card-glare pointer-events-none absolute inset-0" aria-hidden="true" />
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/[0.06] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/[0.06] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-            <!-- Marco de temporada: overlay decorativo (Halloween) -->
-            <img src="/images/halloween-card-overlay.webp" alt=""
-                 class="pointer-events-none absolute inset-0 h-full w-full select-none"
-                 loading="lazy" decoding="async" />
             <img v-if="isSoldOut" src="/stamps/agotado.webp" alt="Agotado"
                  class="pointer-events-none absolute inset-0 m-auto h-[70%] w-[70%] -rotate-[15deg] object-contain" />
             <img v-else-if="isReserved" src="/stamps/apartado.webp" alt="Apartado"

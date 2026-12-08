@@ -4,6 +4,9 @@ import { Head } from '@inertiajs/vue3';
 import StoreLayout from '../Layouts/StoreLayout.vue';
 import ProductCard from '../Components/ProductCard.vue';
 import CategoryCarousel from '../Components/CategoryCarousel.vue';
+import { useFestivity } from '../composables/useFestivity.js';
+
+const { active } = useFestivity();
 
 defineProps({
     featured: Array,
@@ -95,12 +98,14 @@ const categories = [
     <StoreLayout>
         <CategoryCarousel :categories="previewCategories" />
 
-        <div class="hween-discreto">
+        <div :class="{ 'hween-discreto': active }">
         <section class="mx-auto max-w-7xl px-4 pb-10 pt-4 md:pt-5">
             <div class="mb-4 flex items-end justify-between">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Explorá por</p>
-                    <h2 class="text-2xl font-black tracking-tight">Categorías 🎃</h2>
+                    <h2 class="text-2xl font-black tracking-tight">
+                        Categorías
+                    </h2>
                 </div>
                 <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todas →</Link>
             </div>
@@ -109,8 +114,11 @@ const categories = [
                     v-for="(category, index) in categories"
                     :key="category"
                     :href="route('products.index', { category })"
-                    class="reveal group items-center gap-2 rounded-full border border-ink/10 hween-card px-4 py-2 text-sm font-semibold text-ink shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-verde hover:bg-verde"
-                    :class="index >= 5 ? 'hidden sm:inline-flex' : 'inline-flex'"
+                    class="reveal group items-center gap-2 rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-verde hover:bg-verde"
+                    :class="[
+                        index >= 5 ? 'hidden sm:inline-flex' : 'inline-flex',
+                        active ? 'hween-card' : 'bg-ivory',
+                    ]"
                     :style="{ animationDelay: `${index * 45}ms` }"
                 >
                     {{ category }}
@@ -131,7 +139,9 @@ const categories = [
             <div class="mb-6 flex items-end justify-between">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Lo más pedido</p>
-                    <h2 class="text-3xl font-black tracking-tight">Destacados 🎃</h2>
+                    <h2 class="text-3xl font-black tracking-tight">
+                        Destacados
+                    </h2>
                 </div>
                 <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todos →</Link>
             </div>
@@ -140,7 +150,7 @@ const categories = [
             </div>
         </section>
 
-        <section class="py-14">
+        <section :class="active ? 'py-14' : 'bg-ivory py-14'">
             <div class="mx-auto max-w-7xl px-4">
                 <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div>
@@ -148,7 +158,9 @@ const categories = [
                             <span class="inline-block h-2 w-2 rounded-full bg-red-600"></span>
                             <span class="rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-black tracking-widest text-ivory">Sin stock</span>
                         </p>
-                        <h2 class="mt-2 text-3xl font-black tracking-tight">Agotados 🎃</h2>
+                        <h2 class="mt-2 text-3xl font-black tracking-tight">
+                            Agotados
+                        </h2>
                         <p class="mt-1 text-sm text-stone-500">Estos artículos ya no tienen unidades disponibles. Escribinos y te avisamos si vuelven.</p>
                     </div>
                     <Link :href="route('sold-out')" class="text-sm font-semibold text-red-700 underline-offset-4 hover:underline">Ver agotados →</Link>
@@ -170,7 +182,9 @@ const categories = [
             <div class="mb-6 flex items-end justify-between">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-stone-400">Recién llegados</p>
-                    <h2 class="text-3xl font-black tracking-tight">Novedades 🎃</h2>
+                    <h2 class="text-3xl font-black tracking-tight">
+                        Novedades
+                    </h2>
                 </div>
                 <Link :href="route('products.index')" class="text-sm font-semibold text-ink underline-offset-4 hover:underline">Ver todos →</Link>
             </div>
@@ -186,7 +200,9 @@ const categories = [
                         <span class="inline-block h-2 w-2 rounded-full bg-verde"></span>
                         <span class="rounded-md bg-verde px-2 py-0.5 text-[10px] font-black tracking-widest text-ivory">Descuentos</span>
                     </p>
-                    <h2 class="mt-2 text-3xl font-black tracking-tight">Ofertas 🎃</h2>
+                    <h2 class="mt-2 text-3xl font-black tracking-tight">
+                        Ofertas
+                    </h2>
                     <p class="mt-1 text-sm text-stone-500">Aprovechá estos precios especiales por tiempo limitado.</p>
                 </div>
                 <Link :href="route('offers')" class="text-sm font-semibold text-verde underline-offset-4 hover:underline">Ver ofertas →</Link>

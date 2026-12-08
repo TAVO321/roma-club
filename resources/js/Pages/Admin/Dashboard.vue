@@ -78,6 +78,7 @@ defineProps({
                 <Link :href="route('admin.reviews')" class="rounded-full border border-stone-300 px-5 py-2.5 font-semibold hover:border-stone-400">Reseñas</Link>
                 <Link :href="route('admin.report')" class="rounded-full border border-stone-300 px-5 py-2.5 font-semibold hover:border-stone-400">Reporte mensual</Link>
                 <Link :href="route('admin.settings')" class="rounded-full border border-stone-300 px-5 py-2.5 font-semibold hover:border-stone-400">Configuración</Link>
+                <Link :href="route('admin.festivity')" class="rounded-full border border-stone-300 px-5 py-2.5 font-semibold hover:border-stone-400">Festividades</Link>
             </div>
 
             <div class="mt-10 grid gap-6 lg:grid-cols-2">

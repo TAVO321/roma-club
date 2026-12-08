@@ -1,12 +1,21 @@
 <script setup>
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, onUnmounted, ref, watch, watchEffect } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { waLink } from '../composables/useWhatsApp';
 import { usePendingApproval } from '../composables/useApproval';
 import AppIcon from '../Components/AppIcon.vue';
-import NavbarHalloween from '../Components/NavbarHalloween.vue';
+import NavbarFestivity from '../Components/NavbarFestivity.vue';
+import FestivityDecor from '../Components/FestivityDecor.vue';
+import { useFestivity } from '../composables/useFestivity.js';
 
 const page = usePage();
+const { theme } = useFestivity();
+
+watchEffect(() => {
+    if (typeof document !== 'undefined') {
+        document.documentElement.dataset.festivity = theme.value ?? 'none';
+    }
+});
 const user = () => page.props.auth?.user ?? null;
 const pendingApproval = usePendingApproval();
 const cartCount = computed(() => page.props.cart?.count ?? 0);
@@ -56,7 +65,7 @@ function logout() {
 
     <div class="min-h-screen bg-bone text-ink">
         <nav class="relative sticky top-0 z-40 border-b border-ink-soft bg-ink text-ivory md:bg-ink/95 md:backdrop-blur">
-            <NavbarHalloween />
+            <NavbarFestivity v-if="theme && theme !== 'none'" :theme="theme" />
             <div class="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
                 <div class="flex items-center gap-6">
                     <Link :href="route('home')" class="flex items-center gap-2 sm:gap-3">
@@ -136,7 +145,10 @@ function logout() {
                     <Link :href="route('register')" prefetch @click="menuOpen = false" class="rounded-full bg-verde px-4 py-2 text-center text-sm font-semibold text-ink transition hover:bg-verde-dark">Crear cuenta</Link>
                 </div>
             </div>
+            <span class="festivity-nav-accent" aria-hidden="true"></span>
         </nav>
+
+        <FestivityDecor />
 
         <main>
             <div v-if="visibleFlash" role="status"

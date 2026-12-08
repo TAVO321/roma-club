@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 
 /**
  * Decoración de Halloween para el navbar de ROM'A CLUB.
@@ -31,7 +31,7 @@ const rad = (deg) => (deg * Math.PI) / 180;
  * Teje una telaraña: radios con desvío natural, anillos con arcos que
  * ceden hacia el centro, huecos irregulares e hilos sueltos.
  */
-function weave({ seed, spokes, maxR = 200, skips = 0.16, loose = 0, spider = null }) {
+function weave({ seed, spokes, maxR = 200, skips = 0.16, loose = 0 }) {
     const rand = lcg(seed);
     const pt = (a, r) => [
         CORNER + r * Math.cos(rad(a)),
@@ -95,73 +95,21 @@ function weave({ seed, spokes, maxR = 200, skips = 0.16, loose = 0, spider = nul
         );
     }
 
-    // Araña estática colgando de un radio (solo telaraña derecha).
-    let hangThread = null;
-    let hangSpider = null;
-
-    if (spider) {
-        const a = spider.angle + (rand() - 0.5) * 4;
-
-        const [tx, ty] = pt(a, spider.r); // anclaje del hilo en la telaraña
-        const [px, py] = pt(a, spider.r + spider.drop); // cuerpo de la araña
-
-        hangThread = { x1: tx, y1: ty, x2: px, y2: py };
-        hangSpider = { body: [px, py] };
-    }
-
-    return { spokesLines, ringPaths, looseLines, hangThread, hangSpider };
+    return { spokesLines, ringPaths, looseLines };
 }
 
-// Izquierda: más densa (11 radios). Derecha: distinta (9) con araña.
-const webLeft = computed(() => weave({ seed: 7, spokes: 11, loose: 2 }));
-const webRight = computed(() =>
-    weave({ seed: 23, spokes: 9, loose: 1, spider: { angle: 33, r: 118, drop: 20 } }),
-);
-
-/* --- Motor de scroll: deseo — la araña desciende con scroll --- */
-const SCROLL_MAX = 680; // px de scroll para hilo completo
-const REDUCED = '(prefers-reduced-motion: reduce)';
-
-let frame = null;
-let reducedMotion = false;
-const root = ref(null);
-
-function onScroll() {
-    if (frame !== null || reducedMotion) {
-        return;
-    }
-
-    frame = requestAnimationFrame(() => {
-        frame = null;
-        const p = Math.min(Math.max((window.scrollY - 24) / SCROLL_MAX, 0), 1);
-        root.value?.style.setProperty('--sp', p.toFixed(3));
-    });
-}
-
-onMounted(() => {
-    reducedMotion = window.matchMedia(REDUCED).matches;
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-});
-
-onBeforeUnmount(() => {
-    window.removeEventListener('scroll', onScroll);
-
-    if (frame !== null) {
-        cancelAnimationFrame(frame);
-        frame = null;
-    }
-});
+// Izquierda: más densa. Derecha: composición distinta y más ligera.
+const webLeft = computed(() => weave({ seed: 7, spokes: 9, loose: 1 }));
+const webRight = computed(() => weave({ seed: 23, spokes: 7, loose: 0 }));
 </script>
 
 <template>
-    <div ref="root" class="nh-root pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+    <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
         <!-- Las telarañas viven recortadas al interior del navbar. -->
         <div class="absolute inset-0 overflow-hidden">
             <!-- Telaraña izquierda (100–140 px hacia el interior). -->
             <svg viewBox="0 0 220 220" fill="none" stroke="currentColor"
-                 class="nh-web absolute left-0 top-0 h-[120px] w-[120px] text-[#A88BC8]"
+                 class="nh-web absolute left-0 top-0 h-[80px] w-[80px] text-[#A88BC8] opacity-70 sm:h-[120px] sm:w-[120px]"
                  vector-effect="non-scaling-stroke">
                 <!-- Hilos sueltos, más finos aún -->
                 <g stroke-opacity="0.32" stroke-width="0.6">
@@ -179,7 +127,7 @@ onBeforeUnmount(() => {
 
             <!-- Telaraña derecha (composición distinta) con su araña posada. -->
             <svg viewBox="0 0 220 220" fill="none" stroke="currentColor"
-                 class="nh-web absolute right-0 top-0 h-[135px] w-[135px] text-[#A88BC8]"
+                 class="nh-web absolute right-0 top-0 h-[90px] w-[90px] text-[#A88BC8] opacity-70 sm:h-[135px] sm:w-[135px]"
                  style="transform: scaleX(-1)"
                  vector-effect="non-scaling-stroke">
                 <g stroke-opacity="0.32" stroke-width="0.6">
@@ -191,55 +139,7 @@ onBeforeUnmount(() => {
                 <g stroke-opacity="0.46" stroke-width="1">
                     <path v-for="(r, i) in webRight.ringPaths" :key="'rr-' + i" :d="r.d" vector-effect="non-scaling-stroke" />
                 </g>
-
-                <!-- Araña pequeña colgando de uno de sus radios -->
-                <g v-if="webRight.hangThread && webRight.hangSpider">
-                    <line :x1="webRight.hangThread.x1" :y1="webRight.hangThread.y1"
-                          :x2="webRight.hangThread.x2" :y2="webRight.hangThread.y2"
-                          stroke-opacity="0.45" stroke-width="0.6" vector-effect="non-scaling-stroke" />
-                    <g :transform="`translate(${webRight.hangSpider.body[0]}, ${webRight.hangSpider.body[1]})`">
-                        <ellipse cx="0" cy="0" rx="5" ry="6.5" fill="#2B2137" />
-                        <circle cx="0" cy="-6.8" r="3.4" fill="#2B2137" />
-                        <circle cx="-1.2" cy="-7.2" r="0.6" :fill="OJOS" stroke="none" />
-                        <circle cx="1.2" cy="-7.2" r="0.6" :fill="OJOS" stroke="none" />
-                        <g fill="none" stroke="#2B2137" stroke-width="1.1" stroke-linecap="round">
-                            <path d="M -4 -3 C -7 -5 -9 -8 -10 -12" />
-                            <path d="M -4.5 -1 C -8 -2 -11 -4.5 -12 -7.5" />
-                            <path d="M -4.5 2 C -8 3 -11 5 -12 8" />
-                            <path d="M -4 5 C -7 7 -9 10 -10 13" />
-                            <path d="M 4 -3 C 7 -5 9 -8 10 -12" />
-                            <path d="M 4.5 -1 C 8 -2 11 -4.5 12 -7.5" />
-                            <path d="M 4.5 2 C 8 3 11 5 12 8" />
-                            <path d="M 4 5 C 7 7 9 10 10 13" />
-                        </g>
-                    </g>
-                </g>
             </svg>
-        </div>
-
-        <!-- Hilo + araña animada: cuelgan desde la telaraña derecha. -->
-        <div class="absolute top-full right-2 sm:right-3">
-            <div class="nh-thread w-px bg-[#A88BC8]/80"></div>
-            <div class="nh-riser absolute left-0 top-0">
-                <span class="nh-sway block">
-                    <svg viewBox="-20 -22 40 44" class="h-7 w-7 text-black sm:h-8 sm:w-8" fill="currentColor" stroke="currentColor" role="img" aria-label="Araña">
-                        <ellipse cx="0" cy="3" rx="4.6" ry="7.4" />
-                        <circle cx="0" cy="-6" r="3.8" />
-                        <circle cx="-1.5" cy="-6.5" r="0.9" :fill="OJOS" stroke="none" />
-                        <circle cx="1.5" cy="-6.5" r="0.9" :fill="OJOS" stroke="none" />
-                        <g fill="none" stroke-width="1.5" stroke-linecap="round">
-                            <path d="M -3 -3 C -8 -5 -11 -9 -12.5 -14.5" />
-                            <path d="M -3.4 -1 C -9 -2 -13.5 -5 -16 -9.5" />
-                            <path d="M -3.6 2 C -9.5 3 -14 6.5 -16.5 10.5" />
-                            <path d="M -3.4 5 C -8 7.5 -10.5 11.5 -12 16.5" />
-                            <path d="M 3 -3 C 8 -5 11 -9 12.5 -14.5" />
-                            <path d="M 3.4 -1 C 9 -2 13.5 -5 16 -9.5" />
-                            <path d="M 3.6 2 C 9.5 3 14 6.5 16.5 10.5" />
-                            <path d="M 3.4 5 C 8 7.5 10.5 11.5 12 16.5" />
-                        </g>
-                    </svg>
-                </span>
-            </div>
         </div>
     </div>
 </template>
