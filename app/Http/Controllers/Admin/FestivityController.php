@@ -8,6 +8,8 @@ use App\Services\Festivity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -35,7 +37,9 @@ class FestivityController extends Controller
             'mode' => $mode,
             'active_theme' => Festivity::theme(),
             'themes' => Festivity::themes(),
+            'base_themes' => Festivity::baseThemes(),
             'schedule' => $schedulePayload,
+            'extra_schedule' => Festivity::extraSchedule(),
             'year' => Festivity::newYearYear(),
             'image_slots' => Festivity::IMAGE_SLOTS,
             'images' => $this->imagesPayload(),
@@ -105,22 +109,122 @@ class FestivityController extends Controller
         return back()->with('success', 'Programación por fechas guardada.');
     }
 
+    public function storeCustomTheme(Request $request): RedirectResponse
+    {
+        $baseThemes = array_keys(Festivity::baseThemes());
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'base_theme' => ['required', 'string', 'in:'.implode(',', $baseThemes)],
+        ], [
+            'name.required' => 'Escribí el nombre de la festividad.',
+            'name.max' => 'El nombre puede tener hasta 60 caracteres.',
+            'base_theme.required' => 'Elegí un estilo visual base.',
+            'base_theme.in' => 'El estilo visual seleccionado no es válido.',
+        ]);
+
+        $name = trim($data['name']);
+        $this->ensureNameIsAvailable($name);
+
+        Festivity::createCustomTheme($name, $data['base_theme']);
+
+        return back()->with('success', 'Festividad personalizada creada.');
+    }
+
+    public function updateThemeName(Request $request, string $theme): RedirectResponse
+    {
+        abort_unless(Festivity::hasTheme($theme), 404);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+        ], [
+            'name.required' => 'Escribí el nombre de la festividad.',
+            'name.max' => 'El nombre puede tener hasta 60 caracteres.',
+        ]);
+
+        $name = trim($data['name']);
+        $this->ensureNameIsAvailable($name, $theme);
+
+        Festivity::renameTheme($theme, $name);
+
+        return back()->with('success', 'Nombre actualizado.');
+    }
+
+    public function storeExtraDate(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'start' => ['required', 'regex:/^\d{2}-\d{2}$/'],
+            'end' => ['required', 'regex:/^\d{2}-\d{2}$/'],
+        ], [
+            'name.required' => 'Escribí el nombre de la festividad.',
+            'name.max' => 'El nombre puede tener hasta 60 caracteres.',
+            'start.required' => 'Indicá la fecha de inicio.',
+            'start.regex' => 'Usá el formato MM-DD (ej: 12-10).',
+            'end.required' => 'Indicá la fecha de fin.',
+            'end.regex' => 'Usá el formato MM-DD (ej: 12-26).',
+        ]);
+
+        if (! Festivity::isValidMmDd($data['start']) || ! Festivity::isValidMmDd($data['end'])) {
+            return back()->withErrors([
+                'start' => 'Fechas inválidas: usá MM-DD real (inicio y fin).',
+            ])->withInput();
+        }
+
+        $name = trim($data['name']);
+        $theme = Festivity::findThemeByName($name);
+        $created = false;
+
+        if ($theme === null) {
+            $theme = Festivity::createCustomTheme($name);
+            $created = true;
+        }
+
+        $entries = Festivity::extraSchedule();
+        $entries[] = [
+            'id' => (string) Str::uuid(),
+            'theme' => $theme,
+            'start' => $data['start'],
+            'end' => $data['end'],
+        ];
+
+        Setting::set(Festivity::SETTING_EXTRA_SCHEDULE, json_encode($entries));
+
+        return back()->with('success', $created ? 'Festividad y fecha agregadas.' : 'Fecha agregada.');
+    }
+
+    public function destroyExtraDate(string $id): RedirectResponse
+    {
+        $entries = Festivity::extraSchedule();
+        $remaining = array_values(array_filter($entries, fn (array $entry) => $entry['id'] !== $id));
+
+        abort_if(count($remaining) === count($entries), 404);
+
+        Setting::set(Festivity::SETTING_EXTRA_SCHEDULE, json_encode($remaining));
+
+        return back()->with('success', 'Fecha eliminada.');
+    }
+
     public function destroy(string $theme): RedirectResponse
     {
         abort_unless(Festivity::hasTheme($theme), 404);
 
-        // Conservamos la definición integrada, pero la quitamos del panel,
-        // el calendario, el modo activo y sus imágenes propias.
         $schedule = Festivity::schedule();
         unset($schedule[$theme]);
         Setting::set(Festivity::SETTING_SCHEDULE, json_encode($schedule));
 
-        $disabled = Festivity::disabledThemes();
-        $disabled[] = $theme;
-        Setting::set(Festivity::SETTING_DISABLED, json_encode(array_values(array_unique($disabled))));
+        if (Festivity::isCustomTheme($theme)) {
+            Festivity::deleteCustomTheme($theme);
+        } else {
+            // Conservamos la definición integrada, pero la quitamos del panel,
+            // el calendario, el modo activo y sus imágenes propias.
+            $disabled = Festivity::disabledThemes();
+            $disabled[] = $theme;
+            Setting::set(Festivity::SETTING_DISABLED, json_encode(array_values(array_unique($disabled))));
 
-        if (Festivity::settingTheme() === $theme) {
-            Setting::set(Festivity::SETTING_THEME, 'auto');
+            if (Festivity::settingTheme() === $theme) {
+                Setting::set(Festivity::SETTING_THEME, 'auto');
+            }
         }
 
         $dir = public_path('images/festivity/'.$theme);
@@ -227,5 +331,22 @@ class FestivityController extends Controller
     {
         abort_unless(Festivity::hasTheme($theme), 404);
         abort_unless(Festivity::hasImageSlot($slot), 404);
+    }
+
+    private function ensureNameIsAvailable(string $name, ?string $ignoreTheme = null): void
+    {
+        $normalized = mb_strtolower($name);
+
+        foreach (Festivity::themes() as $key => $theme) {
+            if ($ignoreTheme !== null && $key === $ignoreTheme) {
+                continue;
+            }
+
+            if (mb_strtolower(trim((string) ($theme['name'] ?? ''))) === $normalized) {
+                throw ValidationException::withMessages([
+                    'name' => 'Ya existe una festividad con ese nombre.',
+                ]);
+            }
+        }
     }
 }

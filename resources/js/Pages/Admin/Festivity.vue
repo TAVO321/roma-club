@@ -7,7 +7,9 @@ const props = defineProps({
     mode: { type: String, default: 'auto' },
     active_theme: { type: String, default: 'none' },
     themes: { type: Object, default: () => ({}) },
+    base_themes: { type: Object, default: () => ({}) },
     schedule: { type: Object, default: () => ({}) },
+    extra_schedule: { type: Array, default: () => [] },
     year: { type: Number, default: null },
     image_slots: { type: Object, default: () => ({}) },
     images: { type: Object, default: () => ({}) },
@@ -78,6 +80,28 @@ function saveMode() {
     modeForm.patch(route('admin.festivity.update'), { preserveScroll: true });
 }
 
+const modeLabel = computed(() => {
+    if (modeForm.mode === 'auto') return 'Automático';
+    if (modeForm.mode === 'none') return 'Sin festividad';
+
+    return props.themes?.[modeForm.mode]?.name ?? modeForm.mode;
+});
+
+const nameForm = useForm({ name: selectedTheme.value?.name ?? '' });
+
+watch(imageTheme, () => {
+    nameForm.name = selectedTheme.value?.name ?? '';
+    nameForm.clearErrors();
+});
+
+function saveThemeName() {
+    if (!imageTheme.value) return;
+
+    nameForm.patch(route('admin.festivity.name.update', { theme: imageTheme.value }), {
+        preserveScroll: true,
+    });
+}
+
 const yearForm = useForm({ year: props.year ?? new Date().getFullYear() });
 
 function saveYear() {
@@ -100,20 +124,53 @@ function saveSchedule() {
     scheduleForm.patch(route('admin.festivity.schedule'), { preserveScroll: true });
 }
 
-const imageForms = reactive(
-    Object.fromEntries(
-        Object.keys(props.themes).flatMap((theme) =>
-            Object.keys(props.image_slots).map((slot) => [
-                `${theme}:${slot}`,
-                useForm({ image: null }),
-            ]),
-        ),
-    ),
-);
+const extraForm = useForm({
+    name: '',
+    start: '',
+    end: '',
+});
+
+function addExtraDate() {
+    extraForm.post(route('admin.festivity.schedule.extra.store'), {
+        preserveScroll: true,
+        onSuccess: () => extraForm.reset('start', 'end'),
+    });
+}
+
+function removeExtraDate(entry) {
+    const themeName = props.themes?.[entry.theme]?.name ?? entry.theme;
+
+    if (!window.confirm(`¿Quitar la fecha ${entry.start} → ${entry.end} de ${themeName}?`)) return;
+
+    router.delete(route('admin.festivity.schedule.extra.destroy', entry.id), { preserveScroll: true });
+}
+
+const imageForms = reactive({});
 
 function formKey(theme, slot) {
     return `${theme}:${slot}`;
 }
+
+function ensureThemeForms() {
+    for (const theme of Object.keys(props.themes ?? {})) {
+        if (!scheduleForm.schedule[theme]) {
+            scheduleForm.schedule[theme] = {
+                start: props.schedule?.[theme]?.start ?? '',
+                end: props.schedule?.[theme]?.end ?? '',
+            };
+        }
+
+        for (const slot of Object.keys(props.image_slots ?? {})) {
+            const key = formKey(theme, slot);
+
+            if (!imageForms[key]) {
+                imageForms[key] = useForm({ image: null });
+            }
+        }
+    }
+}
+
+watch(() => Object.keys(props.themes ?? {}).join('|'), ensureThemeForms, { immediate: true });
 
 function chooseImage(theme, slot, event) {
     imageForms[formKey(theme, slot)].image = event.target.files?.[0] ?? null;
@@ -199,7 +256,7 @@ const checkerStyle = {
 
             <div class="mt-1 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 class="text-3xl font-black">Festividades</h1>
+                    <h1 class="text-2xl font-black sm:text-3xl">Festividades</h1>
                     <p class="mt-2 max-w-3xl text-sm text-stone-500">
                         Elegí el modo, subí las dos imágenes de cada festividad y programá sus fechas.
                         Todo es opcional: si no hay una imagen propia, se conserva la incluida o el diseño actual.
@@ -225,11 +282,11 @@ const checkerStyle = {
                             Tema actualmente renderizado: <strong>{{ activeTheme?.name ?? 'Sin festividad' }}</strong>
                         </p>
                     </div>
-                    <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">{{ modeForm.mode }}</span>
+                    <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">{{ modeLabel }}</span>
                 </div>
 
                 <form class="mt-5 flex flex-wrap items-end gap-3" @submit.prevent="saveMode">
-                    <label class="min-w-64 flex-1">
+                    <label class="w-full sm:min-w-64 sm:flex-1">
                         <span class="mb-1 block text-sm font-bold text-stone-700">Modo de festividad</span>
                         <select v-model="modeForm.mode" class="w-full rounded-xl border-stone-300 bg-ivory">
                             <option value="auto">Automático por fechas importantes</option>
@@ -240,7 +297,7 @@ const checkerStyle = {
                         </select>
                         <p v-if="modeForm.errors.mode" class="mt-1 text-sm text-red-600">{{ modeForm.errors.mode }}</p>
                     </label>
-                    <button type="submit" :disabled="modeForm.processing" class="rounded-full bg-verde px-6 py-2.5 font-semibold text-ivory hover:bg-verde-dark disabled:opacity-50">
+                    <button type="submit" :disabled="modeForm.processing" class="w-full rounded-full bg-verde px-6 py-2.5 font-semibold text-ivory hover:bg-verde-dark disabled:opacity-50 sm:w-auto">
                         Guardar modo
                     </button>
                 </form>
@@ -296,14 +353,34 @@ const checkerStyle = {
                         <h3 class="text-lg font-bold">{{ selectedTheme.name }}</h3>
                         <span v-if="imageTheme === active_theme" class="text-xs font-semibold text-emerald-700">· activa ahora</span>
                     </div>
+                    <p v-if="selectedTheme.custom" class="mt-1 text-xs text-stone-500">
+                        Estilo visual base:
+                        <strong>{{ selectedTheme.base_theme ? (base_themes?.[selectedTheme.base_theme] ?? selectedTheme.base_theme) : 'Neutro (colores originales de la tienda)' }}</strong>
+                    </p>
                     <p v-if="selectedTheme.message" class="mt-1 text-sm text-stone-500">{{ selectedTheme.message }}</p>
+
+                    <form class="mt-4 flex flex-wrap items-end gap-3" @submit.prevent="saveThemeName">
+                        <label class="w-full sm:min-w-48 sm:max-w-sm sm:flex-1">
+                            <span class="mb-1 block text-sm font-bold text-stone-700">Nombre visible de la festividad</span>
+                            <input v-model="nameForm.name" type="text" maxlength="60" required class="w-full rounded-xl border-stone-300 bg-ivory" />
+                            <p class="mt-1 text-xs text-stone-500">Podés ponerle el nombre que quieras; se usa en el panel, el calendario y los avisos.</p>
+                            <p v-if="nameForm.errors.name" class="mt-1 text-sm text-red-600">{{ nameForm.errors.name }}</p>
+                        </label>
+                        <button
+                            type="submit"
+                            :disabled="nameForm.processing"
+                            class="w-full rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold hover:border-ink disabled:opacity-50 sm:w-auto"
+                        >
+                            Guardar nombre
+                        </button>
+                    </form>
 
                     <form
                         v-if="imageTheme === 'anio-nuevo'"
                         class="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4"
                         @submit.prevent="saveYear"
                     >
-                        <label class="min-w-40 flex-1 sm:max-w-56">
+                        <label class="w-full sm:min-w-40 sm:max-w-56 sm:flex-1">
                             <span class="mb-1 block text-sm font-bold text-stone-700">Año que se muestra</span>
                             <input
                                 v-model.number="yearForm.year"
@@ -321,7 +398,7 @@ const checkerStyle = {
                         <button
                             type="submit"
                             :disabled="yearForm.processing"
-                            class="rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-stone-900 hover:bg-amber-400 disabled:opacity-50"
+                            class="w-full rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-stone-900 hover:bg-amber-400 disabled:opacity-50 sm:w-auto"
                         >
                             Guardar año
                         </button>
@@ -411,7 +488,7 @@ const checkerStyle = {
                             Una fecha de inicio posterior a la de fin cruza el cambio de año.
                         </p>
                     </div>
-                    <label class="min-w-56">
+                    <label class="w-full sm:w-auto sm:min-w-56">
                         <span class="sr-only">Buscar festividad en el calendario</span>
                         <input v-model="search" type="search" placeholder="Buscar en el calendario…" class="w-full rounded-xl border-stone-300 bg-ivory text-sm" />
                     </label>
@@ -422,19 +499,19 @@ const checkerStyle = {
                 <form class="mt-5 space-y-4" @submit.prevent="saveSchedule">
                     <div v-for="[key, theme] in filteredThemes" :id="`festivity-schedule-${key}`" :key="key" class="rounded-xl border border-stone-200 p-4" :class="{ 'border-emerald-400 bg-emerald-50': key === active_theme }">
                         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <p class="font-bold">{{ theme.name }} <span v-if="key === active_theme" class="ml-1 text-xs text-emerald-700">· activa ahora</span></p>
-                            <button type="button" class="rounded-full border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50" @click="removeFestivity(theme, key)">
+                            <p class="min-w-0 break-words font-bold">{{ theme.name }} <span v-if="key === active_theme" class="ml-1 text-xs text-emerald-700">· activa ahora</span></p>
+                            <button type="button" class="w-full rounded-full border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 sm:w-auto" @click="removeFestivity(theme, key)">
                                 Eliminar festividad
                             </button>
                         </div>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label>
                                 <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-500">Inicio</span>
-                                <input v-model="scheduleForm.schedule[key].start" type="text" placeholder="12-10" pattern="\d{2}-\d{2}" class="w-full rounded-xl border-stone-300 bg-ivory" />
+                                <input v-model="scheduleForm.schedule[key].start" type="text" placeholder="MM-DD" pattern="\d{2}-\d{2}" class="w-full rounded-xl border-stone-300 bg-ivory" />
                             </label>
                             <label>
                                 <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-500">Fin</span>
-                                <input v-model="scheduleForm.schedule[key].end" type="text" placeholder="12-26" pattern="\d{2}-\d{2}" class="w-full rounded-xl border-stone-300 bg-ivory" />
+                                <input v-model="scheduleForm.schedule[key].end" type="text" placeholder="MM-DD" pattern="\d{2}-\d{2}" class="w-full rounded-xl border-stone-300 bg-ivory" />
                             </label>
                         </div>
                         <p v-if="scheduleError(key, 'start') || scheduleError(key, 'end') || scheduleError(key, '')" class="mt-2 text-sm text-red-600">
@@ -442,10 +519,70 @@ const checkerStyle = {
                         </p>
                     </div>
                     <p v-if="filteredThemes.length === 0" class="rounded-xl border border-stone-200 p-5 text-center text-sm text-stone-500">No hay festividades que coincidan.</p>
-                    <button type="submit" :disabled="scheduleForm.processing" class="rounded-full bg-verde px-6 py-2.5 font-semibold text-ivory hover:bg-verde-dark disabled:opacity-50">
+                    <button type="submit" :disabled="scheduleForm.processing" class="w-full rounded-full bg-verde px-6 py-2.5 font-semibold text-ivory hover:bg-verde-dark disabled:opacity-50 sm:w-auto">
                         Guardar fechas
                     </button>
                 </form>
+
+                <div class="mt-8 border-t border-stone-200 pt-6">
+                    <div class="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold">Fechas adicionales</h3>
+                            <p class="mt-1 max-w-3xl text-sm text-stone-500">
+                                Escribí el nombre de la festividad y sus fechas de inicio y fin. Si el nombre ya existe, se le agrega otra fecha;
+                                si es nuevo, se crea automáticamente y queda guardado en la base de datos. Podés elegir una festividad existente o escribir un nombre nuevo.
+                            </p>
+                        </div>
+                        <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">{{ extra_schedule.length }} fechas</span>
+                    </div>
+
+                    <div v-if="extra_schedule.length" class="mt-4 space-y-2">
+                        <div v-for="entry in extra_schedule" :key="entry.id" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
+                            <div class="min-w-0">
+                                <p class="break-words text-sm font-bold">{{ themes[entry.theme]?.name ?? entry.theme }}</p>
+                                <p class="text-xs text-stone-500"><code>{{ entry.start }}</code> → <code>{{ entry.end }}</code></p>
+                            </div>
+                            <button type="button" class="w-full rounded-full border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 sm:w-auto" @click="removeExtraDate(entry)">
+                                Quitar fecha
+                            </button>
+                        </div>
+                    </div>
+                    <p v-else class="mt-3 text-sm text-stone-500">Todavía no hay fechas adicionales.</p>
+
+                    <form class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_9rem_9rem_auto] lg:items-end" @submit.prevent="addExtraDate">
+                        <label class="sm:col-span-2 lg:col-span-1">
+                            <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-500">Nombre de la festividad</span>
+                            <input
+                                v-model="extraForm.name"
+                                type="text"
+                                list="extra-festivity-names"
+                                maxlength="60"
+                                required
+                                autocomplete="off"
+                                placeholder="Ej: Día del Amigo"
+                                class="w-full rounded-xl border-stone-300 bg-ivory"
+                            />
+                            <datalist id="extra-festivity-names">
+                                <option v-for="[key, theme] in themeEntries" :key="key" :value="theme.name ?? key"></option>
+                            </datalist>
+                            <p v-if="extraForm.errors.name" class="mt-1 text-sm text-red-600">{{ extraForm.errors.name }}</p>
+                        </label>
+                        <label>
+                            <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-500">Inicio</span>
+                            <input v-model="extraForm.start" type="text" placeholder="MM-DD" pattern="\d{2}-\d{2}" inputmode="numeric" required class="w-full rounded-xl border-stone-300 bg-ivory" />
+                        </label>
+                        <label>
+                            <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-500">Fin</span>
+                            <input v-model="extraForm.end" type="text" placeholder="MM-DD" pattern="\d{2}-\d{2}" inputmode="numeric" required class="w-full rounded-xl border-stone-300 bg-ivory" />
+                        </label>
+                        <button type="submit" :disabled="extraForm.processing" class="w-full rounded-full bg-verde px-5 py-2.5 text-sm font-semibold text-ivory hover:bg-verde-dark disabled:opacity-50 sm:col-span-2 sm:justify-self-start lg:col-span-1 lg:justify-self-auto">
+                            + Agregar fecha
+                        </button>
+                    </form>
+                    <p v-if="extraForm.errors.start || extraForm.errors.end" class="mt-2 text-sm text-red-600">
+                        {{ extraForm.errors.start || extraForm.errors.end }}
+                    </p>
+                </div>
             </section>
         </div>
     </StoreLayout>

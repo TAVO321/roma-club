@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Services\Festivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -77,6 +78,35 @@ class FestivityTest extends TestCase
         $this->assertSame('dia-padre', Festivity::theme(Carbon::create(2027, 6, 21)));
         $this->assertSame('dia-nino', Festivity::theme(Carbon::create(2027, 11, 20)));
         $this->assertSame('vuelta-colegio', Festivity::theme(Carbon::create(2027, 2, 21)));
+    }
+
+    public function test_builtin_festivity_names_and_initial_schedule_live_in_database(): void
+    {
+        $originalBuiltins = (string) DB::table('settings')->where('key', Festivity::SETTING_BUILTIN_THEMES)->value('value');
+        $builtins = json_decode($originalBuiltins, true);
+        $schedule = json_decode((string) DB::table('settings')->where('key', Festivity::SETTING_SCHEDULE)->value('value'), true);
+
+        $this->assertIsArray($builtins);
+        $this->assertArrayHasKey('navidad', $builtins);
+        $this->assertSame('Navidad', Festivity::themes()['navidad']['name']);
+
+        $this->assertIsArray($schedule);
+        $this->assertSame(['start' => '12-10', 'end' => '12-26'], $schedule['navidad']);
+
+        $builtins['navidad']['name'] = 'Navidad desde la base de datos';
+
+        try {
+            Setting::set(Festivity::SETTING_BUILTIN_THEMES, json_encode($builtins, JSON_UNESCAPED_UNICODE));
+
+            $this->assertSame('Navidad desde la base de datos', Festivity::themes()['navidad']['name']);
+
+            Setting::set(Festivity::SETTING_THEME, 'navidad');
+
+            $this->assertSame('Navidad desde la base de datos', Festivity::meta()['name']);
+        } finally {
+            Setting::set(Festivity::SETTING_BUILTIN_THEMES, $originalBuiltins);
+            Setting::set(Festivity::SETTING_THEME, '');
+        }
     }
 
     public function test_forced_theme_wins_and_invalid_values_fall_back_safely(): void

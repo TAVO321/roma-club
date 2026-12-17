@@ -439,6 +439,28 @@
     background-size: cover, cover;
 }
 
+/* Festividades personalizadas sin estilo visual base: mantienen los
+   colores de la tienda y solo aplican las imágenes que suba el admin. */
+[data-festivity='neutral'] .hween-difuso {
+    background: linear-gradient(180deg, #fbf8f2 0%, #f4ebdd 100%);
+}
+
+[data-festivity='neutral'] .hween-discreto {
+    background: linear-gradient(180deg, #fbf8f2 0%, #f4ebdd 26%, #f4ebdd 100%);
+}
+
+[data-festivity='neutral'] .hween-card {
+    background: #f6efe4;
+    box-shadow: inset 0 0 0 1px var(--fest-ring, rgb(8 11 9 / 0.06));
+}
+
+[data-festivity='neutral'] .festivity-carousel {
+    background-image: var(--festivity-carousel-image, none);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
 
 /* --- Fechas adicionales: acentos breves, sin capas que bloqueen la tienda. --- */
 

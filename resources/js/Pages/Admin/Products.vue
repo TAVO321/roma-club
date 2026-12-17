@@ -262,6 +262,7 @@ function destroyCategory(c) {
                             <th class="p-3">Género</th>
                             <th class="p-3">Color</th>
                             <th class="p-3">Precio</th>
+                            <th class="p-3">Costo</th>
                             <th class="p-3">Stock</th>
                             <th class="p-3">Estado</th>
                             <th class="p-3"></th>
@@ -294,6 +295,10 @@ function destroyCategory(c) {
                                 </div>
                             </td>
                             <td class="p-3 font-bold">{{ money(p.price) }}</td>
+                            <td class="p-3 text-stone-500">
+                                <span v-if="p.purchase_price !== null && p.purchase_price !== undefined">{{ money(p.purchase_price) }}</span>
+                                <span v-else>—</span>
+                            </td>
                             <td class="p-3">
                                 <span class="rounded-full px-2 py-0.5 text-xs" :class="totalStock(p) > 0 ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-500'">
                                     {{ totalStock(p) }}
@@ -312,7 +317,7 @@ function destroyCategory(c) {
                                 </div>
                             </td>
                         </tr>
-                        <tr v-if="!products.data.length"><td colspan="9" class="p-6 text-center text-stone-500">Sin productos.</td></tr>
+                        <tr v-if="!products.data.length"><td colspan="10" class="p-6 text-center text-stone-500">Sin productos.</td></tr>
                     </tbody>
                 </table>
             </div>

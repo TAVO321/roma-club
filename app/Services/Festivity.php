@@ -6,6 +6,7 @@ use App\Models\Setting;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 /**
  * Resuelve la temática festiva activa: un tema forzado (admin / env
@@ -21,9 +22,17 @@ class Festivity
 
     public const SETTING_SCHEDULE = 'festivity_schedule';
 
+    public const SETTING_EXTRA_SCHEDULE = 'festivity_extra_schedule';
+
     public const SETTING_DISABLED = 'festivity_disabled_themes';
 
     public const SETTING_YEAR = 'festivity_year';
+
+    public const SETTING_CUSTOM_THEMES = 'festivity_custom_themes';
+
+    public const SETTING_THEME_NAMES = 'festivity_theme_names';
+
+    public const SETTING_BUILTIN_THEMES = 'festivity_builtin_themes';
 
     /** Slots de imágenes por festividad que el admin puede subir/reemplazar. */
     public const IMAGE_SLOTS = [
@@ -52,6 +61,14 @@ class Festivity
 
         $now ??= Carbon::now();
 
+        // Las fechas cargadas explícitamente en el panel tienen prioridad
+        // sobre el calendario base si ambas coinciden en la misma fecha.
+        foreach (static::extraSchedule() as $entry) {
+            if (self::dateFallsIn($entry['start'], $entry['end'], $now)) {
+                return $entry['theme'];
+            }
+        }
+
         foreach (static::schedule() as $key => $range) {
             if (self::dateFallsIn((string) $range['start'], (string) $range['end'], $now)) {
                 return (string) $key;
@@ -64,15 +81,28 @@ class Festivity
     /**
      * Datos del tema activo para el frontend (forma neutra cuando es 'none').
      *
-     * @return array{theme: string, name: string, message: string, year: int, icons: array<int, string>, images: array<string, string|null>, decor: array<string, mixed>}
+     * @return array{theme: string, key: string, name: string, message: string, year: int, icons: array<int, string>, images: array<string, string|null>, decor: array<string, mixed>}
      */
     public static function meta(): array
     {
         $active = self::theme();
         $theme = static::themes()[$active] ?? [];
 
+        // Las festividades personalizadas usan la decoración de su estilo base,
+        // pero conservan su propia clave para las imágenes subidas. Si no
+        // tienen estilo base, usan un estilo neutro de la tienda.
+        $style = $active;
+
+        if (! empty($theme['custom'])) {
+            $base = (string) ($theme['base_theme'] ?? '');
+            $style = $base !== '' && array_key_exists($base, static::builtInThemes())
+                ? $base
+                : 'neutral';
+        }
+
         return [
-            'theme' => $active,
+            'theme' => $style,
+            'key' => $active,
             'name' => (string) ($theme['name'] ?? ''),
             'message' => (string) ($theme['message'] ?? ''),
             'year' => self::newYearYear(),
@@ -114,11 +144,269 @@ class Festivity
     }
 
     /**
-     * @return array<string, array{name: string, message: string, icons: array<int, string>, decor: array<string, mixed>}>
+     * @return array<string, array{name: string, message: string, icons: array<int, string>, decor: array<string, mixed>, custom?: bool, base_theme?: string}>
      */
     public static function allThemes(): array
     {
-        return (array) config('festivities.themes', []);
+        $builtIns = static::builtInThemes();
+        $overrides = static::themeNameOverrides();
+
+        foreach ($builtIns as $key => $theme) {
+            if (isset($overrides[$key])) {
+                $builtIns[$key]['name'] = $overrides[$key];
+            }
+        }
+
+        return array_merge($builtIns, static::customThemes());
+    }
+
+    /**
+     * Definiciones base de las festividades guardadas en la tabla settings.
+     * Si por alguna razón la fila no existe, usa config/festivities.php
+     * como respaldo para instalaciones nuevas.
+     *
+     * @return array<string, array{name: string, message: string, icons: array<int, string>, decor: array<string, mixed>}>
+     */
+    public static function builtInThemes(): array
+    {
+        $stored = static::decodeJsonSetting(self::SETTING_BUILTIN_THEMES);
+        $source = $stored !== [] ? $stored : (array) config('festivities.themes', []);
+        $themes = [];
+
+        foreach ($source as $key => $theme) {
+            $key = (string) $key;
+
+            if ($key === '' || ! is_array($theme)) {
+                continue;
+            }
+
+            $name = trim((string) ($theme['name'] ?? ''));
+
+            if ($name === '') {
+                continue;
+            }
+
+            $themes[$key] = [
+                'name' => $name,
+                'message' => (string) ($theme['message'] ?? ''),
+                'icons' => array_values(array_map('strval', (array) ($theme['icons'] ?? []))),
+                'decor' => (array) ($theme['decor'] ?? []),
+            ];
+        }
+
+        return $themes;
+    }
+
+    /**
+     * Festividades personalizadas creadas desde el panel. La clave se
+     * guarda en la base de datos y el estilo base solo aporta decoración.
+     *
+     * @return array<string, array{name: string, message: string, icons: array<int, string>, decor: array<string, mixed>, custom: bool, base_theme: string}>
+     */
+    public static function customThemes(): array
+    {
+        return static::buildCustomThemes(static::storedCustomThemes());
+    }
+
+    /**
+     * @return array<string, string> clave => nombre visible
+     */
+    public static function baseThemes(): array
+    {
+        $disabled = array_flip(static::disabledThemes());
+        $themes = array_diff_key(static::builtInThemes(), $disabled);
+        $result = [];
+
+        foreach ($themes as $key => $theme) {
+            $result[(string) $key] = (string) ($theme['name'] ?? $key);
+        }
+
+        return $result;
+    }
+
+    public static function isCustomTheme(string $theme): bool
+    {
+        return array_key_exists($theme, static::customThemes());
+    }
+
+    public static function findThemeByName(string $name): ?string
+    {
+        $needle = Str::lower(trim($name));
+
+        if ($needle === '') {
+            return null;
+        }
+
+        $themes = static::themes();
+
+        if (array_key_exists($needle, $themes)) {
+            return $needle;
+        }
+
+        foreach ($themes as $key => $theme) {
+            if (Str::lower(trim((string) ($theme['name'] ?? ''))) === $needle) {
+                return (string) $key;
+            }
+        }
+
+        return null;
+    }
+
+    public static function createCustomTheme(string $name, ?string $baseTheme = null): string
+    {
+        $name = trim($name);
+        $stored = static::storedCustomThemes();
+        $slug = Str::limit(Str::slug($name) ?: 'festividad', 40, '');
+        $prefix = 'custom-'.$slug;
+        $key = $prefix;
+        $suffix = 2;
+        $existing = array_merge(array_keys(static::builtInThemes()), array_keys($stored));
+
+        while (in_array($key, $existing, true)) {
+            $key = $prefix.'-'.$suffix++;
+        }
+
+        $baseTheme = $baseTheme !== null && array_key_exists($baseTheme, static::builtInThemes())
+            ? $baseTheme
+            : '';
+
+        $stored[$key] = [
+            'name' => $name,
+            'base_theme' => $baseTheme,
+        ];
+
+        Setting::set(self::SETTING_CUSTOM_THEMES, json_encode($stored));
+
+        return $key;
+    }
+
+    public static function renameTheme(string $theme, string $name): void
+    {
+        $name = trim($name);
+
+        if (static::isCustomTheme($theme)) {
+            $stored = static::storedCustomThemes();
+            $stored[$theme]['name'] = $name;
+            Setting::set(self::SETTING_CUSTOM_THEMES, json_encode($stored));
+
+            return;
+        }
+
+        $overrides = static::themeNameOverrides();
+        $overrides[$theme] = $name;
+        Setting::set(self::SETTING_THEME_NAMES, json_encode($overrides));
+    }
+
+    public static function deleteCustomTheme(string $theme): void
+    {
+        $stored = static::storedCustomThemes();
+        unset($stored[$theme]);
+        Setting::set(self::SETTING_CUSTOM_THEMES, json_encode($stored));
+
+        $remaining = array_values(array_filter(
+            static::extraSchedule(),
+            fn (array $entry) => $entry['theme'] !== $theme,
+        ));
+        Setting::set(self::SETTING_EXTRA_SCHEDULE, json_encode($remaining));
+
+        if (static::settingTheme() === $theme) {
+            Setting::set(self::SETTING_THEME, 'auto');
+        }
+    }
+
+    /**
+     * @return array<string, array{name: string, base_theme: string}>
+     */
+    private static function storedCustomThemes(): array
+    {
+        $decoded = static::decodeJsonSetting(self::SETTING_CUSTOM_THEMES);
+        $stored = [];
+
+        foreach ($decoded as $key => $data) {
+            $key = (string) $key;
+
+            if (! is_array($data) || ! preg_match('/^custom-[a-z0-9-]+$/', $key)) {
+                continue;
+            }
+
+            $name = trim((string) ($data['name'] ?? ''));
+            $base = trim((string) ($data['base_theme'] ?? ''));
+
+            if ($name === '') {
+                continue;
+            }
+
+            if ($base !== '' && ! array_key_exists($base, static::builtInThemes())) {
+                continue;
+            }
+
+            $stored[$key] = [
+                'name' => $name,
+                'base_theme' => $base,
+            ];
+        }
+
+        return $stored;
+    }
+
+    /**
+     * @param  array<string, array{name: string, base_theme: string}>  $stored
+     * @return array<string, array{name: string, message: string, icons: array<int, string>, decor: array<string, mixed>, custom: bool, base_theme: string}>
+     */
+    private static function buildCustomThemes(array $stored): array
+    {
+        $builtIns = static::builtInThemes();
+        $themes = [];
+
+        foreach ($stored as $key => $data) {
+            $base = $builtIns[$data['base_theme']] ?? [];
+
+            $themes[$key] = [
+                'name' => $data['name'],
+                'message' => '',
+                'icons' => array_values(array_map('strval', (array) ($base['icons'] ?? []))),
+                'decor' => (array) ($base['decor'] ?? []),
+                'custom' => true,
+                'base_theme' => $data['base_theme'],
+            ];
+        }
+
+        return $themes;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function themeNameOverrides(): array
+    {
+        $decoded = static::decodeJsonSetting(self::SETTING_THEME_NAMES);
+        $overrides = [];
+
+        foreach ($decoded as $key => $name) {
+            $key = (string) $key;
+            $name = trim((string) $name);
+
+            if ($key !== '' && $name !== '' && array_key_exists($key, static::builtInThemes())) {
+                $overrides[$key] = $name;
+            }
+        }
+
+        return $overrides;
+    }
+
+    /**
+     * @return array<string|int, mixed>
+     */
+    private static function decodeJsonSetting(string $key): array
+    {
+        $stored = Setting::get($key, []);
+
+        if (is_string($stored)) {
+            $decoded = json_decode($stored, true);
+            $stored = is_array($decoded) ? $decoded : [];
+        }
+
+        return is_array($stored) ? $stored : [];
     }
 
     /** @return array<int, string> */
@@ -193,6 +481,58 @@ class Festivity
         }
 
         return $schedule;
+    }
+
+    /**
+     * Fechas adicionales cargadas desde el panel. Permiten programar
+     * varios rangos (para una misma festividad o para otra) sin tocar
+     * la fecha principal de cada festividad.
+     *
+     * @return array<int, array{id: string, theme: string, start: string, end: string}>
+     */
+    public static function extraSchedule(): array
+    {
+        $stored = Setting::get(self::SETTING_EXTRA_SCHEDULE, []);
+
+        if (is_string($stored)) {
+            $decoded = json_decode($stored, true);
+            $stored = is_array($decoded) ? $decoded : [];
+        }
+
+        if (! is_array($stored)) {
+            return [];
+        }
+
+        $themes = static::themes();
+        $entries = [];
+
+        foreach ($stored as $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            $id = (string) ($entry['id'] ?? '');
+            $theme = (string) ($entry['theme'] ?? '');
+            $start = (string) ($entry['start'] ?? '');
+            $end = (string) ($entry['end'] ?? '');
+
+            if ($id === '' || ! array_key_exists($theme, $themes)) {
+                continue;
+            }
+
+            if (! self::isValidMmDd($start) || ! self::isValidMmDd($end)) {
+                continue;
+            }
+
+            $entries[] = [
+                'id' => $id,
+                'theme' => $theme,
+                'start' => $start,
+                'end' => $end,
+            ];
+        }
+
+        return $entries;
     }
 
     public static function isValidMmDd(string $value): bool

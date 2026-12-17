@@ -28,6 +28,7 @@ const form = reactive({
     description: props.product?.description ?? '',
     price: props.product?.price ?? '',
     compare_at_price: props.product?.compare_at_price ?? '',
+    purchase_price: props.product?.purchase_price ?? '',
     active: props.product?.active ?? true,
     featured: props.product?.featured ?? false,
 });
@@ -180,7 +181,20 @@ function payload() {
         sizes[''] = directStock.value;
     }
     const images = imageRows.value.map((url) => url.trim()).filter(Boolean);
-    return { ...form, color: '', colors: selectedColors.value, category_ids: selectedCategories.value, images, sizes, price: Number(form.price) || 0 };
+    const purchasePrice = form.purchase_price === '' || form.purchase_price === null
+        ? null
+        : Number(form.purchase_price);
+
+    return {
+        ...form,
+        color: '',
+        colors: selectedColors.value,
+        category_ids: selectedCategories.value,
+        images,
+        sizes,
+        price: Number(form.price) || 0,
+        purchase_price: purchasePrice,
+    };
 }
 
 function submit() {
@@ -287,6 +301,12 @@ function submit() {
                         <label class="mb-1 block text-sm font-semibold">Precio ($) *</label>
                         <input v-model="form.price" required type="number" step="0.01" min="0"
                                class="w-full rounded-xl border-stone-300 bg-ivory text-stone-900" />
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-semibold">Precio de compra ($) <span class="font-normal text-stone-400">solo admin</span></label>
+                        <input v-model="form.purchase_price" type="number" step="0.01" min="0" placeholder="Vacío = sin costo"
+                               class="w-full rounded-xl border-stone-300 bg-ivory text-stone-900" />
+                        <p class="mt-1 text-xs text-stone-500">Lo que pagaste por este producto. No se muestra en la tienda; se usa para calcular la ganancia en el reporte.</p>
                     </div>
                     <div v-if="isEdit">
                         <label class="mb-1 block text-sm font-semibold">Precio anterior ($) <span class="font-normal text-stone-400">para ofertas</span></label>

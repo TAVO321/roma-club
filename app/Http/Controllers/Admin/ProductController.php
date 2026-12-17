@@ -65,6 +65,7 @@ class ProductController extends Controller
 
         $product->load(['images', 'brandRel', 'colorRel', 'colorsRel']);
         $product->setAppends(['brand', 'color', 'colors']);
+        $product->makeVisible('purchase_price');
         $product->images->each->setAppends([]);
 
         return Inertia::render('Admin/ProductForm', [
@@ -179,6 +180,7 @@ class ProductController extends Controller
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0'],
+            'purchase_price' => ['nullable', 'numeric', 'min:0'],
             'image' => ['nullable', $this->imageUrlRule()],
             'images' => ['nullable', 'array'],
             'images.*' => ['nullable', $this->imageUrlRule()],
@@ -192,6 +194,8 @@ class ProductController extends Controller
             'price.min' => 'El precio no puede ser negativo.',
             'compare_at_price.numeric' => 'El precio anterior debe ser un número.',
             'compare_at_price.min' => 'El precio anterior no puede ser negativo.',
+            'purchase_price.numeric' => 'El precio de compra debe ser un número.',
+            'purchase_price.min' => 'El precio de compra no puede ser negativo.',
         ]);
     }
 

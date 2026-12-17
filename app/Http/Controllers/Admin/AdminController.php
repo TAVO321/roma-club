@@ -64,8 +64,11 @@ class AdminController extends Controller
             });
         }
 
+        $products = $query->orderBy('id', 'desc')->paginate(12)->withQueryString();
+        $products->getCollection()->each(fn (Product $product) => $product->makeVisible('purchase_price'));
+
         return Inertia::render('Admin/Products', [
-            'products' => $query->orderBy('id', 'desc')->paginate(12)->withQueryString(),
+            'products' => $products,
             'filters' => $request->only(['search']),
             'brands' => Brand::orderBy('name')->get(['id', 'name', 'logo']),
             'categories' => Category::orderBy('name')->get(['id', 'name', 'icon']),
@@ -176,6 +179,9 @@ class AdminController extends Controller
                 ['Ventas perdidas', 'Cancelados/vencidos', $data['summary']['lostCount']],
                 ['Ventas perdidas', 'Monto no concretado', $data['summary']['lostMoney']],
                 ['Crecimiento', 'Productos nuevos', $data['summary']['newProducts']],
+                ['Ganancia', 'Costo de lo vendido', $data['summary']['soldCost']],
+                ['Ganancia', 'Ganancia estimada', $data['summary']['soldProfit']],
+                ['Ganancia', 'Margen %', $data['summary']['soldMargin'] ?? ''],
             ];
             foreach ($rows as $row) {
                 fputcsv($handle, $row);
@@ -189,9 +195,12 @@ class AdminController extends Controller
             }
 
             fputcsv($handle, []);
-            fputcsv($handle, ['Ventas por producto', 'Cantidad', 'Monto']);
+            fputcsv($handle, ['Ventas por producto', 'Cantidad', 'Monto', 'Costo', 'Ganancia', 'Margen %']);
             foreach ($data['productSales'] as $item) {
-                fputcsv($handle, [$item['name'], $item['qty'], $item['total']]);
+                fputcsv($handle, [
+                    $item['name'], $item['qty'], $item['total'],
+                    $item['cost'] ?? '', $item['profit'] ?? '', $item['margin'] ?? '',
+                ]);
             }
 
             fputcsv($handle, []);
@@ -270,11 +279,25 @@ class AdminController extends Controller
     private function groupSalesBy($items, callable $keyResolver, callable $labelResolver): Collection
     {
         return $items->groupBy($keyResolver)
-            ->map(fn ($group) => [
-                ...$labelResolver($group->first()),
-                'qty' => $group->sum('qty'),
-                'total' => round($group->sum(fn ($i) => $i->qty * (float) $i->price), 2),
-            ])
+            ->map(function ($group) use ($labelResolver) {
+                $total = round($group->sum(fn ($i) => $i->qty * (float) $i->price), 2);
+                $hasAllCosts = $group->every(fn ($i) => $i->product && $i->product->purchase_price !== null);
+
+                $cost = $hasAllCosts
+                    ? round($group->sum(fn ($i) => $i->qty * (float) $i->product->purchase_price), 2)
+                    : null;
+                $profit = $cost !== null ? round($total - $cost, 2) : null;
+                $margin = $cost !== null && $total > 0 ? round($profit / $total * 100, 1) : null;
+
+                return [
+                    ...$labelResolver($group->first()),
+                    'qty' => $group->sum('qty'),
+                    'total' => $total,
+                    'cost' => $cost,
+                    'profit' => $profit,
+                    'margin' => $margin,
+                ];
+            })
             ->sortByDesc('total')
             ->values();
     }
@@ -354,6 +377,14 @@ class AdminController extends Controller
             ])
             ->values();
 
+        $costedItems = $soldItems->filter(fn ($i) => $i->product && $i->product->purchase_price !== null);
+        $costedRevenue = round($costedItems->sum(fn ($i) => $i->qty * (float) $i->price), 2);
+        $soldCost = round($costedItems->sum(fn ($i) => $i->qty * (float) $i->product->purchase_price), 2);
+        $soldProfit = round($costedRevenue - $soldCost, 2);
+        $soldMargin = $costedRevenue > 0 ? round($soldProfit / $costedRevenue * 100, 1) : null;
+        $costedUnits = (int) $costedItems->sum('qty');
+        $costMissingUnits = max(0, (int) $soldItems->sum('qty') - $costedUnits);
+
         $couponSales = $soldOrders->filter(fn (Order $o) => $o->coupon_id);
         $coupons = $couponSales->groupBy(fn (Order $o) => $o->coupon?->code ?? '—')
             ->map(fn ($group) => [
@@ -376,6 +407,11 @@ class AdminController extends Controller
                 'lostCount' => $lostOrders->count(),
                 'lostMoney' => $lostOrders->sum('total'),
                 'newProducts' => Product::whereBetween('created_at', [$start, $end])->count(),
+                'soldCost' => $soldCost,
+                'soldProfit' => $soldProfit,
+                'soldMargin' => $soldMargin,
+                'costedUnits' => $costedUnits,
+                'costMissingUnits' => $costMissingUnits,
             ],
             'daily' => $daily,
             'topSold' => $topSold,
@@ -414,12 +450,20 @@ class AdminController extends Controller
     public function productsExport(): StreamedResponse
     {
         return $this->streamCsv('roma-club-productos-'.date('Ymd-His').'.csv', function ($handle) {
-            fputcsv($handle, ['ID', 'Nombre', 'Marca', 'Categoria', 'Precio', 'Stock total', 'Activo', 'Destacado']);
+            fputcsv($handle, ['ID', 'Nombre', 'Marca', 'Categoria', 'Precio', 'Precio compra', 'Margen', 'Stock total', 'Activo', 'Destacado']);
             Product::with('brandRel', 'categoryRel')->orderBy('id')->chunk(500, function ($products) use ($handle) {
                 foreach ($products as $p) {
+                    $hasCost = $p->purchase_price !== null;
+                    $margin = $hasCost
+                        ? number_format((float) $p->price - (float) $p->purchase_price, 2)
+                        : '';
+
                     fputcsv($handle, [
                         $p->id, $p->name, $p->brand, $p->category,
-                        number_format((float) $p->price, 2), $p->totalStock(),
+                        number_format((float) $p->price, 2),
+                        $hasCost ? number_format((float) $p->purchase_price, 2) : '',
+                        $margin,
+                        $p->totalStock(),
                         $p->active ? 'si' : 'no', $p->featured ? 'si' : 'no',
                     ]);
                 }

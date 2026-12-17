@@ -21,7 +21,7 @@ class Product extends Model
 
     protected $fillable = [
         'name', 'slug', 'brand_id', 'category_id', 'color_id', 'gender', 'description',
-        'price', 'compare_at_price', 'image', 'sizes',
+        'price', 'compare_at_price', 'purchase_price', 'image', 'sizes',
         'stock_total', 'active', 'featured',
     ];
 
@@ -34,10 +34,12 @@ class Product extends Model
             'featured' => 'boolean',
             'price' => 'decimal:2',
             'compare_at_price' => 'decimal:2',
+            'purchase_price' => 'decimal:2',
         ];
     }
 
     protected $hidden = [
+        'purchase_price',
         'brandRel', 'categoryRel', 'colorRel', 'colorsRel',
     ];
 
